@@ -3,6 +3,7 @@
 #include "linkedlist.h"
 #include "value.h"
 #include <stdlib.h>
+#include <assert.h>
 
 /*
  * Create an empty list (a new Value object of type NULL_TYPE).
@@ -27,13 +28,19 @@ Value *cons(Value *car, Value *cdr) {
 /*
  * Print a representation of the contents of a linked list.
  */
-void display(Value *list);
+void display(Value *list){
+
+}
 
 /*
  * Get the car value of a given list.
  * (Uses assertions to ensure that this is a legitimate operation.)
  */
 Value *car(Value *list) {
+    //I think this is right? -Ryan
+    assert(list != NULL);
+    assert(list->type == CONS_TYPE);
+
     if (list->type == CONS_TYPE) {
         return list->c.car;
     }
@@ -45,6 +52,10 @@ Value *car(Value *list) {
  * (Uses assertions to ensure that this is a legitimate operation.)
  */
 Value *cdr(Value *list) {
+    //I think this is right? -Ryan
+    assert(list != NULL);
+    assert(list->type == CONS_TYPE);
+
     if (list->type == CONS_TYPE) {
         return list->c.cdr;
     }
@@ -56,6 +67,9 @@ Value *cdr(Value *list) {
  * (Uses assertions to ensure that this is a legitimate operation.)
  */
 bool isNull(Value *value) {
+    //I think this is right? -Ryan
+    assert(value != NULL);
+
     return value->type == NULL_TYPE;
 }
 
@@ -63,7 +77,20 @@ bool isNull(Value *value) {
  * Compute the length of the given list.
  * (Uses assertions to ensure that this is a legitimate operation.)
  */
-int length(Value *value);
+int length(Value *value){
+    //I think this is right? -Ryan
+    assert(value != NULL);
+    
+
+    int length = 0;
+    Value *curNode = value;
+    while(curNode->type != NULL_TYPE){
+        curNode = curNode->c.cdr;
+        length++;
+    }
+    
+    return length;
+}
 
 /*
  * Create a new linked list whose entries correspond to the given list's
@@ -77,7 +104,12 @@ int length(Value *value);
  * ANS: There won't be for this assignment. There will be later, but that will
  *      be after we've got an easier way of managing memory.
  */
-Value *reverse(Value *list);
+Value *reverse(Value *list){
+    //I think this is right? -Ryan
+    assert(list != NULL);
+
+    return NULL;
+}
 
 /*
  * Frees up all memory directly or indirectly referred to by list.
@@ -88,4 +120,23 @@ Value *reverse(Value *list);
  * ANS: There won't be for this assignment. There will be later, but that will
  *      be after we've got an easier way of managing memory.
 */
-void cleanup(Value *list);
+void cleanup(Value *list){
+    //I think this is right? -Ryan
+    assert(list != NULL);
+
+    Value *curNode = list;
+    while(curNode->type != NULL_TYPE){
+        Value *prevNode = curNode;
+        curNode = curNode->c.cdr;
+
+        //We only need special behavior on a string
+        if(prevNode->c.car->type == STR_TYPE){
+            free(prevNode->c.car->s);
+        }
+
+        free(prevNode->c.car);
+        free(prevNode);
+    }
+
+    free(curNode);
+}

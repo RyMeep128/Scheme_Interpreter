@@ -128,14 +128,15 @@ int length(Value *value){
  */
 Value *reverse(Value *list){
     assert(list != NULL);
+    assert(list->type == CONS_TYPE); // must be a valid linked list
 
-    Value *revList = malloc(sizeof(Value));
-    if(revList == NULL) {
-        printf("Memory allocation failed.\n");
-        return NULL;
+    Value *revList = makeNull();
+    while(list->type != NULL_TYPE) {
+        revList = cons(car(list), revList);
+        list = cdr(list);
     }
 
-    return NULL;
+    return revList;
 }
 
 /*

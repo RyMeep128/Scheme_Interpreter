@@ -55,6 +55,12 @@ void display(Value *list){
             case STR_TYPE:
                 printf("%s  ", carOfList->s);
                 break;
+            case CONS_TYPE:
+                printf("This should be impossible right now :) ");
+                break;
+            case NULL_TYPE:
+                printf("This should really be impossible");
+                break;
         }
 
         list = list->c.cdr;
@@ -107,7 +113,7 @@ int length(Value *value){
     int length = 0;
     Value *curNode = value;
     while(curNode->type != NULL_TYPE){
-        curNode = curNode->c.cdr;
+        curNode = cdr(curNode);
         length++;
     }
     
@@ -154,14 +160,15 @@ void cleanup(Value *list){
     Value *curNode = list;
     while(curNode->type != NULL_TYPE){
         Value *prevNode = curNode;
-        curNode = curNode->c.cdr;
+        assert(list != NULL);
+        curNode = cdr(curNode);
 
         //We only need special behavior on a string
-        if(prevNode->c.car->type == STR_TYPE){
-            free(prevNode->c.car->s);
+        if(car(prevNode)->type == STR_TYPE){
+            free(car(prevNode)->s);
         }
 
-        free(prevNode->c.car);
+        free(car(prevNode));
         free(prevNode);
     }
 

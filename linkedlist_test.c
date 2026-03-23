@@ -25,6 +25,7 @@ int main(void) {
    printf("Reverse = ");
    Value *rev = reverse(head);
    display(rev);
+   cleanup(rev);
 
    printf("Length = %i\n", length(head));
 

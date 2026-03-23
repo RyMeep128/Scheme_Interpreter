@@ -2,6 +2,7 @@
 
 #include "linkedlist.h"
 #include "value.h"
+#include <stdio.h>
 #include <stdlib.h>
 #include <assert.h>
 
@@ -49,6 +50,8 @@ void display(Value *list){
         list = list->c.cdr;
 
     }
+
+    printf("\n");
 
 }
 

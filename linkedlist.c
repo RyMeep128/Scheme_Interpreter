@@ -13,7 +13,7 @@ Value *makeNull() {
     Value *result = malloc(sizeof(Value));
     if(result == NULL) {
         printf("Memory allocation failed.\n");
-        return 1;
+        return NULL;
     }
     result->type = NULL_TYPE;
     return result;
@@ -26,7 +26,7 @@ Value *cons(Value *car, Value *cdr) {
     Value *result = malloc(sizeof(Value));
     if(result == NULL) {
         printf("Memory allocation failed.\n");
-        return 1;
+        return NULL;
     }
     result->type = CONS_TYPE;
     result->c.car = car;
@@ -132,7 +132,7 @@ Value *reverse(Value *list){
     Value *revList = malloc(sizeof(Value));
     if(revList == NULL) {
         printf("Memory allocation failed.\n");
-        return 1;
+        return NULL;
     }
 
     return NULL;

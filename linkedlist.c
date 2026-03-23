@@ -35,43 +35,6 @@ Value *cons(Value *car, Value *cdr) {
 }
 
 /*
- * Print a representation of the contents of a linked list.
- */
-void display(Value *list){
-    assert(list != NULL);
-    assert(list->type == CONS_TYPE); // must be true to be a linked list
-
-    while(list->type != NULL_TYPE) {
-
-        Value *carOfList = list->c.car;
-
-        switch(carOfList->type) {
-            case INT_TYPE:
-                printf("%d  ", carOfList->i);
-                break;
-            case DOUBLE_TYPE:
-                printf("%f  ", carOfList->d);
-                break;
-            case STR_TYPE:
-                printf("%s  ", carOfList->s);
-                break;
-            case CONS_TYPE:
-                printf("This should be impossible right now :) ");
-                break;
-            case NULL_TYPE:
-                printf("This should really be impossible");
-                break;
-        }
-
-        list = list->c.cdr;
-
-    }
-
-    printf("\n");
-
-}
-
-/*
  * Get the car value of a given list.
  * (Uses assertions to ensure that this is a legitimate operation.)
  */
@@ -118,6 +81,43 @@ int length(Value *value){
     }
     
     return length;
+}
+
+/*
+ * Print a representation of the contents of a linked list.
+ */
+void display(Value *list){
+    assert(list != NULL);
+    assert(list->type == CONS_TYPE); // must be true to be a linked list
+
+    while(list->type != NULL_TYPE) {
+
+        Value *carOfList = car(list);
+
+        switch(carOfList->type) {
+            case INT_TYPE:
+                printf("%d  ", carOfList->i);
+                break;
+            case DOUBLE_TYPE:
+                printf("%f  ", carOfList->d);
+                break;
+            case STR_TYPE:
+                printf("%s  ", carOfList->s);
+                break;
+            case CONS_TYPE:
+                printf("This should be impossible right now :) ");
+                break;
+            case NULL_TYPE:
+                printf("This should really be impossible");
+                break;
+        }
+
+        list = cdr(list);
+
+    }
+
+    printf("\n");
+
 }
 
 /*

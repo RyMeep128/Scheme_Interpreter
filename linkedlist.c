@@ -30,6 +30,26 @@ Value *cons(Value *car, Value *cdr) {
  */
 void display(Value *list){
 
+    while(list->type != NULL_TYPE) {
+
+        Value *carOfList = list->c.car;
+
+        switch(carOfList->type) {
+            case INT_TYPE:
+                printf("%d  ", carOfList->i);
+                break;
+            case DOUBLE_TYPE:
+                printf("%f  ", carOfList->d);
+                break;
+            case STR_TYPE:
+                printf("%s  ", carOfList->s);
+                break;
+        }
+
+        list = list->c.cdr;
+
+    }
+
 }
 
 /*

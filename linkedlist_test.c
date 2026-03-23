@@ -23,5 +23,20 @@ int main(void) {
    printf("Empty? %i\n", isNull(head));
    cleanup(head);
 
+   Value *nullList;
+   display(nullList);
+   car(nullList);
+   cdr(nullList);
+   isNull(nullList);
+   length(nullList);
+   cleanup(nullList);
+
+   Value *intType = malloc(sizeof(Value));
+   val1->type = INT_TYPE;
+   val1->i = 23;
+   car(intType);
+   cdr(intType);
+
+
    return 0;
 }

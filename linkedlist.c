@@ -31,6 +31,10 @@ Value *cons(Value *car, Value *cdr) {
  */
 void display(Value *list){
 
+    assert(list != NULL);
+
+    assert(list->type == CONS_TYPE); // must be true to be a linked list
+
     while(list->type != NULL_TYPE) {
 
         Value *carOfList = list->c.car;
@@ -130,6 +134,8 @@ int length(Value *value){
 Value *reverse(Value *list){
     //I think this is right? -Ryan
     assert(list != NULL);
+
+
 
     return NULL;
 }

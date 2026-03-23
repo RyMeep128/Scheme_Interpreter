@@ -17,26 +17,34 @@ int main(void) {
    Value *head = makeNull();
    head = cons(val1, head);
    head = cons(val2, head);
+   head = cons(val1, head);
+   head = cons(val1, head);
 
    display(head);
+
+   printf("Reverse = ");
+   Value *rev = reverse(head);
+   display(rev);
+
    printf("Length = %i\n", length(head));
+
    printf("Empty? %i\n", isNull(head));
+
    cleanup(head);
 
-   Value *nullList;
-   display(nullList);
-   car(nullList);
-   cdr(nullList);
-   isNull(nullList);
-   length(nullList);
-   cleanup(nullList);
+   // Value *nullList;
+   // display(nullList);
+   // car(nullList);
+   // cdr(nullList);
+   // isNull(nullList);
+   // length(nullList);
+   // cleanup(nullList);
 
-   Value *intType = malloc(sizeof(Value));
-   val1->type = INT_TYPE;
-   val1->i = 23;
-   car(intType);
-   cdr(intType);
-
+   // Value *intType = malloc(sizeof(Value));
+   // val1->type = INT_TYPE;
+   // val1->i = 23;
+   // car(intType);
+   // cdr(intType);
 
    return 0;
 }

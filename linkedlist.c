@@ -11,6 +11,10 @@
  */
 Value *makeNull() {
     Value *result = malloc(sizeof(Value));
+    if(result == NULL) {
+        printf("Memory allocation failed.\n");
+        return 1;
+    }
     result->type = NULL_TYPE;
     return result;
 }
@@ -20,6 +24,10 @@ Value *makeNull() {
  */
 Value *cons(Value *car, Value *cdr) {
     Value *result = malloc(sizeof(Value));
+    if(result == NULL) {
+        printf("Memory allocation failed.\n");
+        return 1;
+    }
     result->type = CONS_TYPE;
     result->c.car = car;
     result->c.cdr = cdr;
@@ -30,9 +38,7 @@ Value *cons(Value *car, Value *cdr) {
  * Print a representation of the contents of a linked list.
  */
 void display(Value *list){
-
     assert(list != NULL);
-
     assert(list->type == CONS_TYPE); // must be true to be a linked list
 
     while(list->type != NULL_TYPE) {
@@ -64,14 +70,10 @@ void display(Value *list){
  * (Uses assertions to ensure that this is a legitimate operation.)
  */
 Value *car(Value *list) {
-    //I think this is right? -Ryan
     assert(list != NULL);
     assert(list->type == CONS_TYPE);
 
-    if (list->type == CONS_TYPE) {
-        return list->c.car;
-    }
-    return NULL;
+    return list->c.car;
 }
 
 /*
@@ -79,14 +81,10 @@ Value *car(Value *list) {
  * (Uses assertions to ensure that this is a legitimate operation.)
  */
 Value *cdr(Value *list) {
-    //I think this is right? -Ryan
     assert(list != NULL);
     assert(list->type == CONS_TYPE);
 
-    if (list->type == CONS_TYPE) {
-        return list->c.cdr;
-    }
-    return NULL;
+    return list->c.cdr;
 }
 
 /*
@@ -94,7 +92,6 @@ Value *cdr(Value *list) {
  * (Uses assertions to ensure that this is a legitimate operation.)
  */
 bool isNull(Value *value) {
-    //I think this is right? -Ryan
     assert(value != NULL);
 
     return value->type == NULL_TYPE;
@@ -105,9 +102,7 @@ bool isNull(Value *value) {
  * (Uses assertions to ensure that this is a legitimate operation.)
  */
 int length(Value *value){
-    //I think this is right? -Ryan
     assert(value != NULL);
-    
 
     int length = 0;
     Value *curNode = value;
@@ -132,10 +127,13 @@ int length(Value *value){
  *      be after we've got an easier way of managing memory.
  */
 Value *reverse(Value *list){
-    //I think this is right? -Ryan
     assert(list != NULL);
 
-
+    Value *revList = malloc(sizeof(Value));
+    if(revList == NULL) {
+        printf("Memory allocation failed.\n");
+        return 1;
+    }
 
     return NULL;
 }
@@ -150,7 +148,6 @@ Value *reverse(Value *list){
  *      be after we've got an easier way of managing memory.
 */
 void cleanup(Value *list){
-    //I think this is right? -Ryan
     assert(list != NULL);
 
     Value *curNode = list;

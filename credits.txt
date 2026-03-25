@@ -1,4 +1,4 @@
 proj 1:
-Micah: I collaborated with Ryan and Tanner to solve issues
-Ryan:
-Tanner: 
+Micah: collaborated with Ryan and Tanner to solve issues, used man pages
+Ryan: used man pages
+Tanner: did not use anything

@@ -122,17 +122,15 @@ void display(Value *list){
 
 /*
  * Create a new linked list whose entries correspond to the given list's
- * entries, but in reverse order.  The resulting list is a deep copy of the
- * original: that is, there should be no shared memory between the original
- * list and the new one.
+ * entries, but in reverse order.  The resulting list is a shallow copy of the
+ * original: that is, stored data within the linked list should NOT be
+ * duplicated; rather, the new list's (new) CONS_TYPE nodes should point to
+ * precisely the items in the original list.
  *
  * (Uses assertions to ensure that this is a legitimate operation.)
- *
- * FAQ: What if there are nested lists inside that list?
- * ANS: There won't be for this assignment. There will be later, but that will
- *      be after we've got an easier way of managing memory.
  */
 Value *reverse(Value *list){
+    //TODO: make shallow copy instead of deep copy
     assert(list != NULL);
     assert(list->type == CONS_TYPE); // must be a valid linked list
 

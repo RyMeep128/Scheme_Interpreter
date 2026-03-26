@@ -1,7 +1,7 @@
 .PHONY: memtest clean
 
 CC = clang
-CFLAGS = -g
+CFLAGS = -g -Wall -Wextra -Wpedantic
 
 SRCS = linkedlist.c talloc_test.c talloc.c
 HDRS = linkedlist.h value.h talloc.h

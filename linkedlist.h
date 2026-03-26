@@ -5,53 +5,78 @@
 #define LINKEDLIST_H
 
 /*
- * Create an empty list (a new Value object of type NULL_TYPE).
+ * Allocates and returns an empty list node represented as a Value with type NULL_TYPE.
+ * @param None.
+ * @returns A pointer to a newly allocated Value initialized to NULL_TYPE, or NULL if allocation fails.
+ * @exception Returns NULL and prints an error message if memory allocation fails.
+ *
  */
 Value *makeNull();
 
 /*
- * Create a nonempty list (a new Value object of type CONS_TYPE).
+ * Allocates and returns a new nonempty list node whose car and cdr fields are initialized
+ *          to the provided Value pointers.
+ * @param car  Pointer to the Value stored in the head of the new list node.
+ * @param cdr  Pointer to the Value stored in the tail of the new list node.
+ * @returns A pointer to a newly allocated Value initialized as CONS_TYPE, or NULL if allocation fails.
+ * @exception Returns NULL and prints an error message if memory allocation fails.
  */
 Value *cons(Value *car, Value *cdr);
 
 /*
- * Print a representation of the contents of a linked list.
+ * Prints each element of the list to stdout in sequence, followed by a newline.
+ * @param list  Pointer to the first node of the list to display.
+ * @returns No return value.
+ * @exception Output is limited to the handled Value types; malformed lists may trigger assertions.
  */
 void display(Value *list);
 
 /*
- * Get the car value of a given list.
- * (Uses assertions to ensure that this is a legitimate operation.)
+ * Returns the head element of a nonempty list.
+ * @param list  Pointer to a Value expected to be a valid CONS_TYPE list node.
+ * @returns The Value pointer stored in list->c.car.
+ * @exception Undefined behavior if assertions are disabled and list is invalid.
  */
 Value *car(Value *list);
 
 /*
- * Get the cdr value of a given list.
- * (Uses assertions to ensure that this is a legitimate operation.)
+ * Returns the tail of a nonempty list.
+ * @param list  Pointer to a Value expected to be a valid CONS_TYPE list node.
+ * @returns The Value pointer stored in list->c.cdr.
+ * @exception Undefined behavior if assertions are disabled and list is invalid.
  */
 Value *cdr(Value *list);
 
 /*
- * Test if the given value is a NULL_TYPE value.
- * (Uses assertions to ensure that this is a legitimate operation.)
+ * Determines whether a Value represents the empty list.
+ * @param value  Pointer to the Value being tested.
+ * @returns true if value->type is NULL_TYPE; otherwise false.
+ * @exception Undefined behavior if assertions are disabled and value is NULL.
  */
 bool isNull(Value *value);
 
 /*
- * Compute the length of the given list.
- * (Uses assertions to ensure that this is a legitimate operation.)
+ * Computes the number of nodes in a linked list terminated by NULL_TYPE.
+ * @param value  Pointer to the first node of the list.
+ * @returns The number of CONS_TYPE nodes before the terminating NULL_TYPE node.
+ * @exception Undefined behavior if assertions are disabled and the list is malformed.
  */
 int length(Value *value);
 
 /*
- * Create a new linked list whose entries correspond to the given list's
- * entries, but in reverse order.  The resulting list is a shallow copy of the
- * original: that is, stored data within the linked list should NOT be
- * duplicated; rather, the new list's (new) CONS_TYPE nodes should point to
- * precisely the items in the original list.
- *
- * (Uses assertions to ensure that this is a legitimate operation.)
+ * Builds and returns a reversed deep copy of a linked list.
+ * @param list  Pointer to the first node of the source list.
+ * @returns A newly allocated list containing deep-copied elements in reverse order.
+ * @exception Behavior is invalid for malformed lists; deep copying supports only the implemented scalar element types.
  */
 Value *reverse(Value *list);
+
+/*
+ * Frees all memory owned by a linked list, including string payloads stored in STR_TYPE nodes.
+ * @param list  Pointer to the first node of the list to deallocate.
+ * @returns No return value.
+ * @exception Behavior is invalid for malformed lists or shared ownership patterns not handled by this implementation.
+ */
+void cleanup(Value *list);
 
 #endif

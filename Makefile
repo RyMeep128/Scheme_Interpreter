@@ -1,21 +1,26 @@
-.PHONY: memtest clean
+.PHONY: clean memtest-linkedlist memtest-talloc
 
 CC = clang
 CFLAGS = -g -Wall -Wextra -Wpedantic
 
-SRCS = linkedlist.c talloc_test.c talloc.c
 HDRS = linkedlist.h value.h talloc.h
-OBJS = $(SRCS:.c=.o)
 
-linkedlist: $(OBJS)
+COMMON_OBJS = linkedlist.o talloc.o
+
+talloc_test: talloc_test.o $(COMMON_OBJS)
 	$(CC) $(CFLAGS) $^ -o $@
 
-memtest: linkedlist
-	valgrind --leak-check=full --show-leak-kinds=all ./$<
+linkedlist_test: linkedlist_test.o $(COMMON_OBJS)
+	$(CC) $(CFLAGS) $^ -o $@
 
-%.o : %.c $(HDRS)
+memtest-talloc: talloc_test
+	valgrind --leak-check=full --show-leak-kinds=all ./talloc_test
+
+memtest-linkedlist: linkedlist_test
+	valgrind --leak-check=full --show-leak-kinds=all ./linkedlist_test
+
+%.o: %.c $(HDRS)
 	$(CC) $(CFLAGS) -c $< -o $@
 
 clean:
-	rm -f *.o
-	rm -f linkedlist
+	rm -f *.o linkedlist talloc_test linkedlist_test

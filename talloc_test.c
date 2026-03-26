@@ -18,6 +18,8 @@ int main(void) {
    head = cons(val1, head);
    head = cons(val2, head);
 
+   display(head);
+
    tfree();
    printf("I can see this.\n");
    Value *val3 = talloc(sizeof(Value));

@@ -1,9 +1,57 @@
 
 #include "value.h"
+#include "linkedlist.h"
 #include "tokenizer.h"
+#include "talloc.h"
+
+#include <stdbool.h>
+#include <stdio.h>
+#include <string.h>
+
+Value *tokenizeNumber();
+Value *tokenizeBoolean();
+Value *tokenizeIdentifier();
+Value *tokenizeString();
+Value *tokenizeList();
 
 
-Value *tokenize(void);
+Value *tokenize(void) {
+    Value *list = makeNull();
+
+    char charRead;
+    charRead = fgetc(stdin);
+
+
+
+    while (charRead != EOF) {
+
+        if (charRead == '#') {
+            list = cons(tokenizeBoolean(), list);
+        }
+        else if (strpbrk(&charRead, ".+-1234567890") != NULL) {
+            list = cons(tokenizeNumber(), list);
+        }
+        else if (charRead == '"') {
+            list = cons(tokenizeString(), list);
+        }
+        else if (charRead == '\'') { // TODO: IS THIS THE INTENDED WAY TO PROCESS LISTS?
+            list = cons(tokenizeList(), list);
+        }
+        else if ((charRead >= 65 && charRead <= 122) || (strpbrk(&charRead, "!$%&*/:<=>?~_^") != NULL)) {
+            list = cons(tokenizeIdentifier(), list);
+        }
+        else if (charRead == '(') {
+            Value *newToken = talloc(sizeof(Value));
+        }
+        else if (charRead == ')') {
+
+        }
+
+        charRead = fgetc(stdin);
+    }
+
+    return list;
+}
 
 void displayTokens(Value *list);
 

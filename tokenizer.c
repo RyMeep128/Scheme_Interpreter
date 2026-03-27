@@ -42,9 +42,15 @@ Value *tokenize(void) {
         }
         else if (charRead == '(') {
             Value *newToken = talloc(sizeof(Value));
+            newToken->type = OPEN_TYPE;
+            strcpy("(\0", newToken->s);
+            list = cons(newToken, list);
         }
         else if (charRead == ')') {
-
+            Value *newToken = talloc(sizeof(Value));
+            newToken->type = CLOSE_TYPE;
+            strcpy(")\0", newToken->s);
+            list = cons(newToken, list);
         }
 
         charRead = fgetc(stdin);

@@ -1,6 +1,5 @@
-
-
 #include "linkedlist.h"
+#include "talloc.h"
 #include "value.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -14,7 +13,7 @@
  * @exception Returns NULL and prints an error message if memory allocation fails.
  */
 Value *makeNull() {
-    Value *result = malloc(sizeof(Value));
+    Value *result = talloc(sizeof(Value));
     if(result == NULL) {
         printf("Memory allocation failed.\n");
         return NULL;
@@ -33,7 +32,7 @@ Value *makeNull() {
  * 
  */
 Value *cons(Value *car, Value *cdr) {
-    Value *result = malloc(sizeof(Value));
+    Value *result = talloc(sizeof(Value));
     if(result == NULL) {
         printf("Memory allocation failed.\n");
         return NULL;
@@ -159,5 +158,4 @@ Value *reverse(Value *list){
     
     return revList;
 }
-
 

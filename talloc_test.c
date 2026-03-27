@@ -23,6 +23,8 @@ int main(void) {
    tfree();
    printf("I can see this.\n");
    Value *val3 = talloc(sizeof(Value));
+
+   
    texit(0);
    printf("I should never see this.\n");
    return 0;

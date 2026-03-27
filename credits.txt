@@ -2,3 +2,54 @@ proj 1:
 Micah: collaborated with Ryan and Tanner to solve issues, used man pages
 Ryan: used man pages
 Tanner: did not use anything
+
+proj 2: 
+    Ryan:
+    Micah: man pages + quick googles on @uses
+    Tanner:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    see #
+     scan ahead 1
+        look for either
+            t
+            f
+        else bad
+            scan ahead one more
+                look for _, (,)
+                    return <boolean> with spelling
+            else bad
+
+
+
+see number 
+    scan one at a time till no number  
+        if "." scan until no number (if encounter another . :(  )
+            return <float>
+        else return <int>
+
+

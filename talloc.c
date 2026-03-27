@@ -1,6 +1,7 @@
 #include "talloc.h"
 #include <assert.h>
 #include <stdlib.h>
+#include <stdbool.h>
 
 struct ActiveNode {
     void *memory;
@@ -9,7 +10,7 @@ struct ActiveNode {
 
 typedef struct ActiveNode ActiveNode;
 
-static char init = 0; // If 0 then garbage data is in headNode
+static char init = false; // If 0 then garbage data is in headNode
 static ActiveNode *headNode;
 
 ActiveNode *cdr_activenode(ActiveNode *node);
@@ -31,7 +32,7 @@ void *talloc(size_t size) {
         assert(headNode != NULL); // Check what we just malloc'ed
         headNode->memory = NULL;
         headNode->next = NULL;
-        init = 1;
+        init = true;
     }
 
     result = malloc(size);
@@ -73,7 +74,7 @@ void tfree(void) {
     }
 
     headNode = NULL;
-    init = 0;
+    init = false;
 }
 
 /*

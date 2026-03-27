@@ -66,7 +66,7 @@ ActiveNode *cdr_activenode(ActiveNode *node) {
 void tfree(void) {
     ActiveNode *curNode = headNode;
     while(curNode != NULL){
-        ActiveNode *nextNode = curNode->next;
+        ActiveNode *nextNode = cdr_active(curNode);
         free(curNode->memory);
         free(curNode);
         curNode = nextNode;

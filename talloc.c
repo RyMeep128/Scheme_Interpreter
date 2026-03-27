@@ -63,7 +63,7 @@ ActiveNode *cdr_activenode(ActiveNode *node) {
  * @returns No return value.
  * @exception Safe to call after initialization; behavior depends on the integrity of the active list.
  */
-void tfree() {
+void tfree(void) {
     ActiveNode *curNode = headNode;
     while(curNode != NULL){
         ActiveNode *nextNode = curNode->next;

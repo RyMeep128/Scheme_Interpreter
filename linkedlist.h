@@ -11,7 +11,7 @@
  * @exception Returns NULL and prints an error message if memory allocation fails.
  *
  */
-Value *makeNull();
+Value *makeNull(void);
 
 /*
  * Allocates and returns a new nonempty list node whose car and cdr fields are initialized

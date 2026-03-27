@@ -19,7 +19,7 @@ void *talloc(size_t size);
  * @returns No return value.
  * @exception Safe to call after initialization; behavior depends on the integrity of the active list.
  */
-void tfree();
+void tfree(void);
 
 /*
  * Frees all tracked allocations and then terminates the program with the

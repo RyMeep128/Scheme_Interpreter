@@ -12,7 +12,7 @@
  * @returns A pointer to a newly allocated Value initialized to NULL_TYPE, or NULL if allocation fails.
  * @exception Returns NULL and prints an error message if memory allocation fails.
  */
-Value *makeNull() {
+Value *makeNull(void) {
     Value *result = talloc(sizeof(Value));
     if(result == NULL) {
         printf("Memory allocation failed.\n");
@@ -29,7 +29,7 @@ Value *makeNull() {
  * @param cdr  Pointer to the Value stored in the tail of the new list node.
  * @returns A pointer to a newly allocated Value initialized as CONS_TYPE, or NULL if allocation fails.
  * @exception Returns NULL and prints an error message if memory allocation fails.
- * 
+ *
  */
 Value *cons(Value *car, Value *cdr) {
     Value *result = talloc(sizeof(Value));
@@ -98,7 +98,7 @@ int length(Value *value){
         curNode = cdr(curNode);
         length++;
     }
-    
+
     return length;
 }
 
@@ -155,7 +155,7 @@ Value *reverse(Value *list){
         revList = cons(car(list), revList);
         list = cdr(list);
     }
-    
+
     return revList;
 }
 

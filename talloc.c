@@ -29,13 +29,17 @@ void *talloc(size_t size) {
 
     if (!init) { // Create a null node if first startup
         headNode = malloc(sizeof(ActiveNode));
+        assert(headNode != NULL); // Check what we just malloc'ed
         headNode->memory = NULL;
         headNode->next = NULL;
         init = 1;
     }
 
     result = malloc(size);
+    assert(result != NULL); // Check what we just malloc'ed
     newNode = malloc(sizeof(ActiveNode));
+    assert(newNode != NULL); // Check what we just malloc'ed
+    newNode->memory = result;
     headNode = cons_activenode(newNode, headNode);
 
     return result;
@@ -58,7 +62,16 @@ ActiveNode *cdr_activenode(ActiveNode *node) {
  * malloc'ed to create/update the active list.
  */
 void tfree() {
+    ActiveNode *curNode = headNode;
+    while(curNode != NULL){
+        ActiveNode *nextNode = curNode->next;
+        free(curNode->memory);
+        free(curNode);
+        curNode = nextNode;
+    }
 
+    headNode = NULL;
+    init = 0;
 }
 
 /*

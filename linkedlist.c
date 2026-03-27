@@ -141,85 +141,23 @@ void display(Value *list){
 }
 
 /*
- * Creates a deep copy of a single Value node for supported scalar types.
- * @param node  Pointer to the Value to copy.
- * @returns A newly allocated deep copy of node for INT_TYPE, DOUBLE_TYPE, or STR_TYPE.
- * @exception Aborts via assertion for unsupported types or if string duplication fails.
- */
-Value *deepCopy(Value *node){
-    assert(node != NULL);
-    valueType type = node->type;
-    Value *newNode = makeNull();
-    assert(newNode != NULL);
-
-    switch(type){
-        case INT_TYPE:
-            newNode->type = INT_TYPE;
-            newNode->i = node->i;
-            break;
-        case DOUBLE_TYPE:
-            newNode->type = DOUBLE_TYPE;
-            newNode->d = node->d;
-            break;
-        case STR_TYPE:
-            newNode->type = STR_TYPE;
-            newNode->s = strdup(node->s);
-            assert(newNode->s != NULL);
-            break;
-        default:
-            free(newNode);
-            assert(0 && "Unsupported type in deepCopy");
-            break;
-    }
-
-    return newNode;
-}
-
-/*
- * Builds and returns a reversed deep copy of a linked list.
+ * Builds and returns a reversed shallow copy of a linked list.
  * @param list  Pointer to the first node of the source list.
- * @returns A newly allocated list containing deep-copied elements in reverse order.
- * @exception Behavior is invalid for malformed lists; deepCopy may assert on unsupported element types.
+ * @returns A newly allocated list containing shallow-copied elements in reverse order.
+ * @exception Behavior is invalid for malformed lists
  */
 Value *reverse(Value *list){
     assert(list != NULL);
 
     Value *revList = makeNull();
+
     while(list->type != NULL_TYPE) {
         assert(list->type == CONS_TYPE);
-        revList = cons(deepCopy(car(list)), revList);
+        revList = cons(car(list), revList);
         list = cdr(list);
     }
-
     
     return revList;
 }
 
 
-/*
- * Frees all memory owned by a linked list, including string payloads stored in STR_TYPE nodes.
- * @param list  Pointer to the first node of the list to deallocate.
- * @returns No return value.
- * @exception Behavior is invalid for malformed lists or shared ownership patterns not handled by this implementation.
- */
-void cleanup(Value *list){
-    assert(list != NULL);
-
-    Value *curNode = list;
-    while(curNode->type != NULL_TYPE){
-        Value *prevNode = curNode;
-        assert(curNode != NULL);
-        assert(curNode->type == CONS_TYPE);
-        curNode = cdr(curNode);
-
-        //We only need special behavior on a string
-        if(car(prevNode)->type == STR_TYPE){
-            free(car(prevNode)->s);
-        }
-
-        free(car(prevNode));
-        free(prevNode);
-    }
-
-    free(curNode);
-}

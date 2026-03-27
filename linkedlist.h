@@ -64,19 +64,12 @@ bool isNull(Value *value);
 int length(Value *value);
 
 /*
- * Builds and returns a reversed deep copy of a linked list.
+ * Builds and returns a reversed shallow copy of a linked list.
  * @param list  Pointer to the first node of the source list.
- * @returns A newly allocated list containing deep-copied elements in reverse order.
- * @exception Behavior is invalid for malformed lists; deep copying supports only the implemented scalar element types.
+ * @returns A newly allocated list containing shallow-copied elements in reverse order.
+ * @exception Behavior is invalid for malformed lists; shallowCopy may assert on unsupported element types.
  */
 Value *reverse(Value *list);
 
-/*
- * Frees all memory owned by a linked list, including string payloads stored in STR_TYPE nodes.
- * @param list  Pointer to the first node of the list to deallocate.
- * @returns No return value.
- * @exception Behavior is invalid for malformed lists or shared ownership patterns not handled by this implementation.
- */
-void cleanup(Value *list);
 
 #endif

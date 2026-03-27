@@ -1,3 +1,5 @@
+#include <stdbool.h>
+
 #ifndef VALUE_H
 #define VALUE_H
 
@@ -21,6 +23,7 @@ struct Value {
       int i;
       double d;
       char *s;
+      bool b;
       struct ConsCell {
          struct Value *car;
          struct Value *cdr;

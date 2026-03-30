@@ -8,12 +8,69 @@
 #include <stdio.h>
 #include <string.h>
 
-Value *tokenizeNumber();
-Value *tokenizeBoolean();
-Value *tokenizeIdentifier();
-Value *tokenizeString();
-Value *tokenizeList();
+bool isDelimiter(char c) {
+    return strchr(" \t\n;()\"", c) != NULL;
+}
 
+
+Value *tokenizeNumber();
+
+Value *tokenizeBoolean() {
+    Value *newToken = talloc(sizeof(Value));
+    newToken->type = BOOL_TYPE;
+    char charRead = getchar();
+    char nextChar = getchar();
+    if (!isDelimiter(nextChar)) {
+        printf("read-syntax: bad syntax `#%c%c`\n", charRead, nextChar);
+        texit(-1);
+    }
+    ungetc(nextChar, stdin);
+
+    switch (charRead) {
+        case 'T':
+        case 't':
+            newToken->b = true;
+            break;
+        case 'F':
+        case 'f':
+            newToken->b = false;
+            break;
+        default:
+            printf("read-syntax: bad syntax `#%c`\n", charRead);
+            texit(-1);
+    }
+
+    return newToken;
+}
+
+Value *tokenizeIdentifier();
+
+Value *tokenizeString() {
+    Value *newToken = talloc(sizeof(Value));
+
+    newToken->s = talloc(sizeof(char));
+    *(newToken->s) = '\0';
+    char buf[2];
+
+    buf[1] = '\0';
+    char charRead = getchar();
+    while (charRead != '"') {
+        buf[0] = charRead;
+        newToken->s = strcat(newToken->s, buf);
+    }
+
+    return newToken;
+}
+
+void removeComment() {
+    char charRead = getchar();
+
+    while (charRead != '\n' || charRead != EOF) {
+        charRead = getchar();
+    }
+
+    return;
+}
 
 Value *tokenize(void) {
     Value *list = makeNull();
@@ -21,23 +78,27 @@ Value *tokenize(void) {
     char charRead;
     charRead = fgetc(stdin);
 
-
-
     while (charRead != EOF) {
 
-        if (charRead == '#') {
+        if (charRead == ';') {
+            removeComment();
+        }
+        else if (charRead == '#') {
             list = cons(tokenizeBoolean(), list);
         }
-        else if (strpbrk(&charRead, ".+-1234567890") != NULL) {
+        else if (strchr(".+-1234567890", charRead) != NULL) {
             list = cons(tokenizeNumber(), list);
         }
         else if (charRead == '"') {
             list = cons(tokenizeString(), list);
         }
-        else if (charRead == '\'') { // TODO: IS THIS THE INTENDED WAY TO PROCESS LISTS?
-            list = cons(tokenizeList(), list);
+        else if (charRead == '\'') {
+            Value *newToken = talloc(sizeof(Value));
+            newToken->type = SYMBOL_TYPE;
+            strcpy("QUOTE", newToken->s);
+            list = cons(newToken, list);
         }
-        else if ((charRead >= 65 && charRead <= 122) || (strpbrk(&charRead, "!$%&*/:<=>?~_^") != NULL)) {
+        else if ((charRead >= 'A' && charRead <= 'z') || (strchr("!$%&*/:<=>?~_^", charRead) != NULL)) {
             list = cons(tokenizeIdentifier(), list);
         }
         else if (charRead == '(') {

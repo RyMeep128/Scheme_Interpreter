@@ -63,16 +63,42 @@ void displayTokens(Value *list) {
     assert(list != NULL);
     while(list != NULL) {
         Value *token = car(list);
+        assert(token != NULL && token->type != NULL_TYPE);
         switch(token->type) {
             case BOOL_TYPE:
+                assert(token->b != NULL);
                 if(token->b) {
                     printf("#t:boolean\n");
                 } else {
                     printf("#f:boolean\n");
                 }
                 break;
+            case INT_TYPE:
+                assert(token->i != NULL);
+                printf("%d:integer\n", token->i);
+                break;
+            case DOUBLE_TYPE:
+                assert(token->d != NULL);
+                printf("%f:float\n", token->d);
+                break;
+            case STR_TYPE:
+                assert(token->s != NULL);
+                printf("%s:string\n", token->s);
+                break;
+            case SYMBOL_TYPE:
+                assert(token->s != NULL);
+                printf("%s:symbol\n", token->s);
+                break;
+            case OPEN_TYPE:
+                assert(token->s != NULL);
+                printf("%s:open\n", token->s);
+                break;
+            case CLOSE_TYPE:
+                assert(token->s != NULL);
+                printf("%s:close\n", token->s);
         }
     }
+    list = cdr(list);
 }
 
 

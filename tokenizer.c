@@ -1,4 +1,3 @@
-
 #include "value.h"
 #include "linkedlist.h"
 #include "tokenizer.h"
@@ -7,6 +6,7 @@
 #include <stdbool.h>
 #include <stdio.h>
 #include <string.h>
+#include <assert.h>
 
 bool isDelimiter(char c) {
     return strchr(" \t\n;()\"", c) != NULL;
@@ -55,8 +55,18 @@ Value *tokenizeString() {
     buf[1] = '\0';
     char charRead = getchar();
     while (charRead != '"') {
+        if (charRead == EOF) {
+            printf("Syntax Error, String: %s, was unclosed!", newToken->s);
+            texit(-1);
+        }
         buf[0] = charRead;
         newToken->s = strcat(newToken->s, buf);
+
+        if (charRead == '\'') {
+            charRead = getchar();
+            buf[0] = charRead;
+            newToken->s = strcat(newToken->s, buf);
+        }
     }
 
     return newToken;
@@ -127,7 +137,6 @@ void displayTokens(Value *list) {
         assert(token != NULL && token->type != NULL_TYPE);
         switch(token->type) {
             case BOOL_TYPE:
-                assert(token->b != NULL);
                 if(token->b) {
                     printf("#t:boolean\n");
                 } else {
@@ -135,11 +144,9 @@ void displayTokens(Value *list) {
                 }
                 break;
             case INT_TYPE:
-                assert(token->i != NULL);
                 printf("%d:integer\n", token->i);
                 break;
             case DOUBLE_TYPE:
-                assert(token->d != NULL);
                 printf("%f:float\n", token->d);
                 break;
             case STR_TYPE:
@@ -157,6 +164,10 @@ void displayTokens(Value *list) {
             case CLOSE_TYPE:
                 assert(token->s != NULL);
                 printf("%s:close\n", token->s);
+                break;
+            default:
+                printf("display tokens error: UNRECOGIZED TYPE\n");
+                texit(-2);
         }
     }
     list = cdr(list);

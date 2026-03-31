@@ -2,6 +2,7 @@
 #include "linkedlist.h"
 #include "talloc.h"
 #include "value.h"
+#include "vector.h"
 
 #include <assert.h>
 #include <stdbool.h>
@@ -25,8 +26,9 @@ Value *tokenizeNumber(char charRead) {
 	bool haveSeenLeading = false;
 	bool isNegative = false;
 
-	char *str = talloc(sizeof(char) * 2);
-	*str = '\0';
+	Vector *str = talloc(sizeof(Vector));
+    init(str, 8);
+    push(str, charRead);
 
 	char buff[2];
 	buff[1] = '\0';
@@ -34,8 +36,7 @@ Value *tokenizeNumber(char charRead) {
 	while (!isDelimiter(charRead) && charRead != EOF) {
 		if (isDigit(charRead)) {
 		jump:
-			buff[0] = charRead;
-			str = strcat(str, buff);
+            push(str, charRead);
 		} else if (charRead == '+' || charRead == '-') {
 			if (haveSeenLeading) {
 				printf("read-syntax: Invalid Syntax, multiple + or -\n");

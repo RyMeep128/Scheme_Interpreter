@@ -24,7 +24,6 @@ Value *tokenizeNumber(char charRead) {
 	// My flags, is there a better way? Do we need a better way?
 	bool haveSeenDot = false;
 	bool haveSeenLeading = false;
-	bool isNegative = false;
 
 	Vector *str = talloc(sizeof(Vector));
     init(str, 8);
@@ -47,11 +46,6 @@ Value *tokenizeNumber(char charRead) {
 			char lookAhead = charErrorCheck();
 			if (isDigit(lookAhead) || lookAhead == '.') {
 				ungetc(lookAhead, stdin);
-				if (charRead == '+') {
-					// Do nothing? Aka do not add it the strbuffer
-				} else { // it is -
-					isNegative = true;
-				}
 			} else {
 				// Error?
 				printf("read-syntax: Invalid Syntax, not a number\n");

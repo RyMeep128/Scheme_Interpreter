@@ -35,7 +35,6 @@ Value *tokenizeNumber(char charRead) {
 
 	while (!isDelimiter(charRead) && charRead != EOF) {
 		if (isDigit(charRead)) {
-		jump:
             push(str, charRead);
 		} else if (charRead == '+' || charRead == '-') {
 			if (haveSeenLeading) {
@@ -67,7 +66,7 @@ Value *tokenizeNumber(char charRead) {
 			haveSeenDot = true;
 			char lookAhead = charErrorCheck();
 			if (isDigit(lookAhead)) {
-				goto jump;
+				push(str, charRead);
 			} else {
 				printf("read-syntax: illegal use of `.`\n");
 				texit(-1);
@@ -83,16 +82,10 @@ Value *tokenizeNumber(char charRead) {
 		newToken->type = DOUBLE_TYPE;
         push(str, '\0');
 		newToken->d = atof(str->data);
-		if (isNegative) {
-			newToken->d = newToken->d * -1;
-		}
 	} else {
 		newToken->type = INT_TYPE;
         push(str, '\0');
 		newToken->i = atoi(str->data);
-		if (isNegative) {
-			newToken->i = newToken->i * -1;
-		}
 	}
 
 	return newToken;

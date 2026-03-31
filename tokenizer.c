@@ -12,13 +12,17 @@ bool isDelimiter(char c) {
     return strchr(" \t\n;()\"", c) != NULL;
 }
 
+bool isDigit(char c) {
+    return strchr("0123456789", c) != NULL;
+}
+
 char charErrorCheck(int val){
     assert(val != -1 && "EOF, Bad token");
     return (char)val;
 }
 
 
-Value *tokenizeNumber(){
+Value *tokenizeNumber(void){
     Value *newToken = talloc(sizeof(Value));
     //Assume int
     newToken->type = INT_TYPE;
@@ -33,17 +37,19 @@ Value *tokenizeNumber(){
 
     while(!isDelimiter(charRead)){
         if(isDigit(charRead)){
-            
-        } else if(charRead == "+" || charRead == "-"){
+
+        }
+        else if(charRead == '+' || charRead == '-'){
             if(haveSeenLeading){
                 printf("Syntax Error, Invalid Syntax\n");
                 texit(-1);
             }
             //Look ahead and make sure there is a number
-            val = getChar();
+            val = getchar();
             char lookAhead = charErrorCheck(val);
 
-        } else if(charRead == "."){
+        }
+        else if(charRead == '.'){
             if(haveSeenDot){
                 printf("Syntax Error, Invalid Syntax\n");
                 texit(-1);
@@ -54,19 +60,17 @@ Value *tokenizeNumber(){
 
     ungetc(charRead, stdin); //Put back the delimiter
 
-    if(haveSeenDot){//Is it a float? 
+    if(haveSeenDot){//Is it a float?
         newToken->type = DOUBLE_TYPE;
         newToken->d = atof(buff);
     }else{
         newToken->i = atoi(buff);
     }
 
-
-
     return NULL;
 }
 
-Value *tokenizeBoolean() {
+Value *tokenizeBoolean(void) {
     Value *newToken = talloc(sizeof(Value));
     newToken->type = BOOL_TYPE;
     char charRead = getchar();
@@ -94,15 +98,15 @@ Value *tokenizeBoolean() {
     return newToken;
 }
 
-Value *tokenizeIdentifier(){
+Value *tokenizeIdentifier(void){
     return NULL;
 }
 
-Value *tokenizeString() {
+Value *tokenizeString(void) {
     Value *newToken = talloc(sizeof(Value));
     newToken->type = STR_TYPE;
     newToken->s = talloc(sizeof(char) * 2);
-    
+
     *(newToken->s) = '\0';
     char buf[2];
 
@@ -122,13 +126,13 @@ Value *tokenizeString() {
             newToken->s = strcat(newToken->s, buf);
         }
         charRead = getchar();
-        
+
     }
 
     return newToken;
 }
 
-void removeComment() {
+void removeComment(void) {
     int charRead = getchar();
     while (charRead != '\n' && charRead != EOF) {
         charRead = getchar();
@@ -178,6 +182,8 @@ Value *tokenize(void) {
             newToken->type = CLOSE_TYPE;
             strcpy(newToken->s, ")");
             list = cons(newToken, list);
+        } else {
+            tokenizeIdentifier();
         }
 
         charRead = fgetc(stdin);
@@ -229,11 +235,4 @@ void displayTokens(Value *list) {
         }
     list = cdr(list);
     }
-
 }
-
-
-
-
-
-

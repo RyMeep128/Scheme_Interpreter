@@ -13,7 +13,9 @@ bool isDelimiter(char c) {
 }
 
 
-Value *tokenizeNumber();
+Value *tokenizeNumber(){
+    return NULL;
+}
 
 Value *tokenizeBoolean() {
     Value *newToken = talloc(sizeof(Value));
@@ -43,12 +45,15 @@ Value *tokenizeBoolean() {
     return newToken;
 }
 
-Value *tokenizeIdentifier();
+Value *tokenizeIdentifier(){
+    return NULL;
+}
 
 Value *tokenizeString() {
     Value *newToken = talloc(sizeof(Value));
-
-    newToken->s = talloc(sizeof(char));
+    newToken->type = STR_TYPE;
+    newToken->s = talloc(sizeof(char) * 2);
+    
     *(newToken->s) = '\0';
     char buf[2];
 
@@ -67,19 +72,18 @@ Value *tokenizeString() {
             buf[0] = charRead;
             newToken->s = strcat(newToken->s, buf);
         }
+        charRead = getchar();
+        
     }
 
     return newToken;
 }
 
 void removeComment() {
-    char charRead = getchar();
-
-    while (charRead != '\n' || charRead != EOF) {
+    int charRead = getchar();
+    while (charRead != '\n' && charRead != EOF) {
         charRead = getchar();
     }
-
-    return;
 }
 
 Value *tokenize(void) {
@@ -104,8 +108,9 @@ Value *tokenize(void) {
         }
         else if (charRead == '\'') {
             Value *newToken = talloc(sizeof(Value));
+            newToken->s = talloc(sizeof(char) * 5);
             newToken->type = SYMBOL_TYPE;
-            strcpy("QUOTE", newToken->s);
+            strcpy(newToken->s, "QUOTE");
             list = cons(newToken, list);
         }
         else if ((charRead >= 'A' && charRead <= 'z') || (strchr("!$%&*/:<=>?~_^", charRead) != NULL)) {
@@ -113,26 +118,30 @@ Value *tokenize(void) {
         }
         else if (charRead == '(') {
             Value *newToken = talloc(sizeof(Value));
+            newToken->s = talloc(sizeof(char) * 2);
             newToken->type = OPEN_TYPE;
-            strcpy("(\0", newToken->s);
+            strcpy(newToken->s, "(");
             list = cons(newToken, list);
         }
         else if (charRead == ')') {
             Value *newToken = talloc(sizeof(Value));
+            newToken->s = talloc(sizeof(char) * 2);
             newToken->type = CLOSE_TYPE;
-            strcpy(")\0", newToken->s);
+            strcpy(newToken->s, ")");
             list = cons(newToken, list);
         }
 
         charRead = fgetc(stdin);
     }
 
+    list = reverse(list);
     return list;
 }
 
 void displayTokens(Value *list) {
     assert(list != NULL);
-    while(list != NULL) {
+
+    while(list->type != NULL_TYPE) {
         Value *token = car(list);
         assert(token != NULL && token->type != NULL_TYPE);
         switch(token->type) {
@@ -151,7 +160,7 @@ void displayTokens(Value *list) {
                 break;
             case STR_TYPE:
                 assert(token->s != NULL);
-                printf("%s:string\n", token->s);
+                printf("\"%s\":string\n", token->s);
                 break;
             case SYMBOL_TYPE:
                 assert(token->s != NULL);
@@ -169,8 +178,9 @@ void displayTokens(Value *list) {
                 printf("display tokens error: UNRECOGIZED TYPE\n");
                 texit(-2);
         }
-    }
     list = cdr(list);
+    }
+
 }
 
 

@@ -1,11 +1,17 @@
-.PHONY: clean memtest-linkedlist memtest-talloc
+.PHONY: clean memtest-linkedlist memtest-talloc memtest-tokenizer
 
 CC = clang
 CFLAGS = -g -Wall -Wextra -Wpedantic
 
-HDRS = linkedlist.h value.h talloc.h
+HDRS = linkedlist.h value.h talloc.h tokenizer.h
 
-COMMON_OBJS = linkedlist.o talloc.o
+COMMON_OBJS = linkedlist.c talloc.c
+
+tokenizer: main_tokenize.o tokenizer.o $(COMMON_OBJS)
+	$(CC) $(CFLAGS) $^ -o $@
+
+memtest-tokenizer: tokenizer
+	valgrind --leak-check=full --show-leak-kinds=all ./tokenizer
 
 talloc_test: talloc_test.o $(COMMON_OBJS)
 	$(CC) $(CFLAGS) $^ -o $@
@@ -23,4 +29,4 @@ memtest-linkedlist: linkedlist_test
 	$(CC) $(CFLAGS) -c $< -o $@
 
 clean:
-	rm -f *.o linkedlist talloc_test linkedlist_test
+	rm -f *.o tokenizer talloc_test linkedlist_test

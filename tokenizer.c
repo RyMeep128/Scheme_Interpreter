@@ -27,6 +27,7 @@ Value *tokenizeNumber(char charRead){
 
     bool haveSeenDot = false;
     bool haveSeenLeading = false;
+    bool isNegative = false;
 
     char *str = talloc(sizeof(char) * 2);
 
@@ -45,14 +46,18 @@ Value *tokenizeNumber(char charRead){
         }
         else if(charRead == '+' || charRead == '-'){
             if(haveSeenLeading){
-                printf("Syntax Error, Invalid Syntax\n");
+                printf("Syntax Error, Invalid Syntax, multiple + or -\n");
                 texit(-1);
             }
             //Look ahead and make sure there is a number
             char lookAhead = charErrorCheck();
-            if(isDigit(lookAhead)){
-                ungetc(charRead,stdin);
-                goto jump;
+            if(isDigit(lookAhead) || (lookAhead == '.' && !haveSeenDot)){
+                ungetc(lookAhead,stdin);
+                if(charRead == '+'){
+                    //Do nothing? Aka do not add it the strbuffer
+                }else{// it is -
+                    isNegative = true;
+                }
             }else{
                 //throw error
             }
@@ -60,7 +65,7 @@ Value *tokenizeNumber(char charRead){
         }
         else if(charRead == '.'){
             if(haveSeenDot){
-                printf("Syntax Error, Invalid Syntax\n");
+                printf("Syntax Error, Invalid Syntax, multiple \".\"\n");
                 texit(-1);
             }
             haveSeenDot = true;
@@ -75,10 +80,18 @@ Value *tokenizeNumber(char charRead){
     if(haveSeenDot){//Is it a float?
         newToken->type = DOUBLE_TYPE;
         newToken->d = atof(str);
+        if(isNegative){
+            newToken->d = newToken->d * -1;
+        }
     }else{
         newToken->type = INT_TYPE;
         newToken->i = atoi(str);
+        if(isNegative){
+            newToken->i = newToken->i * -1;
+        }
     }
+
+    
 
     return newToken;
 }

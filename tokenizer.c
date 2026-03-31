@@ -25,18 +25,16 @@ char charErrorCheck(){
 Value *tokenizeNumber(char charRead){
     Value *newToken = talloc(sizeof(Value));
 
+    //My flags, is there a better way? Do we need a better way?
     bool haveSeenDot = false;
     bool haveSeenLeading = false;
     bool isNegative = false;
 
     char *str = talloc(sizeof(char) * 2);
-
     *str = '\0';
 
     char buff[2];
-
     buff[1] = '\0';
-
 
     while(!isDelimiter(charRead) && charRead != EOF){
         if(isDigit(charRead)){
@@ -49,17 +47,21 @@ Value *tokenizeNumber(char charRead){
                 printf("Syntax Error, Invalid Syntax, multiple + or -\n");
                 texit(-1);
             }
+            haveSeenLeading = true;
+            
             //Look ahead and make sure there is a number
             char lookAhead = charErrorCheck();
-            if(isDigit(lookAhead) || (lookAhead == '.' && !haveSeenDot)){
-                ungetc(lookAhead,stdin);
+            if(isDigit(lookAhead) || lookAhead == '.'){
+                ungetc(lookAhead,stdin); 
                 if(charRead == '+'){
                     //Do nothing? Aka do not add it the strbuffer
                 }else{// it is -
                     isNegative = true;
                 }
             }else{
-                //throw error
+                //Error?
+                printf("Syntax Error, Invalid Syntax, not a number\n");
+                texit(-1);
             }
 
         }

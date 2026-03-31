@@ -61,7 +61,7 @@ Value *tokenizeString() {
     char charRead = getchar();
     while (charRead != '"') {
         if (charRead == EOF) {
-            printf("Syntax Error, String: %s, was unclosed!", newToken->s);
+            printf("Syntax Error, String: %s, was unclosed!\n", newToken->s);
             texit(-1);
         }
         buf[0] = charRead;

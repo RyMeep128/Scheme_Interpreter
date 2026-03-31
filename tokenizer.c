@@ -13,7 +13,7 @@ bool isDelimiter(char c) { return strchr(" \t\n;()\"", c) != NULL; }
 
 bool isDigit(char c) { return strchr("0123456789", c) != NULL; }
 
-char charErrorCheck() {
+char charErrorCheck(void) {
 	int val = getchar();
 	return (char)val;
 }
@@ -81,13 +81,15 @@ Value *tokenizeNumber(char charRead) {
 
 	if (haveSeenDot) { // Is it a float?
 		newToken->type = DOUBLE_TYPE;
-		newToken->d = atof(str);
+        push(str, '\0');
+		newToken->d = atof(str->data);
 		if (isNegative) {
 			newToken->d = newToken->d * -1;
 		}
 	} else {
 		newToken->type = INT_TYPE;
-		newToken->i = atoi(str);
+        push(str, '\0');
+		newToken->i = atoi(str->data);
 		if (isNegative) {
 			newToken->i = newToken->i * -1;
 		}

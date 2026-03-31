@@ -51,7 +51,6 @@ ActiveNode *cons_activenode(ActiveNode *first, ActiveNode *second) {
 }
 
 ActiveNode *cdr_activenode(ActiveNode *node) {
-    assert(node->next != NULL);
     return node->next;
 }
 
@@ -67,7 +66,7 @@ ActiveNode *cdr_activenode(ActiveNode *node) {
 void tfree(void) {
     ActiveNode *curNode = headNode;
     while(curNode != NULL){
-        ActiveNode *nextNode = cdr_active(curNode);
+        ActiveNode *nextNode = curNode->next;
         free(curNode->memory);
         free(curNode);
         curNode = nextNode;

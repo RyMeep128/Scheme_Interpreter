@@ -12,8 +12,57 @@ bool isDelimiter(char c) {
     return strchr(" \t\n;()\"", c) != NULL;
 }
 
+char charErrorCheck(int val){
+    assert(val != -1 && "EOF, Bad token");
+    return (char)val;
+}
+
 
 Value *tokenizeNumber(){
+    Value *newToken = talloc(sizeof(Value));
+    //Assume int
+    newToken->type = INT_TYPE;
+    int val = getchar();
+    char charRead = charErrorCheck(val);
+
+    bool haveSeenDot = false;
+    bool haveSeenLeading = false;
+
+    char *buff = talloc(4); //Size?
+
+
+    while(!isDelimiter(charRead)){
+        if(isDigit(charRead)){
+            
+        } else if(charRead == "+" || charRead == "-"){
+            if(haveSeenLeading){
+                printf("Syntax Error, Invalid Syntax\n");
+                texit(-1);
+            }
+            //Look ahead and make sure there is a number
+            val = getChar();
+            char lookAhead = charErrorCheck(val);
+
+        } else if(charRead == "."){
+            if(haveSeenDot){
+                printf("Syntax Error, Invalid Syntax\n");
+                texit(-1);
+            }
+            haveSeenDot = true;
+        }
+    }
+
+    ungetc(charRead, stdin); //Put back the delimiter
+
+    if(haveSeenDot){//Is it a float? 
+        newToken->type = DOUBLE_TYPE;
+        newToken->d = atof(buff);
+    }else{
+        newToken->i = atoi(buff);
+    }
+
+
+
     return NULL;
 }
 

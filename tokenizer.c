@@ -44,7 +44,7 @@ Value *tokenizeNumber(char charRead){
         }
         else if(charRead == '+' || charRead == '-'){
             if(haveSeenLeading){
-                printf("Syntax Error, Invalid Syntax, multiple + or -\n");
+                printf("read-syntax: Invalid Syntax, multiple + or -\n");
                 texit(-1);
             }
             haveSeenLeading = true;
@@ -60,18 +60,24 @@ Value *tokenizeNumber(char charRead){
                 }
             }else{
                 //Error?
-                printf("Syntax Error, Invalid Syntax, not a number\n");
+                printf("read-syntax: Invalid Syntax, not a number\n");
                 texit(-1);
             }
 
         }
         else if(charRead == '.'){
             if(haveSeenDot){
-                printf("Syntax Error, Invalid Syntax, multiple \".\"\n");
+                printf("read-syntax: Invalid Syntax, multiple \".\"\n");
                 texit(-1);
             }
             haveSeenDot = true;
-            goto jump;
+            char lookAhead = charErrorCheck();
+            if(isDigit(lookAhead)){
+                goto jump;
+            }else{
+                printf("read-syntax: illegal use of `.`\n");
+                texit(-1);
+            }
         }
 
         charRead = charErrorCheck();
@@ -142,7 +148,7 @@ Value *tokenizeString(void) {
     char charRead = getchar();
     while (charRead != '"') {
         if (charRead == EOF) {
-            printf("Syntax Error, String: %s, was unclosed!\n", newToken->s);
+            printf("read-syntax: String: %s, was unclosed!\n", newToken->s);
             texit(-1);
         }
         buf[0] = charRead;

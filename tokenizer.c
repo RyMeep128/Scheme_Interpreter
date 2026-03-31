@@ -16,28 +16,32 @@ bool isDigit(char c) {
     return strchr("0123456789", c) != NULL;
 }
 
-char charErrorCheck(int val){
-    assert(val != -1 && "EOF, Bad token");
+char charErrorCheck(){
+    int val = getchar();
     return (char)val;
 }
 
 
-Value *tokenizeNumber(void){
+Value *tokenizeNumber(char charRead){
     Value *newToken = talloc(sizeof(Value));
-    //Assume int
-    newToken->type = INT_TYPE;
-    int val = getchar();
-    char charRead = charErrorCheck(val);
 
     bool haveSeenDot = false;
     bool haveSeenLeading = false;
 
-    char *buff = talloc(4); //Size?
+    char *str = talloc(sizeof(char) * 2);
+
+    *str = '\0';
+
+    char buff[2];
+
+    buff[1] = '\0';
 
 
-    while(!isDelimiter(charRead)){
+    while(!isDelimiter(charRead) && charRead != EOF){
         if(isDigit(charRead)){
-
+            jump:
+                buff[0] = charRead;
+                str = strcat(str, buff);
         }
         else if(charRead == '+' || charRead == '-'){
             if(haveSeenLeading){
@@ -45,8 +49,13 @@ Value *tokenizeNumber(void){
                 texit(-1);
             }
             //Look ahead and make sure there is a number
-            val = getchar();
-            char lookAhead = charErrorCheck(val);
+            char lookAhead = charErrorCheck();
+            if(isDigit(lookAhead)){
+                ungetc(charRead,stdin);
+                goto jump;
+            }else{
+                //throw error
+            }
 
         }
         else if(charRead == '.'){
@@ -55,19 +64,23 @@ Value *tokenizeNumber(void){
                 texit(-1);
             }
             haveSeenDot = true;
+            goto jump;
         }
+
+        charRead = charErrorCheck();
     }
 
     ungetc(charRead, stdin); //Put back the delimiter
 
     if(haveSeenDot){//Is it a float?
         newToken->type = DOUBLE_TYPE;
-        newToken->d = atof(buff);
+        newToken->d = atof(str);
     }else{
-        newToken->i = atoi(buff);
+        newToken->type = INT_TYPE;
+        newToken->i = atoi(str);
     }
 
-    return NULL;
+    return newToken;
 }
 
 Value *tokenizeBoolean(void) {
@@ -154,7 +167,7 @@ Value *tokenize(void) {
             list = cons(tokenizeBoolean(), list);
         }
         else if (strchr(".+-1234567890", charRead) != NULL) {
-            list = cons(tokenizeNumber(), list);
+            list = cons(tokenizeNumber(charRead), list);
         }
         else if (charRead == '"') {
             list = cons(tokenizeString(), list);

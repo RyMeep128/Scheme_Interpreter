@@ -21,6 +21,8 @@ void *talloc(size_t size);
  */
 void tfree(void);
 
+void tfreeptr(void *ptr);
+
 /*
  * Frees all tracked allocations and then terminates the program with the
  * provided exit status.

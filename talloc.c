@@ -1,11 +1,12 @@
 #include "talloc.h"
 #include <assert.h>
-#include <stdlib.h>
 #include <stdbool.h>
+#include <stdio.h>
+#include <stdlib.h>
 
 struct ActiveNode {
-    void *memory;
-    struct ActiveNode *next;
+	void *memory;
+	struct ActiveNode *next;
 };
 
 typedef struct ActiveNode ActiveNode;
@@ -24,56 +25,93 @@ ActiveNode *cons_activenode(ActiveNode *first, ActiveNode *second);
  * @exception Undefined behavior if assertions are disabled and malloc fails.
  */
 void *talloc(size_t size) {
-    void *result;
-    ActiveNode *newNode;
+	void *result;
+	ActiveNode *newNode;
 
-    if (!init) { // Create a null node if first startup
-        headNode = malloc(sizeof(ActiveNode));
-        assert(headNode != NULL); // Check what we just malloc'ed
-        headNode->memory = NULL;
-        headNode->next = NULL;
-        init = true;
-    }
+	if (!init) { // Create a null node if first startup
+		headNode = malloc(sizeof(ActiveNode));
+		assert(headNode != NULL); // Check what we just malloc'ed
+		headNode->memory = NULL;
+		headNode->next = NULL;
+		init = true;
+	}
 
-    result = malloc(size);
-    assert(result != NULL); // Check what we just malloc'ed
-    newNode = malloc(sizeof(ActiveNode));
-    assert(newNode != NULL); // Check what we just malloc'ed
-    newNode->memory = result;
-    headNode = cons_activenode(newNode, headNode);
+	result = malloc(size);
+	assert(result != NULL); // Check what we just malloc'ed
+	newNode = malloc(sizeof(ActiveNode));
+	assert(newNode != NULL); // Check what we just malloc'ed
+	newNode->memory = result;
+	headNode = cons_activenode(newNode, headNode);
 
-    return result;
+	return result;
 }
 
 ActiveNode *cons_activenode(ActiveNode *first, ActiveNode *second) {
-    first->next = second;
-    return first;
+	first->next = second;
+	return first;
 }
 
-ActiveNode *cdr_activenode(ActiveNode *node) {
-    return node->next;
-}
-
-
+ActiveNode *cdr_activenode(ActiveNode *node) { return node->next; }
 
 /*
  * Frees all memory blocks allocated by talloc, along with all nodes used
  * to maintain the active list.
  * @param None.
  * @returns No return value.
- * @exception Safe to call after initialization; behavior depends on the integrity of the active list.
+ * @exception Safe to call after initialization; behavior depends on the
+ * integrity of the active list.
  */
 void tfree(void) {
-    ActiveNode *curNode = headNode;
-    while(curNode != NULL){
-        ActiveNode *nextNode = curNode->next;
-        free(curNode->memory);
-        free(curNode);
-        curNode = nextNode;
-    }
+	ActiveNode *curNode = headNode;
+	while (curNode != NULL) {
+		ActiveNode *nextNode = curNode->next;
+		free(curNode->memory);
+		free(curNode);
+		curNode = nextNode;
+	}
 
-    headNode = NULL;
-    init = false;
+	headNode = NULL;
+	init = false;
+}
+
+/*
+ * Frees specific pointer while keeping the linked list intact
+ * @param ptr Pointer to memory to free.
+ * @returns No return value.
+ * @exception This function calls texit(-1) if fed a ptr not allocated
+ * with talloc.
+ */
+void tfreeptr(void *ptr) {
+	assert(ptr != NULL);
+
+	ActiveNode *curNode = headNode;
+	ActiveNode *lastNode;
+
+	if (curNode->memory == ptr) {
+		headNode = curNode->next;
+		free(curNode->memory);
+		free(curNode);
+		return;
+	}
+
+	lastNode = curNode;
+	curNode = curNode->next;
+
+	while (curNode->next != NULL) {
+
+		if (curNode->memory == ptr) {
+			lastNode->next = curNode->next;
+			free(curNode->memory);
+			free(curNode);
+			return;
+		}
+
+		lastNode = curNode;
+		curNode = curNode->next;
+	}
+
+	printf("ERROR, ptr %p not found, exiting\n", ptr);
+	texit(-1);
 }
 
 /*
@@ -84,7 +122,6 @@ void tfree(void) {
  * @exception This function does not return.
  */
 void texit(int status) {
-    tfree();
-    exit(status);
+	tfree();
+	exit(status);
 }
-

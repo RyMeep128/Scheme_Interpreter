@@ -1,74 +1,80 @@
 #include "linkedlist.h"
 #include "talloc.h"
 #include "value.h"
+#include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <assert.h>
 #include <string.h>
 
 /*
- * Allocates and returns an empty list node represented as a Value with type NULL_TYPE.
+ * Allocates and returns an empty list node represented as a Value with type
+ * NULL_TYPE.
  * @param None.
- * @returns A pointer to a newly allocated Value initialized to NULL_TYPE, or NULL if allocation fails.
- * @exception Returns NULL and prints an error message if memory allocation fails.
+ * @returns A pointer to a newly allocated Value initialized to NULL_TYPE, or
+ * NULL if allocation fails.
+ * @exception Returns NULL and prints an error message if memory allocation
+ * fails.
  */
 Value *makeNull(void) {
-    Value *result = talloc(sizeof(Value));
-    if(result == NULL) {
-        printf("Memory allocation failed.\n");
-        return NULL;
-    }
-    result->type = NULL_TYPE;
-    return result;
+	Value *result = talloc(sizeof(Value));
+	if (result == NULL) {
+		printf("Memory allocation failed.\n");
+		return NULL;
+	}
+	result->type = NULL_TYPE;
+	return result;
 }
 
 /*
- * Allocates and returns a new nonempty list node whose car and cdr fields are initialized
- *          to the provided Value pointers.
+ * Allocates and returns a new nonempty list node whose car and cdr fields are
+ * initialized to the provided Value pointers.
  * @param car  Pointer to the Value stored in the head of the new list node.
  * @param cdr  Pointer to the Value stored in the tail of the new list node.
- * @returns A pointer to a newly allocated Value initialized as CONS_TYPE, or NULL if allocation fails.
- * @exception Returns NULL and prints an error message if memory allocation fails.
+ * @returns A pointer to a newly allocated Value initialized as CONS_TYPE, or
+ * NULL if allocation fails.
+ * @exception Returns NULL and prints an error message if memory allocation
+ * fails.
  *
  */
 Value *cons(Value *car, Value *cdr) {
-    Value *result = talloc(sizeof(Value));
-    if(result == NULL) {
-        printf("Memory allocation failed.\n");
-        return NULL;
-    }
-    result->type = CONS_TYPE;
-    result->c.car = car;
-    result->c.cdr = cdr;
-    return result;
+	Value *result = talloc(sizeof(Value));
+	if (result == NULL) {
+		printf("Memory allocation failed.\n");
+		return NULL;
+	}
+	result->type = CONS_TYPE;
+	result->c.car = car;
+	result->c.cdr = cdr;
+	return result;
 }
 
 /*
  * Returns the head element of a nonempty list.
  * @param list  Pointer to a Value expected to be a valid CONS_TYPE list node.
  * @returns The Value pointer stored in list->c.car.
- * @exception Undefined behavior if assertions are disabled and list is invalid.
+ * @exception Undefined behavior if assertions are disabled and list is
+ * invalid.
  */
 Value *car(Value *list) {
-    assert(list != NULL);
-    assert(list->type == CONS_TYPE);
+	assert(list != NULL);
+	assert(list->type == CONS_TYPE);
 
-    return list->c.car;
+	return list->c.car;
 }
 
 /*
  * Returns the tail of a nonempty list.
  * @param list  Pointer to a Value expected to be a valid CONS_TYPE list node.
  * @returns The Value pointer stored in list->c.cdr.
- * @exception Undefined behavior if assertions are disabled and list is invalid.
+ * @exception Undefined behavior if assertions are disabled and list is
+ * invalid.
  */
 Value *cdr(Value *list) {
-    assert(list != NULL);
-    assert(list->type == CONS_TYPE);
+	assert(list != NULL);
+	assert(list->type == CONS_TYPE);
 
-    return list->c.cdr;
+	return list->c.cdr;
 }
-
 
 /*
  * Determines whether a Value represents the empty list.
@@ -77,85 +83,87 @@ Value *cdr(Value *list) {
  * @exception Undefined behavior if assertions are disabled and value is NULL.
  */
 bool isNull(Value *value) {
-    assert(value != NULL);
+	assert(value != NULL);
 
-    return value->type == NULL_TYPE;
+	return value->type == NULL_TYPE;
 }
 
 /*
  * Computes the number of nodes in a linked list terminated by NULL_TYPE.
  * @param value  Pointer to the first node of the list.
- * @returns The number of CONS_TYPE nodes before the terminating NULL_TYPE node.
- * @exception Undefined behavior if assertions are disabled and the list is malformed.
+ * @returns The number of CONS_TYPE nodes before the terminating NULL_TYPE
+ * node.
+ * @exception Undefined behavior if assertions are disabled and the list is
+ * malformed.
  */
-int length(Value *value){
-    assert(value != NULL);
+int length(Value *value) {
+	assert(value != NULL);
 
-    int length = 0;
-    Value *curNode = value;
-    while(curNode->type != NULL_TYPE){
-        assert(curNode->type == CONS_TYPE);
-        curNode = cdr(curNode);
-        length++;
-    }
+	int length = 0;
+	Value *curNode = value;
+	while (curNode->type != NULL_TYPE) {
+		assert(curNode->type == CONS_TYPE);
+		curNode = cdr(curNode);
+		length++;
+	}
 
-    return length;
+	return length;
 }
 
 /*
- * Prints each element of the list to stdout in sequence, followed by a newline.
+ * Prints each element of the list to stdout in sequence, followed by a
+ * newline.
  * @param list  Pointer to the first node of the list to display.
  * @returns No return value.
- * @exception Output is limited to the handled Value types; malformed lists may trigger assertions.
+ * @exception Output is limited to the handled Value types; malformed lists
+ * may trigger assertions.
  */
-void display(Value *list){
-    assert(list != NULL);
+void display(Value *list) {
+	assert(list != NULL);
 
-    while(list->type != NULL_TYPE) {
-        assert(list->type == CONS_TYPE);
-        Value *carOfList = car(list);
-        assert(carOfList != NULL);
+	while (list->type != NULL_TYPE) {
+		assert(list->type == CONS_TYPE);
+		Value *carOfList = car(list);
+		assert(carOfList != NULL);
 
-        switch(carOfList->type) {
-            case INT_TYPE:
-                printf("%d  ", carOfList->i);
-                break;
-            case DOUBLE_TYPE:
-                printf("%f  ", carOfList->d);
-                break;
-            case STR_TYPE:
-                printf("%s  ", carOfList->s);
-                break;
-            default:
-                assert(0 && "Unsupported type");
-                break;
-        }
+		switch (carOfList->type) {
+		case INT_TYPE:
+			printf("%d  ", carOfList->i);
+			break;
+		case DOUBLE_TYPE:
+			printf("%f  ", carOfList->d);
+			break;
+		case STR_TYPE:
+			printf("%s  ", carOfList->s);
+			break;
+		default:
+			assert(0 && "Unsupported type");
+			break;
+		}
 
-        list = cdr(list);
+		list = cdr(list);
+	}
 
-    }
-
-    printf("\n");
-
+	printf("\n");
 }
 
 /*
  * Builds and returns a reversed shallow copy of a linked list.
  * @param list  Pointer to the first node of the source list.
- * @returns A newly allocated list containing shallow-copied elements in reverse order.
+ * @returns A newly allocated list containing shallow-copied elements in
+ * reverse order.
  * @exception Behavior is invalid for malformed lists
  */
-Value *reverse(Value *list){
-    assert(list != NULL);
+Value *reverse(Value *list) {
+	assert(list != NULL);
 
-    Value *revList = makeNull();
+	Value *revList = makeNull();
 
-    while(list->type != NULL_TYPE) {
-        assert(list->type == CONS_TYPE);
-        revList = cons(car(list), revList);
-        list = cdr(list);
-    }
+	while (list->type != NULL_TYPE) {
+		assert(list->type == CONS_TYPE);
+		revList = cons(car(list), revList);
+		list = cdr(list);
+	}
 
-    return revList;
+	return revList;
 }
-

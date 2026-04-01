@@ -32,7 +32,6 @@ Value *tokenizeNumber(char charRead) {
 	buff[1] = '\0';
 
 	while (!isDelimiter(charRead) && charRead != EOF) {
-		printf("Reading '%c'\n", charRead);
 		if (isDigit(charRead)) {
             push(str, charRead);
 		} else if (charRead == '+' || charRead == '-') {
@@ -126,7 +125,8 @@ Value *tokenizeIdentifier(char first) {
     init(str, 8);
     push(str, first);
 
-	while (!isDelimiter(charRead)) {
+	while (!isDelimiter(charRead) && charRead != EOF) {\
+		printf("reading %c\n", charRead);
         push(str, charRead);
 		charRead = getchar();
 	}

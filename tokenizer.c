@@ -9,7 +9,9 @@
 #include <stdio.h>
 #include <string.h>
 
-bool isDelimiter(char c) { return strchr(" \t\n;()\"", c) != NULL; }
+bool isDelimiter(char c) { return strchr(" \t\n;()\"", c) != NULL || c == EOF; }
+
+bool isEscape(char c) { return strchr("\t\n\'\"", c) != NULL; }
 
 bool isDigit(char c) { return strchr("0123456789", c) != NULL; }
 
@@ -125,14 +127,14 @@ Value *tokenizeIdentifier(char first) {
     init(str, 8);
     push(str, first);
 
-	while (!isDelimiter(charRead) && charRead != EOF) {\
-		printf("reading %c\n", charRead);
+	while (!isDelimiter(charRead) && charRead != EOF) {
         push(str, charRead);
 		charRead = getchar();
 	}
     push(str, '\0');
     newToken->s = str->data;
 
+	ungetc(charRead, stdin);
 	return newToken;
 }
 
@@ -151,12 +153,37 @@ Value *tokenizeString(void) {
 			printf("read-syntax: String: %s, was unclosed!\n", newToken->s);
 			texit(-1);
 		}
-        push(str, charRead);
 
-		if (charRead == '\'') {
-			charRead = getchar();
-            push(str, charRead);
+		if (charRead == '\\') {
+			char lookAhead = getchar();
+			switch(lookAhead){
+				case 'n':
+					push(str, '\n');	
+					break;			
+				case 't':
+					push(str, '\t');	
+					break;			
+				case '"':
+					push(str, '\"');	
+					break;			
+				case '\'':
+					push(str, '\'');	
+					break;			
+				case '\\':
+					push(str, '\\');	
+					break;							
+				default:
+				push(str, charRead);
+			}
+
+			//No matter what, we want to be pushing it no matter what
+			push(str, lookAhead);
+			ungetc(lookAhead,stdin);
+		}else{
+			push(str, charRead);
 		}
+
+        
 		charRead = getchar();
 	}
     push(str, '\0');

@@ -113,33 +113,51 @@ Value *tokenizeBoolean(void) {
 	return newToken;
 }
 
-Value *tokenizeIdentifier(void) { return NULL; }
+Value *tokenizeIdentifier(char first) {
+	Value *newToken = talloc(sizeof(Value));
+	char charRead = getchar();
+
+	newToken->type = SYMBOL_TYPE;
+
+	Vector *str = talloc(sizeof(Vector));
+    init(str, 8);
+    push(str, first);
+
+	while (!isDelimiter(charRead)) {
+        push(str, charRead);
+		charRead = getchar();
+	}
+    push(str, '\0');
+    newToken->s = str->data;
+
+	return newToken;
+}
 
 Value *tokenizeString(void) {
 	Value *newToken = talloc(sizeof(Value));
-	newToken->type = STR_TYPE;
-	newToken->s = talloc(sizeof(char) * 2);
-
-	*(newToken->s) = '\0';
-	char buf[2];
-
-	buf[1] = '\0';
 	char charRead = getchar();
+
+	newToken->type = STR_TYPE;
+
+	Vector *str = talloc(sizeof(Vector));
+    init(str, 8);
+    push(str, charRead);
+
 	while (charRead != '"') {
 		if (charRead == EOF) {
 			printf("read-syntax: String: %s, was unclosed!\n", newToken->s);
 			texit(-1);
 		}
-		buf[0] = charRead;
-		newToken->s = strcat(newToken->s, buf);
+        push(str, charRead);
 
 		if (charRead == '\'') {
 			charRead = getchar();
-			buf[0] = charRead;
-			newToken->s = strcat(newToken->s, buf);
+            push(str, charRead);
 		}
 		charRead = getchar();
 	}
+    push(str, '\0');
+    newToken->s = str->data;
 
 	return newToken;
 }
@@ -155,7 +173,7 @@ Value *tokenize(void) {
 	Value *list = makeNull();
 
 	char charRead;
-	charRead = fgetc(stdin);
+	charRead = getchar();
 
 	while (charRead != EOF) {
 
@@ -164,7 +182,13 @@ Value *tokenize(void) {
 		} else if (charRead == '#') {
 			list = cons(tokenizeBoolean(), list);
 		} else if (strchr(".+-1234567890", charRead) != NULL) {
-			list = cons(tokenizeNumber(charRead), list);
+            char nextChar = getchar();
+            if (isDelimiter(nextChar)) {
+                ungetc(nextChar, stdin);
+                list = cons(tokenizeIdentifier(charRead), list);
+            } else {
+			    list = cons(tokenizeNumber(charRead), list);
+            }
 		} else if (charRead == '"') {
 			list = cons(tokenizeString(), list);
 		} else if (charRead == '\'') {
@@ -175,7 +199,7 @@ Value *tokenize(void) {
 			list = cons(newToken, list);
 		} else if ((charRead >= 'A' && charRead <= 'z') ||
 				   (strchr("!$%&*/:<=>?~_^", charRead) != NULL)) {
-			list = cons(tokenizeIdentifier(), list);
+			list = cons(tokenizeIdentifier(charRead), list);
 		} else if (charRead == '(') {
 			Value *newToken = talloc(sizeof(Value));
 			newToken->s = talloc(sizeof(char) * 2);
@@ -189,10 +213,10 @@ Value *tokenize(void) {
 			strcpy(newToken->s, ")");
 			list = cons(newToken, list);
 		} else {
-			tokenizeIdentifier();
+			tokenizeIdentifier(charRead);
 		}
 
-		charRead = fgetc(stdin);
+		charRead = getchar();
 	}
 
 	list = reverse(list);

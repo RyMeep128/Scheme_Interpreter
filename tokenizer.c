@@ -19,7 +19,6 @@ char charErrorCheck(void) {
 }
 
 Value *tokenizeNumber(char charRead) {
-	printf("We are in number with %c\n", charRead);
 	Value *newToken = talloc(sizeof(Value));
 
 	// My flags, is there a better way? Do we need a better way?
@@ -71,7 +70,6 @@ Value *tokenizeNumber(char charRead) {
 		}
 
 		charRead = charErrorCheck();
-		printf("Reading for next time %i\n", charRead);
 	}
 
 	ungetc(charRead, stdin); // Put back the delimiter
@@ -80,12 +78,10 @@ Value *tokenizeNumber(char charRead) {
 		newToken->type = DOUBLE_TYPE;
         push(str, '\0');
 		newToken->d = atof(str->data);
-		printf("Finished token %d\n",newToken->d);
 	} else {
 		newToken->type = INT_TYPE;
         push(str, '\0');
 		newToken->i = atoi(str->data);
-		printf("Finished token %i\n",newToken->i);
 	}
 
 
@@ -148,7 +144,7 @@ Value *tokenizeString(void) {
 
 	Vector *str = talloc(sizeof(Vector));
     init(str, 8);
-    push(str, charRead);
+    
 
 	while (charRead != '"') {
 		if (charRead == EOF) {
@@ -184,9 +180,6 @@ Value *tokenize(void) {
 	
 
 	while (charRead != EOF) {
-		printf("---READING %c\n", charRead);
-
-		
 		if (charRead == ';') { //COMMENTS
 			removeComment();
 		} else if (charRead == '#') { //BOOLS

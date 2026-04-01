@@ -19,6 +19,7 @@ char charErrorCheck(void) {
 }
 
 Value *tokenizeNumber(char charRead) {
+	printf("We are in number with %c\n", charRead);
 	Value *newToken = talloc(sizeof(Value));
 
 	// My flags, is there a better way? Do we need a better way?
@@ -27,12 +28,12 @@ Value *tokenizeNumber(char charRead) {
 
 	Vector *str = talloc(sizeof(Vector));
     init(str, 8);
-    push(str, charRead);
 
 	char buff[2];
 	buff[1] = '\0';
 
 	while (!isDelimiter(charRead) && charRead != EOF) {
+		printf("Reading '%c'\n", charRead);
 		if (isDigit(charRead)) {
             push(str, charRead);
 		} else if (charRead == '+' || charRead == '-') {
@@ -46,6 +47,7 @@ Value *tokenizeNumber(char charRead) {
 			char lookAhead = charErrorCheck();
 			if (isDigit(lookAhead) || lookAhead == '.') {
 				ungetc(lookAhead, stdin);
+				push(str, charRead);
 			} else {
 				// Error?
 				printf("read-syntax: Invalid Syntax, not a number\n");
@@ -65,9 +67,11 @@ Value *tokenizeNumber(char charRead) {
 				printf("read-syntax: illegal use of `.`\n");
 				texit(-1);
 			}
+			ungetc(lookAhead,stdin);
 		}
 
 		charRead = charErrorCheck();
+		printf("Reading for next time %i\n", charRead);
 	}
 
 	ungetc(charRead, stdin); // Put back the delimiter
@@ -76,11 +80,14 @@ Value *tokenizeNumber(char charRead) {
 		newToken->type = DOUBLE_TYPE;
         push(str, '\0');
 		newToken->d = atof(str->data);
+		printf("Finished token %d\n",newToken->d);
 	} else {
 		newToken->type = INT_TYPE;
         push(str, '\0');
 		newToken->i = atoi(str->data);
+		printf("Finished token %i\n",newToken->i);
 	}
+
 
 	return newToken;
 }
@@ -174,22 +181,32 @@ Value *tokenize(void) {
 
 	char charRead;
 	charRead = getchar();
+	
 
 	while (charRead != EOF) {
+		printf("---READING %c\n", charRead);
 
-		if (charRead == ';') {
+		
+		if (charRead == ';') { //COMMENTS
 			removeComment();
-		} else if (charRead == '#') {
+		} else if (charRead == '#') { //BOOLS
 			list = cons(tokenizeBoolean(), list);
-		} else if (strchr(".+-1234567890", charRead) != NULL) {
-            char nextChar = getchar();
-            if (isDelimiter(nextChar)) {
-                ungetc(nextChar, stdin);
-                list = cons(tokenizeIdentifier(charRead), list);
-            } else {
+
+		} else if (strchr(".+-1234567890", charRead) != NULL) { //NUMBERS 
+            if (charRead == '+' || charRead == '-') { // Is + or -
+            	char lookAhead = getchar();
+				if(isDelimiter(lookAhead)){ //Look ahead and check
+					ungetc(lookAhead, stdin);
+                	list = cons(tokenizeIdentifier(charRead), list);//Send into ID
+				}else{//It is a number
+					ungetc(lookAhead, stdin);
+					list = cons(tokenizeNumber(charRead), list); //Send into number
+				}
+            } else {//It is just a regular number
 			    list = cons(tokenizeNumber(charRead), list);
             }
-		} else if (charRead == '"') {
+		//End NUMBERS
+		} else if (charRead == '"') {	
 			list = cons(tokenizeString(), list);
 		} else if (charRead == '\'') {
 			Value *newToken = talloc(sizeof(Value));
@@ -212,8 +229,6 @@ Value *tokenize(void) {
 			newToken->type = CLOSE_TYPE;
 			strcpy(newToken->s, ")");
 			list = cons(newToken, list);
-		} else {
-			tokenizeIdentifier(charRead);
 		}
 
 		charRead = getchar();

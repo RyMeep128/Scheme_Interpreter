@@ -17,10 +17,6 @@
  */
 Value *makeNull(void) {
 	Value *result = talloc(sizeof(Value));
-	if (result == NULL) {
-		printf("Memory allocation failed.\n");
-		return NULL;
-	}
 	result->type = NULL_TYPE;
 	return result;
 }
@@ -38,10 +34,6 @@ Value *makeNull(void) {
  */
 Value *cons(Value *car, Value *cdr) {
 	Value *result = talloc(sizeof(Value));
-	if (result == NULL) {
-		printf("Memory allocation failed.\n");
-		return NULL;
-	}
 	result->type = CONS_TYPE;
 	result->c.car = car;
 	result->c.cdr = cdr;
@@ -101,7 +93,7 @@ int length(Value *value) {
 
 	int length = 0;
 	Value *curNode = value;
-	while (curNode->type != NULL_TYPE) {
+	while (!isNull(curNode)) {
 		assert(curNode->type == CONS_TYPE);
 		curNode = cdr(curNode);
 		length++;
@@ -121,7 +113,7 @@ int length(Value *value) {
 void display(Value *list) {
 	assert(list != NULL);
 
-	while (list->type != NULL_TYPE) {
+	while (!isNull(list)) {
 		assert(list->type == CONS_TYPE);
 		Value *carOfList = car(list);
 		assert(carOfList != NULL);
@@ -159,7 +151,7 @@ Value *reverse(Value *list) {
 
 	Value *revList = makeNull();
 
-	while (list->type != NULL_TYPE) {
+	while (!isNull(list)) {
 		assert(list->type == CONS_TYPE);
 		revList = cons(car(list), revList);
 		list = cdr(list);

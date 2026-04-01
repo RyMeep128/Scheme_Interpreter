@@ -37,9 +37,15 @@ void *talloc(size_t size) {
 	}
 
 	result = malloc(size);
-	assert(result != NULL); // Check what we just malloc'ed
+	if(result == NULL) {
+		printf("Out of memory.\n");
+		texit(-1);
+	}
 	newNode = malloc(sizeof(ActiveNode));
-	assert(newNode != NULL); // Check what we just malloc'ed
+	if(newNode == NULL) {
+		printf("Out of memory.\n");
+		texit(-1);
+	}
 	newNode->memory = result;
 	headNode = cons_activenode(newNode, headNode);
 

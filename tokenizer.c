@@ -173,12 +173,10 @@ Value *tokenizeString(void) {
 					push(str, '\\');	
 					break;							
 				default:
-				push(str, charRead);
+					push(str, charRead);
+					ungetc(lookAhead,stdin);
 			}
 
-			//No matter what, we want to be pushing it no matter what
-			push(str, lookAhead);
-			ungetc(lookAhead,stdin);
 		}else{
 			push(str, charRead);
 		}

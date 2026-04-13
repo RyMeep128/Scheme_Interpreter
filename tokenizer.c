@@ -254,7 +254,7 @@ Value *tokenize(void) {
 			newToken->type = CLOSE_TYPE;
 			strcpy(newToken->s, ")");
 			list = cons(newToken, list);
-		} else {
+		} else if (!isDelimiter(charRead)){
 			printf("read-syntax: illegal use of %c\n", charRead);
 			texit(-1);
 		}

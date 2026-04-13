@@ -12,7 +12,7 @@ Value *addToParseTree(Value *tree, int *depth, Value *token) {
     if (token->type != CLOSE_TYPE) {
         tree = cons(token, tree);
     } else {
-
+		
         (*depth)--;
     }
 

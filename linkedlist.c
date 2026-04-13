@@ -38,7 +38,7 @@ Value *cons(Value *car, Value *cdr) {
 	result->c.car = car;
 	result->c.cdr = cdr;
 	return result;
-}
+}	
 
 /*
  * Returns the head element of a nonempty list.

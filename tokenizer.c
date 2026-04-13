@@ -15,6 +15,10 @@ bool isEscape(char c) { return strchr("\t\n\'\"", c) != NULL; }
 
 bool isDigit(char c) { return strchr("0123456789", c) != NULL; }
 
+bool isEOFNewLine(char c){ 
+	return (c == EOF || c == '\n');
+}
+
 char charErrorCheck(void) {
 	int val = getchar();
 	return (char)val;
@@ -61,13 +65,16 @@ Value *tokenizeNumber(char charRead) {
 			}
 			haveSeenDot = true;
 			char lookAhead = charErrorCheck();
-			if (isDigit(lookAhead)) {
+			if (isDigit(lookAhead) || isEOFNewLine(lookAhead)) {
 				push(str, charRead);
 			} else {
 				printf("read-syntax: illegal use of `.`\n");
 				texit(-1);
 			}
 			ungetc(lookAhead,stdin);
+		} else {
+			printf("read-syntax: illegal number character %c\n",charRead);
+			texit(-1);
 		}
 
 		charRead = charErrorCheck();
@@ -247,6 +254,9 @@ Value *tokenize(void) {
 			newToken->type = CLOSE_TYPE;
 			strcpy(newToken->s, ")");
 			list = cons(newToken, list);
+		} else {
+			printf("read-syntax: illegal use of %c\n", charRead);
+			texit(-1);
 		}
 
 		charRead = getchar();

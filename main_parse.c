@@ -8,6 +8,7 @@
 
 int main(void) {
    Value *list = tokenize();
+   displayTokens(list);
    Value *tree = parse(list);
    printTree(tree);
    printf("\n");

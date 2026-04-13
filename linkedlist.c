@@ -126,7 +126,15 @@ void display(Value *list) {
 			printf("%f  ", carOfList->d);
 			break;
 		case STR_TYPE:
+			printf("\"%s  \"", carOfList->s);
+			break;
+		case SYMBOL_TYPE:
 			printf("%s  ", carOfList->s);
+			break;
+		case CONS_TYPE:
+			printf("(");
+			display(carOfList);
+			printf(")");
 			break;
 		default:
 			assert(0 && "Unsupported type");
@@ -136,7 +144,6 @@ void display(Value *list) {
 		list = cdr(list);
 	}
 
-	printf("\n");
 }
 
 /*

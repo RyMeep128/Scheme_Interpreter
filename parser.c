@@ -3,19 +3,41 @@
 #include "linkedlist.h"
 #include "talloc.h"
 #include "value.h"
+#include <stdbool.h>
+
 
 #include <assert.h>
 #include <stdio.h>
 
-Value *addToParseTree(Value *tree, int *depth, Value *token) {
+bool isOpen(Value *token){
+	return (token->type == OPEN_TYPE);
+}
 
-    if (token->type != CLOSE_TYPE) {
+Value *addToParseTree(Value *tree, int *depth, Value *token) {
+	//Get the next token done before this
+	if (token->type != CLOSE_TYPE) { //if the token is anything other than Close type
+		if(token->type == OPEN_TYPE){
+			(*depth)++;
+		}
         tree = cons(token, tree);
-    } else {
+    } else { // Otherwise the oken is close type, 
+			  // repeatedly pop items from the sdtack until you pop off a CLOSE_TYPE, push that list back
+				//onto the stack
+		Value *cur = car(tree);
+		Value *subTree = makeNull();
+		while((cur)->type != OPEN_TYPE){
+			cur = car(tree);
+			if(!isOpen(cur)){
+				subTree = cons(cur,subTree);
+			}
+			tree = cdr(tree);
+		}
 		
-        (*depth)--;
+		tree = cons(subTree, tree);  
+		(*depth)--;
     }
 
+	return tree;
 }
 
 Value *parse(Value *tokens) {
@@ -34,10 +56,10 @@ Value *parse(Value *tokens) {
 
 	if (depth != 0) {
 		if (depth > 0) {
-			printf("Syntax error: not enough close parentheses");
+			printf("Syntax error: not enough close parentheses\n");
 		}
 		if (depth < 0) {
-			printf("Syntax error: too many close parentheses");
+			printf("Syntax error: too many close parentheses\n");
 		}
 		texit(-1);
 	}
@@ -45,4 +67,7 @@ Value *parse(Value *tokens) {
 	return tree;
 }
 
-void printTree(Value *tree);
+void printTree(Value *tree){
+	tree = reverse(tree);
+	display(tree);
+}

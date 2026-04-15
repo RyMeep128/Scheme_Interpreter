@@ -13,6 +13,13 @@ bool isOpen(Value *token){
 	return (token->type == OPEN_TYPE);
 }
 
+Value *pop(Value **stack){
+	Value *top = car(*stack);
+	*stack = cdr(*stack);
+	return top;
+}
+
+
 Value *addToParseTree(Value *tree, int *depth, Value *token) {
 	//Get the next token done before this
 	if (token->type != CLOSE_TYPE) { //if the token is anything other than Close type
@@ -20,17 +27,18 @@ Value *addToParseTree(Value *tree, int *depth, Value *token) {
 			(*depth)++;
 		}
         tree = cons(token, tree);
-    } else { // Otherwise the oken is close type, 
-			  // repeatedly pop items from the sdtack until you pop off a CLOSE_TYPE, push that list back
+    } else { // Otherwise the token is close type, 
+			  // repeatedly pop items from the stack until you pop off a OPEN_TYPE, push that list back
 				//onto the stack
-		Value *cur = car(tree);
+
 		Value *subTree = makeNull();
-		while((cur)->type != OPEN_TYPE){
-			cur = car(tree);
+		
+		Value *cur = makeNull();
+		while(cur->type != OPEN_TYPE){
+			cur = pop(&tree);
 			if(!isOpen(cur)){
 				subTree = cons(cur,subTree);
 			}
-			tree = cdr(tree);
 		}
 		
 		tree = cons(subTree, tree);  

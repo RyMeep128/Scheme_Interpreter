@@ -131,12 +131,24 @@ void display(Value *list) {
 		case SYMBOL_TYPE:
 			printf("%s  ", carOfList->s);
 			break;
+		case BOOL_TYPE:
+			if (carOfList->b) {
+				printf("#t ");
+			} else {
+				printf("#f ");
+			}
+			break;
 		case CONS_TYPE:
 			printf("(");
 			display(carOfList);
 			printf(")");
 			break;
+		case NULL_TYPE:
+			printf("(");
+			printf(")");
+			break;
 		default:
+			printf("\n\n----ERRORI am about to abort due to this type %u---\n", carOfList->type);
 			assert(0 && "Unsupported type");
 			break;
 		}

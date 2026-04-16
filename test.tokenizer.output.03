@@ -1,0 +1,11 @@
+"string":string
+"string with whitespace":string
+"
+":string
+"	":string
+"\":string
+"'":string
+""":string
+"string with ; 
+ \ ' " 	 
+":string

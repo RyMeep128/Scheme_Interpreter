@@ -1,25 +1,21 @@
-(define merge
-  (lambda (left right)
-    (cond
-      ((and (null? left) (null? right)) '())
-      ((not (and (null? left) (null? right)))
-       (if (<= (car left) (car right))
-           (list (car left) (merge (cdr left) right))
-           (list (car right) (merge left (cdr right)))))
-      ((null? left)
-
-  )
-)
-
-
-(define merge-sort (lambda (lst)
-  (if (null? (cdr lst))
-      (car lst)
-      (let* ((mid (floor (/ (length lst) 2)))
-        (split_list (list (subseq lst 0 mid) (subseq lst mid))))
-        (merge (merge-sort (car split_list) (cdr split_list)))
-      )
-    )
-  )
-)
-
+23
+-23
++23
+2.3
++2.3
+-2.3
+.23
++.23
+-.23
+23.
+-23.
++23.
+00023
+-00023
++00023
+0002.3
++0002.3
+-0002.3
+00023.
+-00023.
++00023.

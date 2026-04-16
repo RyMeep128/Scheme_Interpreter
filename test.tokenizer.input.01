@@ -1,6 +1,1 @@
 (+ x2 ( + ( quote x ) "foo;; still a string" 23) ;; now it's a comment!
-2324321324535642
-;ert4324wrdgfseafsgbdfbrsewgsrdfbdadfsdsewfejdsdewoasfdhisjkeaujsbhdyfsbndhjbsurdsnjakdhyfdfahnesfdhusdafhsudsjui
-"/5jfnsjandujfshuasdjf/trfbsafdsg/nafdsgsfasgfd"
-heyfhsyuahdasush
-"Nice"

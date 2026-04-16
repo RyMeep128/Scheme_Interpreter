@@ -1,4 +1,8 @@
-5.
-9342
-jheuhew "jjefhiuajisd"
-@
+"string"
+"string with whitespace"
+"\n"
+"\t"
+"\\"
+"\'"
+"\""
+"string with ; \n \\ \' \" \t \n"

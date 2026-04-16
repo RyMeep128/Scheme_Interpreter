@@ -15,9 +15,9 @@ bool isEscape(char c) { return strchr("\t\n\'\"", c) != NULL; }
 
 bool isDigit(char c) { return strchr("0123456789", c) != NULL; }
 
-bool isEOFNewLine(char c){ 
-	return (c == EOF || c == '\n');
-}
+// bool isEOFNewLine(char c){ 
+// 	return (c == EOF || c == '\n');
+// }
 
 char charErrorCheck(void) {
 	int val = getchar();
@@ -65,7 +65,7 @@ Value *tokenizeNumber(char charRead) {
 			}
 			haveSeenDot = true;
 			char lookAhead = charErrorCheck();
-			if (isDigit(lookAhead) || isEOFNewLine(lookAhead)) {
+			if (isDigit(lookAhead) || isDelimiter(lookAhead)) { //isDelimeter used to be isEOFNewLine and was failing test input 06
 				push(str, charRead);
 			} else {
 				printf("read-syntax: illegal use of `.`\n");
@@ -73,7 +73,7 @@ Value *tokenizeNumber(char charRead) {
 			}
 			ungetc(lookAhead,stdin);
 		} else {
-			printf("read-syntax: illegal number character %c\n",charRead);
+			printf("read-syntax: illegal number character %c\n", charRead);
 			texit(-1);
 		}
 
@@ -108,17 +108,17 @@ Value *tokenizeBoolean(void) {
 	ungetc(nextChar, stdin);
 
 	switch (charRead) {
-	case 'T':
-	case 't':
-		newToken->b = true;
-		break;
-	case 'F':
-	case 'f':
-		newToken->b = false;
-		break;
-	default:
-		printf("read-syntax: bad syntax `#%c`\n", charRead);
-		texit(-1);
+		case 'T':
+		case 't':
+			newToken->b = true;
+			break;
+		case 'F':
+		case 'f':
+			newToken->b = false;
+			break;
+		default:
+			printf("read-syntax: bad syntax `#%c`\n", charRead);
+			texit(-1);
 	}
 
 	return newToken;

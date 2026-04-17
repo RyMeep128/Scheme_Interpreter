@@ -9,25 +9,52 @@
 #include <stdio.h>
 #include <string.h>
 
+/*
+ * Determines whether a character is a tokenizer delimiter.
+ * Delimiters include whitespace, semicolons, parentheses, double quotes,
+ * and EOF.
+ * @param c  The character to test.
+ * @returns true if c is a delimiter character; otherwise false.
+ */
 bool isDelimiter(char c) { return strchr(" \t\n;()\"", c) != NULL || c == EOF; }
 
+/*
+ * Determines whether a character is one of the recognized escape characters
+ * used in string literals.
+ * @param c  The character to test.
+ * @returns true if c is a supported escape character; otherwise false.
+ */
 bool isEscape(char c) { return strchr("\t\n\'\"", c) != NULL; }
 
+/*
+ * Determines whether a character is a decimal digit.
+ * @param c  The character to test.
+ * @returns true if c is in the range '0' through '9'; otherwise false.
+ */
 bool isDigit(char c) { return strchr("0123456789", c) != NULL; }
 
-// bool isEOFNewLine(char c){ 
-// 	return (c == EOF || c == '\n');
-// }
-
+/*
+ * Reads one character from standard input and returns it as a char.
+ * This is used as a thin wrapper around getchar().
+ * @param None.
+ * @returns The next character read from stdin, cast to char.
+ */
 char charErrorCheck(void) {
 	int val = getchar();
 	return (char)val;
 }
 
+/*
+ * Tokenizes a numeric literal beginning with the provided character.
+ * Supports optional leading '+' or '-', and at most one decimal point.
+ * @param charRead  The first character already read for the number token.
+ * @returns A newly allocated Value containing either INT_TYPE or
+ * DOUBLE_TYPE.
+ * @exception Prints a syntax error and exits if the numeric format is invalid.
+ */
 Value *tokenizeNumber(char charRead) {
 	Value *newToken = talloc(sizeof(Value));
 
-	// My flags, is there a better way? Do we need a better way?
 	bool haveSeenDot = false;
 	bool haveSeenLeading = false;
 
@@ -56,7 +83,6 @@ Value *tokenizeNumber(char charRead) {
 				ungetc(lookAhead, stdin);
 				push(str, charRead);
 			} else {
-				// Error?
 				printf("read-syntax: Invalid Syntax, not a number\n");
 				texit(-1);
 			}
@@ -68,7 +94,7 @@ Value *tokenizeNumber(char charRead) {
 			}
 			haveSeenDot = true;
 			char lookAhead = charErrorCheck();
-			if (isDigit(lookAhead) || isDelimiter(lookAhead)) { //isDelimeter used to be isEOFNewLine and was failing test input 06
+			if (isDigit(lookAhead) || isDelimiter(lookAhead)) {
 				push(str, charRead);
 			} else {
 				printf("read-syntax: illegal use of `.`\n");
@@ -99,6 +125,13 @@ Value *tokenizeNumber(char charRead) {
 	return newToken;
 }
 
+/*
+ * Tokenizes a boolean literal beginning immediately after '#'.
+ * Accepts #t, #T, #f, and #F only, followed by a delimiter.
+ * @param None.
+ * @returns A newly allocated Value of type BOOL_TYPE.
+ * @exception Prints a syntax error and exits if the boolean token is invalid.
+ */
 Value *tokenizeBoolean(void) {
 	Value *newToken = talloc(sizeof(Value));
 	newToken->type = BOOL_TYPE;
@@ -127,6 +160,13 @@ Value *tokenizeBoolean(void) {
 	return newToken;
 }
 
+/*
+ * Tokenizes an identifier or symbol beginning with the provided first
+ * character, consuming characters until a delimiter is found.
+ * @param first  The first character of the identifier, already read.
+ * @returns A newly allocated Value of type SYMBOL_TYPE containing the
+ * identifier text.
+ */
 Value *tokenizeIdentifier(char first) {
 	Value *newToken = talloc(sizeof(Value));
 	char charRead = getchar();
@@ -148,6 +188,14 @@ Value *tokenizeIdentifier(char first) {
 	return newToken;
 }
 
+/*
+ * Tokenizes a string literal, processing supported escape sequences until the
+ * closing double quote is reached.
+ * @param None.
+ * @returns A newly allocated Value of type STR_TYPE containing the parsed
+ * string contents.
+ * @exception Prints a syntax error and exits if the string is unterminated.
+ */
 Value *tokenizeString(void) {
 	Value *newToken = talloc(sizeof(Value));
 	char charRead = getchar();
@@ -200,6 +248,12 @@ Value *tokenizeString(void) {
 	return newToken;
 }
 
+/*
+ * Consumes characters from standard input until the end of the current line
+ * or EOF, effectively skipping a comment.
+ * @param None.
+ * @returns No return value.
+ */
 void removeComment(void) {
 	int charRead = getchar();
 	while (charRead != '\n' && charRead != EOF) {
@@ -207,6 +261,15 @@ void removeComment(void) {
 	}
 }
 
+/*
+ * Reads tokens from standard input and constructs a linked list of token
+ * Values in input order.
+ * Handles comments, booleans, numbers, strings, quotes, identifiers, and
+ * parentheses.
+ * @param None.
+ * @returns A linked list of token Values terminated by NULL_TYPE.
+ * @exception Prints a syntax error and exits if illegal input is encountered.
+ */
 Value *tokenize(void) {
 	Value *list = makeNull();
 
@@ -269,6 +332,13 @@ Value *tokenize(void) {
 	return list;
 }
 
+/*
+ * Prints each token in the list along with its token classification.
+ * Output format is one token per line as value:type.
+ * @param list  The linked list of tokens to display.
+ * @returns No return value.
+ * @exception Exits if an unrecognized token type is encountered.
+ */
 void displayTokens(Value *list) {
 	assert(list != NULL);
 

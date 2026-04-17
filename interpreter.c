@@ -57,7 +57,8 @@ Value *evalIf(Value *args, Frame *frame){
 }
 
 Value *evalLet(Value *args, Frame *frame){
-   
+   Frame *newFrame = talloc(sizeof(Frame));
+   newFrame->parent = frame;
 }
 
 Value *eval(Value *expr, Frame *frame) {

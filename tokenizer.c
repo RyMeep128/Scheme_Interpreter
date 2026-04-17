@@ -301,7 +301,7 @@ Value *tokenize(void) {
 			list = cons(tokenizeString(), list);
 		} else if (charRead == '\'') {
 			Value *newToken = talloc(sizeof(Value));
-			newToken->s = talloc(sizeof(char) * 5);
+			newToken->s = talloc(sizeof(char) * 6);
 			newToken->type = SYMBOL_TYPE;
 			strcpy(newToken->s, "QUOTE");
 			list = cons(newToken, list);
@@ -382,3 +382,4 @@ void displayTokens(Value *list) {
 		list = cdr(list);
 	}
 }
+

@@ -164,3 +164,4 @@ int delete(Vector *list, int index) {
 	list->size--;
 	return 0;
 }
+

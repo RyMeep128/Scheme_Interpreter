@@ -118,3 +118,4 @@ void printTree(Value *tree){
 	tree = reverse(tree);
 	display(tree);
 }
+

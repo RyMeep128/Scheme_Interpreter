@@ -21,20 +21,19 @@ Value *pop(Value **stack){
 
 
 Value *addToParseTree(Value *tree, int *depth, Value *token) {
-	//Get the next token done before this
-	if (token->type != CLOSE_TYPE) { //if the token is anything other than Close type
-		if(token->type == OPEN_TYPE){
+	
+	if (token->type != CLOSE_TYPE) { // if the token is anything other than CLOSE_TYPE
+		if(token->type == OPEN_TYPE){ 
 			(*depth)++;
 		}
         tree = cons(token, tree);
-    } else { // Otherwise the token is close type, 
-			  // repeatedly pop items from the stack until you pop off a OPEN_TYPE, push that list back
-				//onto the stack
+    } else { // Otherwise the token is OPEN_TYPE, 
+			// repeatedly pop items from the stack until it pops off a OPEN_TYPE, 
+		   // push that list back onto the stack
 
 		Value *subTree = makeNull();
-		
 		Value *cur = makeNull();
-		while(cur->type != OPEN_TYPE){
+		while(!isNull(tree) && cur->type != OPEN_TYPE ){
 			cur = pop(&tree);
 			if(!isOpen(cur)){
 				subTree = cons(cur,subTree);

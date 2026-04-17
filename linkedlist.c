@@ -120,22 +120,22 @@ void display(Value *list) {
 
 		switch (carOfList->type) {
 		case INT_TYPE:
-			printf("%d  ", carOfList->i);
+			printf("%d", carOfList->i);
 			break;
 		case DOUBLE_TYPE:
-			printf("%f  ", carOfList->d);
+			printf("%f", carOfList->d);
 			break;
 		case STR_TYPE:
-			printf("\"%s  \"", carOfList->s);
+			printf("\"%s\"", carOfList->s);
 			break;
 		case SYMBOL_TYPE:
-			printf("%s  ", carOfList->s);
+			printf("%s", carOfList->s);
 			break;
 		case BOOL_TYPE:
 			if (carOfList->b) {
-				printf("#t ");
+				printf("#t");
 			} else {
-				printf("#f ");
+				printf("#f");
 			}
 			break;
 		case CONS_TYPE:
@@ -148,12 +148,13 @@ void display(Value *list) {
 			printf(")");
 			break;
 		default:
-			printf("\n\n----ERRORI am about to abort due to this type %u---\n", carOfList->type);
 			assert(0 && "Unsupported type");
 			break;
 		}
-
 		list = cdr(list);
+		if(!isNull(list)) {
+			printf(" ");
+		}
 	}
 
 }

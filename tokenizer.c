@@ -94,7 +94,7 @@ Value *tokenizeNumber(char charRead) {
 			}
 			haveSeenDot = true;
 			char lookAhead = charErrorCheck();
-			if (isDigit(lookAhead) || isDelimiter(lookAhead)) {
+			if (isDigit(lookAhead) || (isDelimiter(lookAhead) && str->size != 0 )) {
 				push(str, charRead);
 			} else {
 				printf("read-syntax: illegal use of `.`\n");

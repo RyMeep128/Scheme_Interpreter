@@ -44,6 +44,9 @@ Value *tokenizeNumber(char charRead) {
 			if (haveSeenLeading) {
 				printf("read-syntax: Invalid Syntax, multiple + or -\n");
 				texit(-1);
+			}else if(str->size != 0){
+				printf("read-syntax: Invalid Syntax, can not have +/- in the middle of a number\n");
+				texit(-1);
 			}
 			haveSeenLeading = true;
 

@@ -52,6 +52,8 @@ Value *lookUpSymbol(Value *symb, Frame *frame){
       }
       curFrame = curFrame->parent;
    }
+
+   evaluationError(symb);
 }
 
 Value *evalIf(Value *args, Frame *frame){
@@ -78,8 +80,9 @@ Value *evalLet(Value *args, Frame *frame){
    while(!isNull(curArg)){
       printf("1 Loop count: %i\n",i);
       Value *symb = car(car(curArg));
-      Value *expr = cdr(car(curArg));
+      Value *expr = car(cdr(car(curArg)));
       printf("2 Loop count: %i\n",i);
+      // display(expr);
       Value *result = eval(expr, frame);
       printf("3 Loop count: %i\n",i);
       Value *consCell = cons(symb, result);
@@ -93,7 +96,7 @@ Value *evalLet(Value *args, Frame *frame){
 
    newFrame->bindings = newBindings;
 
-   eval(cdr(args), newFrame);
+   eval(car(cdr(args)), newFrame);
 
    printf("3\n");
    return newBindings;

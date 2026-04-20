@@ -20,7 +20,9 @@ void interpret(Value *tree) {
    while(!isNull(cur)){
       Value *result = eval(car(cur),supremeParentFrameOfUltimateProportions);
       Value *value = cons(result,makeNull());
+      printf("We are entering display\n");
       display(value);
+      printf("We are exiting display\n");
       cur = cdr(cur);
    }
 
@@ -37,7 +39,10 @@ Value *lookUpSymbol(Value *symb, Frame *frame){
       //while this frame is not null
          //do we have a binding?
    Frame *curFrame = frame;
+
+   printf("Symbol Lookup\n");
    while(curFrame->parent != NULL){
+   
       Value *curBindings = curFrame->bindings;
       while(!isNull(curBindings)){
          
@@ -65,25 +70,32 @@ Value *evalIf(Value *args, Frame *frame){
 Value *evalLet(Value *args, Frame *frame){
    Frame *newFrame = talloc(sizeof(Frame));
    newFrame->parent = frame;
+   printf("1\n");
 
    Value *newBindings = makeNull();
    Value *curArg = car(args);
+   int i = 0;
    while(!isNull(curArg)){
+      printf("1 Loop count: %i\n",i);
       Value *symb = car(car(curArg));
       Value *expr = cdr(car(curArg));
-
+      printf("2 Loop count: %i\n",i);
       Value *result = eval(expr, frame);
+      printf("3 Loop count: %i\n",i);
       Value *consCell = cons(symb, result);
 
       newBindings = cons(consCell, newBindings);
 
       curArg = cdr(curArg);
    }
+   
+   printf("2\n");
 
    newFrame->bindings = newBindings;
 
    eval(cdr(args), newFrame);
 
+   printf("3\n");
    return newBindings;
 }
 
@@ -107,6 +119,7 @@ Value *eval(Value *expr, Frame *frame) {
       case CONS_TYPE: {
          Value *first = car(expr);
          Value *args = cdr(expr);
+         printf("First: %s\n",first->s);
 
          // Sanity and error checking on first...
 

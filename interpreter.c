@@ -6,9 +6,24 @@
 #include "linkedlist.h"
 #include <string.h>
 #include <assert.h>
+#include <stdio.h>
 
 
 void interpret(Value *tree) {
+   //Make parent frame
+   //Go through our entire parse tree
+   Frame *supremeParentFrameOfUltimateProportions = talloc(sizeof(Frame));
+   supremeParentFrameOfUltimateProportions->parent = NULL;
+   supremeParentFrameOfUltimateProportions->bindings = NULL;
+
+   Value *cur = reverse(tree);
+   while(!isNull(cur)){
+      Value *result = eval(car(cur),supremeParentFrameOfUltimateProportions);
+      Value *value = cons(result,makeNull());
+      display(value);
+      cur = cdr(cur);
+   }
+
 
 }
 
@@ -17,7 +32,7 @@ void evaluationError(Value *expr){
    texit(-1);
 }
 
-Value *lookupSymbol(Value *symb, Frame *frame){
+Value *lookUpSymbol(Value *symb, Frame *frame){
    //While not at parent frame
       //while this frame is not null
          //do we have a binding?
@@ -25,21 +40,12 @@ Value *lookupSymbol(Value *symb, Frame *frame){
    while(curFrame->parent != NULL){
       Value *curBindings = curFrame->bindings;
       while(!isNull(curBindings)){
-         if(!strcmp(car(curBindings)->s, symb->s)){//Strcmp returns 0 if true
-         //Leave for future us ;)
-         switch(curBindings->type){
-            case INT_TYPE:
-               break;
-            case BOOL_TYPE:
-               break;
-            case DOUBLE_TYPE:
-               break;
-            case STR_TYPE:
-               break;
-         }
-            return curBindings;
+         
+         if(!strcmp(car(car(curBindings))->s, symb->s)){//Strcmp returns 0 if true
+            return cdr(car(curBindings));
          }
       }
+      curFrame = curFrame->parent;
    }
 }
 
@@ -59,6 +65,26 @@ Value *evalIf(Value *args, Frame *frame){
 Value *evalLet(Value *args, Frame *frame){
    Frame *newFrame = talloc(sizeof(Frame));
    newFrame->parent = frame;
+
+   Value *newBindings = makeNull();
+   Value *curArg = car(args);
+   while(!isNull(curArg)){
+      Value *symb = car(car(curArg));
+      Value *expr = cdr(car(curArg));
+
+      Value *result = eval(expr, frame);
+      Value *consCell = cons(symb, result);
+
+      newBindings = cons(consCell, newBindings);
+
+      curArg = cdr(curArg);
+   }
+
+   newFrame->bindings = newBindings;
+
+   eval(cdr(args), newFrame);
+
+   return newBindings;
 }
 
 Value *eval(Value *expr, Frame *frame) {
@@ -66,6 +92,7 @@ Value *eval(Value *expr, Frame *frame) {
    Value *result = makeNull();
 
    switch (expr->type) {
+      //atoms
       case INT_TYPE:
       case BOOL_TYPE:
       case DOUBLE_TYPE:
@@ -73,11 +100,10 @@ Value *eval(Value *expr, Frame *frame) {
          return expr;
          break;
 
-      // ... more cases ...
-
       case SYMBOL_TYPE:
          return lookUpSymbol(expr, frame);
          break;
+      //Special Forms
       case CONS_TYPE: {
          Value *first = car(expr);
          Value *args = cdr(expr);
@@ -86,10 +112,10 @@ Value *eval(Value *expr, Frame *frame) {
 
          if (!strcmp(first->s, "if")) {
             result = evalIf(args, frame);
-         }
+         }else
          if (!strcmp(first->s, "quote")) {
             result = args;
-         }
+         }else
          if (!strcmp(first->s, "let")) {
             result = evalLet(args, frame);
          }
@@ -101,6 +127,9 @@ Value *eval(Value *expr, Frame *frame) {
          }
          break;
       }
+      default:
+         printf("Apply or do something here, but we don't have that yet");
+         return expr;
     //   ...
    }
 //    ...

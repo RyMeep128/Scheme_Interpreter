@@ -3,14 +3,17 @@
 CC = clang
 CFLAGS = -g -Wall -Wextra -Wpedantic -std=c11
 
-HDRS = linkedlist.h value.h talloc.h tokenizer.h vector.h
+HDRS = linkedlist.h value.h talloc.h tokenizer.h vector.h interpreter.h
 
-COMMON_OBJS = linkedlist.c talloc.c vector.c parser.c
+COMMON_OBJS = linkedlist.c talloc.c vector.c parser.c interpreter.c
 
 tokenizer: main_tokenize.o tokenizer.o $(COMMON_OBJS)
 	$(CC) $(CFLAGS) $^ -o $@
 
 parser: main_parse.o tokenizer.o $(COMMON_OBJS)
+	$(CC) $(CFLAGS) $^ -o $@
+
+interpreter: main.c tokenizer.o $(COMMON_OBJS)
 	$(CC) $(CFLAGS) $^ -o $@
 
 
@@ -33,4 +36,4 @@ memtest-linkedlist: linkedlist_test
 	$(CC) $(CFLAGS) -c $< -o $@
 
 clean:
-	rm -f *.o tokenizer talloc_test linkedlist_test
+	rm -f *.o tokenizer talloc_test linkedlist_test parser interpreter

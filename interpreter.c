@@ -14,15 +14,13 @@ void interpret(Value *tree) {
    //Go through our entire parse tree
    Frame *supremeParentFrameOfUltimateProportions = talloc(sizeof(Frame));
    supremeParentFrameOfUltimateProportions->parent = NULL;
-   supremeParentFrameOfUltimateProportions->bindings = NULL;
+   supremeParentFrameOfUltimateProportions->bindings = makeNull();
 
    Value *cur = reverse(tree);
    while(!isNull(cur)){
       Value *result = eval(car(cur),supremeParentFrameOfUltimateProportions);
       Value *value = cons(result,makeNull());
-      printf("We are entering display\n");
       display(value);
-      printf("We are exiting display\n");
       cur = cdr(cur);
    }
 
@@ -40,8 +38,7 @@ Value *lookUpSymbol(Value *symb, Frame *frame){
          //do we have a binding?
    Frame *curFrame = frame;
 
-   printf("Symbol Lookup\n");
-   while(curFrame->parent != NULL){
+   while(curFrame != NULL){
    
       Value *curBindings = curFrame->bindings;
       while(!isNull(curBindings)){
@@ -49,18 +46,22 @@ Value *lookUpSymbol(Value *symb, Frame *frame){
          if(!strcmp(car(car(curBindings))->s, symb->s)){//Strcmp returns 0 if true
             return cdr(car(curBindings));
          }
+
+         curBindings = cdr(curBindings);
       }
       curFrame = curFrame->parent;
    }
 
    evaluationError(symb);
+   return NULL;//Should never get here. Makes the compiler happy
 }
 
 Value *evalIf(Value *args, Frame *frame){
    Value *test = eval(car(args), frame);
+   assert(cdr(args)->type == CONS_TYPE && "Too few arguments for if statement");
    Value *consquent = car(cdr(args));
+   assert((cdr(cdr(args)))->type == CONS_TYPE && "Too few arguments for if statement");
    Value *alt = car((cdr(cdr(args))));
-
 
    if (test->type == BOOL_TYPE && test->b == false){
       return eval(alt, frame);
@@ -72,19 +73,13 @@ Value *evalIf(Value *args, Frame *frame){
 Value *evalLet(Value *args, Frame *frame){
    Frame *newFrame = talloc(sizeof(Frame));
    newFrame->parent = frame;
-   printf("1\n");
 
    Value *newBindings = makeNull();
    Value *curArg = car(args);
-   int i = 0;
    while(!isNull(curArg)){
-      printf("1 Loop count: %i\n",i);
       Value *symb = car(car(curArg));
       Value *expr = car(cdr(car(curArg)));
-      printf("2 Loop count: %i\n",i);
-      // display(expr);
       Value *result = eval(expr, frame);
-      printf("3 Loop count: %i\n",i);
       Value *consCell = cons(symb, result);
 
       newBindings = cons(consCell, newBindings);
@@ -92,14 +87,10 @@ Value *evalLet(Value *args, Frame *frame){
       curArg = cdr(curArg);
    }
    
-   printf("2\n");
-
    newFrame->bindings = newBindings;
 
-   eval(car(cdr(args)), newFrame);
 
-   printf("3\n");
-   return newBindings;
+   return eval(car(cdr(args)), newFrame);;
 }
 
 Value *eval(Value *expr, Frame *frame) {
@@ -122,15 +113,14 @@ Value *eval(Value *expr, Frame *frame) {
       case CONS_TYPE: {
          Value *first = car(expr);
          Value *args = cdr(expr);
-         printf("First: %s\n",first->s);
 
          // Sanity and error checking on first...
-
+      
          if (!strcmp(first->s, "if")) {
             result = evalIf(args, frame);
          }else
          if (!strcmp(first->s, "quote")) {
-            result = args;
+            result = car(args);
          }else
          if (!strcmp(first->s, "let")) {
             result = evalLet(args, frame);

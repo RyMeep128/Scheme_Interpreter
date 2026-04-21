@@ -119,16 +119,21 @@ Value *eval(Value *expr, Frame *frame) {
 			// Sanity and error checking on first...
 
 			if (!strcmp(first->s, "if")) {
-				if (expr_length != 4) {
+				if (expr_length == 4) {
+					result = evalIf(args, frame);
+				} else {
 					printf("IF requires 3 args `if test cons alt`, but %i args were found.\n", expr_length-1);
 					evaluationError();
 				}
-				result = evalIf(args, frame);
-
 			} else if (!strcmp(first->s, "quote")) {
 				result = car(args);
 			} else if (!strcmp(first->s, "let")) {
-				result = evalLet(args, frame);
+				if (expr_length == 3 && car(args)->type == CONS_TYPE && car(car(args))->type == CONS_TYPE) {
+					result = evalLet(args, frame);
+				} else {
+					printf("syntax error in use of LET\n");
+					evaluationError();
+				}
 			}
 			// ... other special forms here ...
 

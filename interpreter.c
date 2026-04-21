@@ -59,7 +59,11 @@ Value *lookUpSymbol(Value *symb, Frame *frame) {
 Value *evalIf(Value *args, Frame *frame) {
 	Value *test = eval(car(args), frame);
 	Value *consquent = car(cdr(args));
-	Value *alt = car((cdr(cdr(args))));
+	bool hasAlt = !isNull(cdr(cdr(args)));
+	Value *alt = makeNull();
+	if(hasAlt) {
+		alt = car((cdr(cdr(args))));
+	}
 
 	if (test->type == BOOL_TYPE && test->b == false) {
 		return eval(alt, frame);
@@ -119,11 +123,11 @@ Value *eval(Value *expr, Frame *frame) {
 			// Sanity and error checking on first...
 
 			if (!strcmp(first->s, "if")) {
-				if (expr_length == 4) {
-					result = evalIf(args, frame);
-				} else {
-					printf("IF requires 3 args `if test cons alt`, but %i args were found.\n", expr_length-1);
+				if (expr_length < 3 || expr_length > 4) {
+					printf("IF requires at least 3 args `if test cons` or 4 args `if test cons alt`, but %i args were found.\n", expr_length-1);
 					evaluationError();
+				} else {
+					result = evalIf(args, frame);
 				}
 			} else if (!strcmp(first->s, "quote")) {
 				result = car(args);

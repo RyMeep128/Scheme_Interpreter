@@ -1,0 +1,12 @@
+3
+5
+(if #f 7 12)
+
+(let ((tofu "delicious")
+      (egg (quote tofu))
+      (healthy #f))
+  (if healthy tofu egg))
+
+(let ((x 5)) x)
+(if #t x y)
+23

@@ -21,12 +21,13 @@ void interpret(Value *tree) {
 			eval(car(cur), supremeParentFrameOfUltimateProportions);
 		Value *value = cons(result, makeNull());
 		display(value);
+		printf("\n");
 		cur = cdr(cur);
 	}
 }
 
-void evaluationError(Value *expr) {
-	printf("\n\n---ERROR: Evaluation error in %s---\n\n", expr->s);
+void evaluationError() {
+	printf("evaluation error\n");
 	texit(-1);
 }
 
@@ -51,17 +52,13 @@ Value *lookUpSymbol(Value *symb, Frame *frame) {
 		curFrame = curFrame->parent;
 	}
 
-	evaluationError(symb);
+	evaluationError();
 	return NULL; // Should never get here. Makes the compiler happy
 }
 
 Value *evalIf(Value *args, Frame *frame) {
 	Value *test = eval(car(args), frame);
-	assert(cdr(args)->type == CONS_TYPE &&
-		   "Too few arguments for if statement");
 	Value *consquent = car(cdr(args));
-	assert((cdr(cdr(args)))->type == CONS_TYPE &&
-		   "Too few arguments for if statement");
 	Value *alt = car((cdr(cdr(args))));
 
 	if (test->type == BOOL_TYPE && test->b == false) {
@@ -98,54 +95,53 @@ Value *eval(Value *expr, Frame *frame) {
 	Value *result = makeNull();
 
 	switch (expr->type) {
-	// atoms
-	case INT_TYPE:
-	case BOOL_TYPE:
-	case DOUBLE_TYPE:
-	case STR_TYPE:
-		return expr;
-		break;
+		// atoms
+		case INT_TYPE:
+		case BOOL_TYPE:
+		case DOUBLE_TYPE:
+		case STR_TYPE:
+			return expr;
+			break;
 
-	case SYMBOL_TYPE:
-		return lookUpSymbol(expr, frame);
-		break;
-	// Special Forms
-	case CONS_TYPE: {
-        int expr_length = length(expr);
-		Value *first = car(expr);
-        if (length(expr) <= 1) {
-            printf("NO ARGS TO CONS, ERROR\n");
-            evaluationError(expr);
-        }
-		Value *args = cdr(expr);
+		case SYMBOL_TYPE:
+			return lookUpSymbol(expr, frame);
+			break;
+		// Special Forms
+		case CONS_TYPE: {
+			int expr_length = length(expr);
+			Value *first = car(expr);
+			if (length(expr) <= 1) {
+				printf("NO ARGS TO CONS, ERROR\n");
+				evaluationError();
+			}
+			Value *args = cdr(expr);
 
-		// Sanity and error checking on first...
+			// Sanity and error checking on first...
 
-		if (!strcmp(first->s, "if")) {
-            if (expr_length != 4) {
-                printf("IF requires 3 args `if test cons alt`, but %i args were found.\n", expr_length-1);
-                evaluationError(expr);
-            }
-			result = evalIf(args, frame);
+			if (!strcmp(first->s, "if")) {
+				if (expr_length != 4) {
+					printf("IF requires 3 args `if test cons alt`, but %i args were found.\n", expr_length-1);
+					evaluationError();
+				}
+				result = evalIf(args, frame);
 
-		} else if (!strcmp(first->s, "quote")) {
-			result = car(args);
-		} else if (!strcmp(first->s, "let")) {
-			result = evalLet(args, frame);
+			} else if (!strcmp(first->s, "quote")) {
+				result = car(args);
+			} else if (!strcmp(first->s, "let")) {
+				result = evalLet(args, frame);
+			}
+			// ... other special forms here ...
+
+			else {
+				// not a recognized special form
+				evaluationError();
+			}
+			break;
 		}
-		// ... other special forms here ...
+		default:
+			printf("Apply or do something here, but we don't have that yet");
+			return expr;
+	}
 
-		else {
-			// not a recognized special form
-			evaluationError(expr);
-		}
-		break;
-	}
-	default:
-		printf("Apply or do something here, but we don't have that yet");
-		return expr;
-		//   ...
-	}
-	//    ...
 	return result;
 }

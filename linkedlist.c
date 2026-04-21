@@ -157,8 +157,6 @@ void display(Value *list) {
 		}
 	}
 
-	printf("\n");
-
 }
 
 /*

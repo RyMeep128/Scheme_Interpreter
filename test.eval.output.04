@@ -1,2 +1,4 @@
-syntax error in use of LET
-evaluation error
+---------------------
+evaluation error: more info to follow
+
+let: (binding name is not a symbol) in: ((34 23)) 34

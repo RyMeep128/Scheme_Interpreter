@@ -29,12 +29,16 @@ void interpret(Value *tree) {
 void evaluationError(char* type, Value* expr, char* error) {
    printf("---------------------\nevaluation error: more info to follow\n\n");
 
-   if(error != NULL){
-	   printf("%s: %s in \'%s\'\n", type, error, expr->s);
-   }else{
-	   printf("%s: bad syntax in: %s\n", type, expr->s);
+   if (error != NULL){
+	   printf("%s: %s in: ", type, error);
+	   display(expr);
+	   printf("\n");
+   } else {
+	   printf("%s: bad syntax in: ", type);
+	   display(expr);
+	   printf("\n");
    }
-	texit(-1);
+   texit(-1);
 }
 
 Value *lookUpSymbol(Value *symb, Frame *frame) {
@@ -58,7 +62,7 @@ Value *lookUpSymbol(Value *symb, Frame *frame) {
 		curFrame = curFrame->parent;
 	}
 
-	evaluationError(symb->s, symb, ": undefined;\n cannot reference an identifier before its definition\n");
+	evaluationError(symb->s, cons(symb, makeNull()), "undefined;\n cannot reference an identifier before its definition\n");
 	return NULL; // Should never get here. Makes the compiler happy
 }
 
@@ -67,7 +71,7 @@ Value *evalIf(Value *args, Frame *frame) {
 	Value *consquent = car(cdr(args));
 	bool hasAlt = !isNull(cdr(cdr(args)));
 	Value *alt = makeNull();
-	if(hasAlt) {
+	if (hasAlt) {
 		alt = car((cdr(cdr(args))));
 	}
 
@@ -81,9 +85,9 @@ Value *evalIf(Value *args, Frame *frame) {
 }
 
 Value *evalLet(Value *args, Frame *frame) {
-   if (length(args) != 2) {
+    if (length(args) != 2) {
 		evaluationError("let", args, NULL);
-	}
+    }
 
 	Frame *newFrame = talloc(sizeof(Frame));
 	newFrame->parent = frame;
@@ -91,12 +95,13 @@ Value *evalLet(Value *args, Frame *frame) {
 	Value *newBindings = makeNull();
 	Value *curArg = car(args);
 
-   if (!(curArg->type == CONS_TYPE || curArg->type == NULL_TYPE)) {
+    if (!(curArg->type == CONS_TYPE || curArg->type == NULL_TYPE)) {
       evaluationError("let", args, NULL);
-   }  
+    }  
+
 	while (!isNull(curArg)) {
-		if(length(car(curArg)) != 2 || car(curArg)->type != CONS_TYPE) {
-			evaluationError("let",args, "bad syntax (not an identifier and expression for a binding)");
+		if (car(curArg)->type != CONS_TYPE || length(car(curArg)) != 2) {
+			evaluationError("let", args, "bad syntax (not an identifier and expression for a binding)");
 		}
 		Value *symb = car(car(curArg));
 		if (symb->type != SYMBOL_TYPE) {
@@ -138,7 +143,7 @@ Value *eval(Value *expr, Frame *frame) {
 			int expr_length = length(expr);
 			Value *first = car(expr);
 			if (length(expr) <= 1) {
-				evaluationError("cons_type", first, "Expected Cons_type, but no cdr found");
+				evaluationError("cons_type", cons(first, makeNull()), "Expected Cons_type, but no cdr found");
 			}
 			Value *args = cdr(expr);
 
@@ -146,14 +151,14 @@ Value *eval(Value *expr, Frame *frame) {
 			
 			if (first->type == SYMBOL_TYPE && !strcmp(first->s, "if")) {
 				if (expr_length < 3 || expr_length > 4) {
-					printf("IF requires at least 2 args `if test cons` or 3 args `if test cons alt`, but %i args were found.\n", expr_length-1);
-					evaluationError("if", first, NULL);
+					printf("\nIF requires at least 2 args `if test cons` or 3 args `if test cons alt`, but %i args were found.\n", expr_length-1);
+					evaluationError("if", expr, NULL);
 				} else {
 					result = evalIf(args, frame);
 				}
 			} else if (first->type == SYMBOL_TYPE && !strcmp(first->s, "quote")) {
-            if(expr_length != 2){
-               evaluationError("quote", first, NULL);
+            if (expr_length != 2){
+               evaluationError("quote", expr, NULL);
             }
 				result = car(args);
 			} else if (first->type == SYMBOL_TYPE && !strcmp(first->s, "let")) {
@@ -163,7 +168,7 @@ Value *eval(Value *expr, Frame *frame) {
 
 			else {
 				// not a recognized special form
-				evaluationError("Error:", expr, NULL);
+				evaluationError("Error", expr, NULL);
 			}
 			break;
 		}

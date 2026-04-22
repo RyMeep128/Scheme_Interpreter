@@ -2,7 +2,11 @@
 5
 12
 "yay"
-Apply or do something here, but we don't have that yet()
 tofu
 5
-evaluation error
+---------------------
+evaluation error: more info to follow
+
+x: undefined;
+ cannot reference an identifier before its definition
+ in: x

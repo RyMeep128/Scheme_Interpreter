@@ -3,5 +3,6 @@
     (let ((z 7)(v 8)(w 9))
       y)))
 
-(let () 3)
+(let ((x 9) (y #t)) (if y x #f))
 (if #f #t #f)
+(let 5 3)

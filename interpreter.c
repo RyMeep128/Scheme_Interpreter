@@ -26,8 +26,14 @@ void interpret(Value *tree) {
 	}
 }
 
-void evaluationError() {
-	printf("evaluation error\n");
+void evaluationError(char* type, Value* expr, char* error) {
+   printf("---------------------\nevaluation error: more info to follow\n\n");
+
+   if(error != NULL){
+	   printf("%s: %s in \'%s\'\n", type, error, expr->s);
+   }else{
+	   printf("%s: bad syntax in: %s\n", type, expr->s);
+   }
 	texit(-1);
 }
 
@@ -52,7 +58,7 @@ Value *lookUpSymbol(Value *symb, Frame *frame) {
 		curFrame = curFrame->parent;
 	}
 
-	evaluationError();
+	evaluationError(symb->s, symb, ": undefined;\n cannot reference an identifier before its definition\n");
 	return NULL; // Should never get here. Makes the compiler happy
 }
 
@@ -75,20 +81,26 @@ Value *evalIf(Value *args, Frame *frame) {
 }
 
 Value *evalLet(Value *args, Frame *frame) {
+   if (length(args) != 2) {
+		evaluationError("let", args, NULL);
+	}
+
 	Frame *newFrame = talloc(sizeof(Frame));
 	newFrame->parent = frame;
 
 	Value *newBindings = makeNull();
 	Value *curArg = car(args);
+
+   if (!(curArg->type == CONS_TYPE || curArg->type == NULL_TYPE)) {
+      evaluationError("let", args, NULL);
+   }  
 	while (!isNull(curArg)) {
 		if(length(car(curArg)) != 2 || car(curArg)->type != CONS_TYPE) {
-			printf("let: bad syntax (not an identifier and expression for a binding)\n");
-			evaluationError();
+			evaluationError("let",args, "bad syntax (not an identifier and expression for a binding)");
 		}
 		Value *symb = car(car(curArg));
 		if (symb->type != SYMBOL_TYPE) {
-			printf("syntax error in use of LET\n");
-			evaluationError();
+			evaluationError("let", args, "(binding name is not a symbol)");
 		}
 		Value *expr = car(cdr(car(curArg)));
 		Value *result = eval(expr, frame);
@@ -126,35 +138,32 @@ Value *eval(Value *expr, Frame *frame) {
 			int expr_length = length(expr);
 			Value *first = car(expr);
 			if (length(expr) <= 1) {
-				printf("NO ARGS TO CONS, ERROR\n");
-				evaluationError();
+				evaluationError("cons_type", first, "Expected Cons_type, but no cdr found");
 			}
 			Value *args = cdr(expr);
 
 			// Sanity and error checking on first...
-
-			if (!strcmp(first->s, "if")) {
+			
+			if (first->type == SYMBOL_TYPE && !strcmp(first->s, "if")) {
 				if (expr_length < 3 || expr_length > 4) {
 					printf("IF requires at least 2 args `if test cons` or 3 args `if test cons alt`, but %i args were found.\n", expr_length-1);
-					evaluationError();
+					evaluationError("if", first, NULL);
 				} else {
 					result = evalIf(args, frame);
 				}
-			} else if (!strcmp(first->s, "quote")) {
+			} else if (first->type == SYMBOL_TYPE && !strcmp(first->s, "quote")) {
+            if(expr_length != 2){
+               evaluationError("quote", first, NULL);
+            }
 				result = car(args);
-			} else if (!strcmp(first->s, "let")) {
-				if (expr_length == 3 && car(args)->type == CONS_TYPE && car(car(args))->type == CONS_TYPE) {
-					result = evalLet(args, frame);
-				} else {
-					printf("syntax error in use of LET\n");
-					evaluationError();
-				}
+			} else if (first->type == SYMBOL_TYPE && !strcmp(first->s, "let")) {
+				result = evalLet(args, frame);
 			}
 			// ... other special forms here ...
 
 			else {
 				// not a recognized special form
-				evaluationError();
+				evaluationError("Error:", expr, NULL);
 			}
 			break;
 		}

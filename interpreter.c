@@ -65,7 +65,7 @@ Value *evalIf(Value *args, Frame *frame) {
 		alt = car((cdr(cdr(args))));
 	}
 
-	if (test->type == BOOL_TYPE && test->b == true) {
+	if (!(test->type == BOOL_TYPE && test->b == false)) {
 		return eval(consquent, frame);
 	} else if (hasAlt) {
 		return eval(alt, frame);
@@ -81,6 +81,10 @@ Value *evalLet(Value *args, Frame *frame) {
 	Value *newBindings = makeNull();
 	Value *curArg = car(args);
 	while (!isNull(curArg)) {
+		if(length(car(curArg)) != 2 || car(curArg)->type != CONS_TYPE) {
+			printf("let: bad syntax (not an identifier and expression for a binding)\n");
+			evaluationError();
+		}
 		Value *symb = car(car(curArg));
 		if (symb->type != SYMBOL_TYPE) {
 			printf("syntax error in use of LET\n");
@@ -103,6 +107,7 @@ Value *evalLet(Value *args, Frame *frame) {
 Value *eval(Value *expr, Frame *frame) {
 	assert(expr != NULL && "Error (eval): null pointer");
 	Value *result = makeNull();
+
 
 	switch (expr->type) {
 		// atoms

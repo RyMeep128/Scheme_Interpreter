@@ -1,6 +1,7 @@
 3
 5
 (if #f 7 12)
+(if #t "yay")
 
 (let ((tofu "delicious")
       (egg (quote tofu))

@@ -65,10 +65,12 @@ Value *evalIf(Value *args, Frame *frame) {
 		alt = car((cdr(cdr(args))));
 	}
 
-	if (test->type == BOOL_TYPE && test->b == false) {
+	if (test->type == BOOL_TYPE && test->b == true) {
+		return eval(consquent, frame);
+	} else if (hasAlt) {
 		return eval(alt, frame);
 	} else {
-		return eval(consquent, frame);
+		return eval(makeNull(), frame);
 	}
 }
 
@@ -80,6 +82,10 @@ Value *evalLet(Value *args, Frame *frame) {
 	Value *curArg = car(args);
 	while (!isNull(curArg)) {
 		Value *symb = car(car(curArg));
+		if (symb->type != SYMBOL_TYPE) {
+			printf("syntax error in use of LET\n");
+			evaluationError();
+		}
 		Value *expr = car(cdr(car(curArg)));
 		Value *result = eval(expr, frame);
 		Value *consCell = cons(symb, result);
@@ -124,7 +130,7 @@ Value *eval(Value *expr, Frame *frame) {
 
 			if (!strcmp(first->s, "if")) {
 				if (expr_length < 3 || expr_length > 4) {
-					printf("IF requires at least 3 args `if test cons` or 4 args `if test cons alt`, but %i args were found.\n", expr_length-1);
+					printf("IF requires at least 2 args `if test cons` or 3 args `if test cons alt`, but %i args were found.\n", expr_length-1);
 					evaluationError();
 				} else {
 					result = evalIf(args, frame);
@@ -147,6 +153,8 @@ Value *eval(Value *expr, Frame *frame) {
 			}
 			break;
 		}
+		case NULL_TYPE:
+		break;
 		default:
 			printf("Apply or do something here, but we don't have that yet");
 			return expr;

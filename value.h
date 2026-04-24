@@ -13,7 +13,9 @@ typedef enum {
    OPEN_TYPE, 
    CLOSE_TYPE, 
    BOOL_TYPE, 
-   SYMBOL_TYPE 
+   SYMBOL_TYPE,
+   VOID_TYPE,
+   CLOSURE_TYPE
 } valueType;
 
 struct Value {
@@ -28,6 +30,11 @@ struct Value {
          struct Value *car;
          struct Value *cdr;
       } c;
+      struct Closure {
+         struct Value *params;
+         struct Value *body;
+         struct Frame *parent;
+      } cl;
    };
 };
 

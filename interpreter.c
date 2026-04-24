@@ -111,7 +111,7 @@ Value *evalLet(Value *args, Frame *frame) {
 		Value *result = eval(expr, frame);
 		Value *consCell = cons(symb, result);
 
-		newBindings = cons(consCell, newBindings);
+	    newBindings = cons(consCell, newBindings);
 
 		curArg = cdr(curArg);
 	}
@@ -119,6 +119,36 @@ Value *evalLet(Value *args, Frame *frame) {
 	newFrame->bindings = newBindings;
 
 	return eval(car(cdr(args)), newFrame);
+}
+
+Value *evalLambda(Value *args, Frame *parent){
+	Value *closure = talloc(sizeof(Value));
+	closure->type = CLOSURE_TYPE;
+
+	Value *params = car(args);
+	Value *body = cdr(args);
+
+	closure->cl.params = params;
+	closure->cl.body = body;
+	closure->cl.parent = parent; 
+
+	return closure;
+}
+
+Value *apply(Value *function, Value *args){
+	Frame *newFrame = function->cl.parent;
+	Value *functionParams = function->cl.params;
+	
+	if(length(functionParams) != length(args)){
+		evaluationError("Arity Mismatch", functionParams,"Number of arguments given do not match the formal parameter list");
+	}
+	Value *curArg = args;
+	Value *curFormal = functionParams;
+	while(!isNull(curValue)){
+		curFormal
+
+		curValue = cdr(curValue);
+	}
 }
 
 Value *eval(Value *expr, Frame *frame) {
@@ -164,6 +194,10 @@ Value *eval(Value *expr, Frame *frame) {
 			} else if (first->type == SYMBOL_TYPE && !strcmp(first->s, "let")) {
 				result = evalLet(args, frame);
 			}
+			 else if (first->type == SYMBOL_TYPE && !strcmp(first->s, "lambda")) {
+				result = evalLambda(args, frame);
+			}
+
 			// ... other special forms here ...
 
 			else {

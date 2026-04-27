@@ -5,5 +5,4 @@
 
 (let ((x 9) (y #t)) (if y x #f))
 (if #f #t)
-(let ((x 4) (x 2)) x)
-(lambda (param) body)
+(let ((x 1)( x 2) ) x)

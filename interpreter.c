@@ -26,6 +26,22 @@ void interpret(Value *tree) {
 	}
 }
 
+bool doesSymbolExistInFrame(Value *symb, Frame *frame){
+	Value *curBindings = frame->bindings;
+		while (!isNull(curBindings)) {
+			Value *binding = car(curBindings);
+        	Value *boundSymbol = car(binding);
+
+       		 if (!strcmp(boundSymbol->s, symb->s)) {
+        	    return true;
+        	}
+			
+			curBindings = cdr(curBindings);
+		}
+
+	return false;
+}
+
 void evaluationError(char* type, Value* expr, char* error) {
    printf("---------------------\nevaluation error: more info to follow\n\n");
 
@@ -52,8 +68,7 @@ Value *lookUpSymbol(Value *symb, Frame *frame) {
 		Value *curBindings = curFrame->bindings;
 		while (!isNull(curBindings)) {
 
-			if (!strcmp(car(car(curBindings))->s,
-						symb->s)) { // Strcmp returns 0 if true
+			if (!strcmp(car(car(curBindings))->s, symb->s)) { // Strcmp returns 0 if true
 				return cdr(car(curBindings));
 			}
 
@@ -94,6 +109,7 @@ Value *evalLet(Value *args, Frame *frame) {
 
 	Value *newBindings = makeNull();
 	Value *curArg = car(args);
+	newFrame->bindings = makeNull();
 
     if (!(curArg->type == CONS_TYPE || curArg->type == NULL_TYPE)) {
       evaluationError("let", args, NULL);
@@ -107,6 +123,12 @@ Value *evalLet(Value *args, Frame *frame) {
 		if (symb->type != SYMBOL_TYPE) {
 			evaluationError("let", args, "(binding name is not a symbol)");
 		}
+
+
+		if (doesSymbolExistInFrame(symb, newFrame)){
+			evaluationError("let", symb, "Duplicate Identifer");
+		}
+
 		Value *expr = car(cdr(car(curArg)));
 		Value *result = eval(expr, frame);
 		Value *consCell = cons(symb, result);
@@ -114,9 +136,9 @@ Value *evalLet(Value *args, Frame *frame) {
 	    newBindings = cons(consCell, newBindings);
 
 		curArg = cdr(curArg);
+		newFrame->bindings = newBindings;
 	}
 
-	newFrame->bindings = newBindings;
 
 	return eval(car(cdr(args)), newFrame);
 }
@@ -144,11 +166,11 @@ Value *apply(Value *function, Value *args){
 	}
 	Value *curArg = args;
 	Value *curFormal = functionParams;
-	while(!isNull(curValue)){
-		curFormal
+	// while(!isNull(curValue)){
+		// curFormal
 
-		curValue = cdr(curValue);
-	}
+		// curValue = cdr(curValue);
+	// }
 }
 
 Value *eval(Value *expr, Frame *frame) {

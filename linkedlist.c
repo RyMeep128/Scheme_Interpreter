@@ -148,7 +148,7 @@ void display(Value *list) {
 			printf(")");
 			break;
 		case CLOSURE_TYPE:
-			printf("#Procdure");
+			printf("#Procedure");
 			break;
 		default:
 			assert(0 && "Unsupported type");

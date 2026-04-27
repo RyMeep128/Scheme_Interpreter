@@ -126,7 +126,7 @@ Value *evalLet(Value *args, Frame *frame) {
 
 
 		if (doesSymbolExistInFrame(symb, newFrame)){
-			evaluationError("let", symb, "Duplicate Identifer");
+			evaluationError("let", args, "Duplicate Identifer");
 		}
 
 		Value *expr = car(cdr(car(curArg)));
@@ -144,7 +144,7 @@ Value *evalLet(Value *args, Frame *frame) {
 }
 
 Value *evalLambda(Value *args, Frame *parent){
-	Value *closure = talloc(sizeof(Value));
+	Value *closure = makeNull();
 	closure->type = CLOSURE_TYPE;
 
 	Value *params = car(args);
@@ -223,16 +223,14 @@ Value *eval(Value *expr, Frame *frame) {
 			// ... other special forms here ...
 
 			else {
-				// not a recognized special form
-				apply(first, args);
-				// evaluationError("Error", expr, NULL);
+				eval(expr);
 			}
 			break;
 		}
 		case NULL_TYPE:
 		break;
 		default:
-			printf("Apply or do something here, but we don't have that yet");
+			apply(first, args);
 			return expr;
 	}
 

@@ -5,4 +5,9 @@
 
 (let ((x 9) (y #t)) (if y x #f))
 (if #f #t)
-((lambda (x y z) x) 3)
+;((lambda (x y z) x) 3)
+
+((((lambda (x y z )
+(lambda ( y u v) 
+(lambda ( z v w)
+     z)))1 2 3)4 5 6)7 8 9)

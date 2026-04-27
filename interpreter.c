@@ -148,7 +148,8 @@ Value *evalLambda(Value *args, Frame *parent){
 	closure->type = CLOSURE_TYPE;
 
 	Value *params = car(args);
-	Value *body = cdr(args);
+	Value *body = makeNull();
+	body = cons(cdr(args), body);
 
 	closure->cl.params = params;
 	closure->cl.body = body;
@@ -158,25 +159,45 @@ Value *evalLambda(Value *args, Frame *parent){
 }
 
 Value *apply(Value *function, Value *args){
-	Frame *newFrame = function->cl.parent;
+	Frame *newFrame = talloc(sizeof(Frame));
+	newFrame->parent = function->cl.parent;
 	Value *functionParams = function->cl.params;
 	
 	if(length(functionParams) != length(args)){
 		evaluationError("Arity Mismatch", functionParams,"Number of arguments given do not match the formal parameter list");
 	}
+
+
+	Value* bindings = makeNull();
+
 	Value *curArg = args;
 	Value *curFormal = functionParams;
-	// while(!isNull(curValue)){
-		// curFormal
+	while(!isNull(curArg)){
+		Value *consCell = cons(car(curFormal), car(curArg));
 
-		// curValue = cdr(curValue);
-	// }
+		bindings = cons(consCell, bindings);
+	
+		curArg = cdr(curArg);
+		curFormal = cdr(curFormal);
+	}
+
+	newFrame->bindings = bindings;
+	
+	Value *curBody = car(function->cl.body);
+	Value *result;
+	while(!isNull(curBody)){
+		result = eval(car(curBody), newFrame);
+		
+
+		curBody = cdr(curBody);
+	}
+	return result;
 }
 
 Value *eval(Value *expr, Frame *frame) {
 	assert(expr != NULL && "Error (eval): null pointer");
 	Value *result = makeNull();
-
+	
 
 	switch (expr->type) {
 		// atoms
@@ -191,12 +212,13 @@ Value *eval(Value *expr, Frame *frame) {
 			return lookUpSymbol(expr, frame);
 			break;
 		// Special Forms
-		case CONS_TYPE: {
+		case CONS_TYPE: {		
 			int expr_length = length(expr);
 			Value *first = car(expr);
-			if (length(expr) <= 1) {
-				evaluationError("cons_type", cons(first, makeNull()), "Expected Cons_type, but no cdr found");
-			}
+			// Does this work.
+			// if (length(expr) <= 1) {
+			// 	evaluationError("cons_type", cons(first, makeNull()), "Expected Cons_type, but no cdr found");
+			// }
 			Value *args = cdr(expr);
 
 			// Sanity and error checking on first...
@@ -223,15 +245,27 @@ Value *eval(Value *expr, Frame *frame) {
 			// ... other special forms here ...
 
 			else {
-				eval(expr);
+				//Nothing else, evaluate, then apply :)
+				Value *evalList = makeNull();
+
+				Value *curEval = expr;
+				while(!isNull(curEval)){
+					evalList = cons(eval(car(curEval), frame), evalList);
+					curEval = cdr(curEval);
+				}
+
+				evalList = reverse(evalList);
+
+				result = apply(car(evalList), cdr(evalList));
 			}
 			break;
 		}
 		case NULL_TYPE:
-		break;
-		default:
-			apply(first, args);
-			return expr;
+			break;
+		default:{
+			printf("Do something here\n");
+			break;
+		}
 	}
 
 	return result;

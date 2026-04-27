@@ -5,4 +5,4 @@
 
 (let ((x 9) (y #t)) (if y x #f))
 (if #f #t)
-(let ((x 1)( x 2) ) x)
+((lambda (x y z) x) 3)

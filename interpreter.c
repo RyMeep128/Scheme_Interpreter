@@ -35,7 +35,7 @@ bool doesSymbolExistInFrame(Value *symb, Frame *frame){
        		 if (!strcmp(boundSymbol->s, symb->s)) {
         	    return true;
         	}
-			
+
 			curBindings = cdr(curBindings);
 		}
 
@@ -224,7 +224,8 @@ Value *eval(Value *expr, Frame *frame) {
 
 			else {
 				// not a recognized special form
-				evaluationError("Error", expr, NULL);
+				apply(first, args);
+				// evaluationError("Error", expr, NULL);
 			}
 			break;
 		}

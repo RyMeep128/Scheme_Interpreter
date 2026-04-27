@@ -1,0 +1,7 @@
+(define tofu 4)
+
+((lambda () tofu))
+
+(define tofu 23)
+
+((lambda () tofu))

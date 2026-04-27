@@ -21,7 +21,9 @@ void interpret(Value *tree) {
 			eval(car(cur), supremeParentFrameOfUltimateProportions);
 		Value *value = cons(result, makeNull());
 		display(value);
-		printf("\n");
+		if (result->type != VOID_TYPE) {
+			printf("\n");
+		}
 		cur = cdr(cur);
 	}
 }
@@ -58,9 +60,6 @@ void evaluationError(char* type, Value* expr, char* error) {
 }
 
 Value *lookUpSymbol(Value *symb, Frame *frame) {
-	// While not at parent frame
-	// while this frame is not null
-	// do we have a binding?
 	Frame *curFrame = frame;
 
 	while (curFrame != NULL) {
@@ -121,11 +120,11 @@ Value *evalLet(Value *args, Frame *frame) {
 		}
 		Value *symb = car(car(curArg));
 		if (symb->type != SYMBOL_TYPE) {
-			evaluationError("let", args, "(binding name is not a symbol)");
+			evaluationError("let", args, "binding name is not a symbol");
 		}
 
 
-		if (doesSymbolExistInFrame(symb, newFrame)){
+		if (doesSymbolExistInFrame(symb, newFrame)) {
 			evaluationError("let", args, "Duplicate Identifer");
 		}
 
@@ -145,12 +144,10 @@ Value *evalLet(Value *args, Frame *frame) {
 
 Value *evalLambda(Value *args, Frame *parent){
 	Value *closure = makeNull();
-	closure->type = CLOSURE_TYPE;
-
 	Value *params = car(args);
-	Value *body = makeNull();
-	body = cons(cdr(args), body);
+	Value *body = cdr(args);
 
+	closure->type = CLOSURE_TYPE;
 	closure->cl.params = params;
 	closure->cl.body = body;
 	closure->cl.parent = parent; 
@@ -158,38 +155,59 @@ Value *evalLambda(Value *args, Frame *parent){
 	return closure;
 }
 
+Value *evalDefine(Value *args, Frame *frame) {
+	if (frame->parent != NULL) {
+		evaluationError("define", args, "\'define\' is not being used at the top level");
+	} else {
+		Value *symb = car(args);
+		if (symb->type != SYMBOL_TYPE) {
+			evaluationError("define", args, "binding name is not a symbol");
+		}
+		Value *result = eval(car(cdr(args)), frame);
+		if (doesSymbolExistInFrame(symb, frame)) {
+			// switch this to set! once we have it!!!!!
+			// (set! symb result)
+			Value *consCell = cons(symb, result);
+			frame->bindings = cons(consCell, frame->bindings);
+		} else {
+			Value *consCell = cons(symb, result);
+			frame->bindings = cons(consCell, frame->bindings);
+		}
+	}
+	Value *nothing = makeNull();
+	nothing->type = VOID_TYPE;
+	return nothing;
+}
+
 Value *apply(Value *function, Value *args){
 	Frame *newFrame = talloc(sizeof(Frame));
 	newFrame->parent = function->cl.parent;
-	Value *functionParams = function->cl.params;
+	Value *formalParams = function->cl.params;
+	Value *body = function->cl.body;
 	
-	if(length(functionParams) != length(args)){
-		evaluationError("Arity Mismatch", functionParams,"Number of arguments given do not match the formal parameter list");
+	if (length(formalParams) != length(args)){
+		evaluationError("Arity Mismatch", formalParams,"Number of arguments given do not match the formal parameter list");
 	}
-
 
 	Value* bindings = makeNull();
-
-	Value *curArg = args;
-	Value *curFormal = functionParams;
-	while(!isNull(curArg)){
-		Value *consCell = cons(car(curFormal), car(curArg));
-
+	Value *curArg;
+	Value *curFormal;
+	while (!isNull(args)){
+		curArg = car(args);
+		curFormal = car(formalParams);
+		Value *consCell = cons(curFormal, curArg);
 		bindings = cons(consCell, bindings);
-	
-		curArg = cdr(curArg);
-		curFormal = cdr(curFormal);
+		args = cdr(args);
+		formalParams = cdr(formalParams);
 	}
-
 	newFrame->bindings = bindings;
-	
-	Value *curBody = car(function->cl.body);
-	Value *result;
-	while(!isNull(curBody)){
-		result = eval(car(curBody), newFrame);
-		
 
-		curBody = cdr(curBody);
+	Value *result;
+	Value *curBody;
+	while (!isNull(body)){
+		curBody = car(body);
+		result = eval(curBody, newFrame);
+		body = cdr(body);
 	}
 	return result;
 }
@@ -197,7 +215,6 @@ Value *apply(Value *function, Value *args){
 Value *eval(Value *expr, Frame *frame) {
 	assert(expr != NULL && "Error (eval): null pointer");
 	Value *result = makeNull();
-	
 
 	switch (expr->type) {
 		// atoms
@@ -207,55 +224,52 @@ Value *eval(Value *expr, Frame *frame) {
 		case STR_TYPE:
 			return expr;
 			break;
-
 		case SYMBOL_TYPE:
 			return lookUpSymbol(expr, frame);
 			break;
 		// Special Forms
 		case CONS_TYPE: {		
-			int expr_length = length(expr);
+			int exprLength = length(expr);
 			Value *first = car(expr);
-			// Does this work.
-			// if (length(expr) <= 1) {
-			// 	evaluationError("cons_type", cons(first, makeNull()), "Expected Cons_type, but no cdr found");
-			// }
 			Value *args = cdr(expr);
 
 			// Sanity and error checking on first...
 			
 			if (first->type == SYMBOL_TYPE && !strcmp(first->s, "if")) {
-				if (expr_length < 3 || expr_length > 4) {
-					printf("\nIF requires at least 2 args `if test cons` or 3 args `if test cons alt`, but %i args were found.\n", expr_length-1);
+				if (exprLength < 3 || exprLength > 4) {
+					printf("\nIF requires at least 2 args `if test cons` or 3 args `if test cons alt`, but %i args were found.\n", exprLength-1);
 					evaluationError("if", expr, NULL);
 				} else {
 					result = evalIf(args, frame);
 				}
 			} else if (first->type == SYMBOL_TYPE && !strcmp(first->s, "quote")) {
-            if (expr_length != 2){
-               evaluationError("quote", expr, NULL);
-            }
+				if (exprLength != 2){
+					evaluationError("quote", expr, NULL);
+				}
 				result = car(args);
 			} else if (first->type == SYMBOL_TYPE && !strcmp(first->s, "let")) {
 				result = evalLet(args, frame);
-			}
-			 else if (first->type == SYMBOL_TYPE && !strcmp(first->s, "lambda")) {
+			} else if (first->type == SYMBOL_TYPE && !strcmp(first->s, "lambda")) {
 				result = evalLambda(args, frame);
+			} else if (first->type == SYMBOL_TYPE && !strcmp(first->s, "define")) {
+				if (exprLength != 3){
+					evaluationError("define", expr, "use of \'define\' does not match \'(define var expr)\' syntax");
+				}
+				result = evalDefine(args, frame);
 			}
 
 			// ... other special forms here ...
 
 			else {
-				//Nothing else, evaluate, then apply :)
+				// nothing else, evaluate, then apply
 				Value *evalList = makeNull();
-
-				Value *curEval = expr;
-				while(!isNull(curEval)){
-					evalList = cons(eval(car(curEval), frame), evalList);
-					curEval = cdr(curEval);
+				Value *curEval;
+				while(!isNull(expr)){
+					curEval = car(expr);
+					evalList = cons(eval(curEval, frame), evalList);
+					expr = cdr(expr);
 				}
-
 				evalList = reverse(evalList);
-
 				result = apply(car(evalList), cdr(evalList));
 			}
 			break;

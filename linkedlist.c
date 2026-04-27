@@ -150,6 +150,8 @@ void display(Value *list) {
 		case CLOSURE_TYPE:
 			printf("#Procedure");
 			break;
+		case VOID_TYPE:
+			break;
 		default:
 			assert(0 && "Unsupported type");
 			break;

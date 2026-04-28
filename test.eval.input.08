@@ -1,0 +1,7 @@
+;(let (((define tofu 23) 42)
+;      (x 14))
+;tofu)
+
+;((lambda () (define tofu 23)))
+
+(define (define tofu 23) 42)

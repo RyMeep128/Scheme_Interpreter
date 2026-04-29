@@ -29,10 +29,19 @@ void interpret(Value *tree) {
 	top->bindings = makeNull();
 
 	bind("+", primitiveAdd, top);
+	bind("-", primitiveSub, top);
+	bind("*", primMult, top);
+	bind("/", primDivide, top);
 	bind("cdr", primCdr, top);
+	bind("cddr", primCddr, top);
 	bind("car", primCar, top);
+	bind("caar", primCaar, top);
+	bind("cadr", primCadr, top);
+	bind("display", primDisplay, top);
+	bind("newline", primNewline, top);
 	bind("null?", primIsNull, top);
 	bind("cons", primCons, top);
+
 
 	
 
@@ -73,6 +82,15 @@ bool isReservedWord(Value *symb) {
         || !strcmp(symb->s, "define");
 }
 
+/*
+ * Prints a formatted evaluation error message and terminates execution.
+ * @param type   Pointer to a string describing the type or context of the error.
+ * @param expr   Pointer to the Value expression where the error occurred.
+ * @param error  Pointer to a string containing additional error details, or NULL
+ * if the error should be reported as bad syntax.
+ * @returns Nothing.
+ * @exception Terminates the program by calling texit(-1).
+ */
 void evaluationError(char* type, Value* expr, char* error) {
    printf("---------------------\nevaluation error: more info to follow\n\n");
 
@@ -123,7 +141,9 @@ Value *evalIf(Value *args, Frame *frame) {
 	} else if (hasAlt) {
 		return eval(alt, frame);
 	} else {
-		return eval(makeNull(), frame);
+		Value *result = talloc(sizeof(Value));
+		result->type = VOID_TYPE;
+		return eval(result, frame);
 	}
 }
 
@@ -233,10 +253,6 @@ Value *evalDefine(Value *args, Frame *frame) {
 
 		if(isReservedWord(symb)){
 			evaluationError("define", args, "binding name cannot be a reserved word");
-		}
-
-		if(isNull(car(cdr(args)))){
-			evaluationError("define", args, "missing procedure expression\n probably originally (), which is an illegal empty application in: (#procedure)");
 		}
 
 		Value *result = eval(car(cdr(args)), frame);
@@ -360,6 +376,9 @@ Value *eval(Value *expr, Frame *frame) {
 			break;
 		}
 		case NULL_TYPE:
+			evaluationError("eval", expr, "missing procedure expression\n probably originally (), which is an illegal empty application in: (#procedure)");
+			break;
+		case VOID_TYPE:
 			break;
 		default:{
 			printf("Do something here\n");

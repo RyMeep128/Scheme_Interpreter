@@ -16,7 +16,7 @@
  * @param c  The character to test.
  * @returns true if c is a delimiter character; otherwise false.
  */
-bool isDelimiter(char c) { return strchr(" \t\n;()\"", c) != NULL || c == EOF; }
+bool isDelimiter(char c) { return strchr(" \t\n;()\"'", c) != NULL || c == EOF; }
 
 /*
  * Determines whether a character is one of the recognized escape characters
@@ -301,9 +301,9 @@ Value *tokenize(void) {
 			list = cons(tokenizeString(), list);
 		} else if (charRead == '\'') {
 			Value *newToken = talloc(sizeof(Value));
-			newToken->s = talloc(sizeof(char) * 6);
-			newToken->type = SYMBOL_TYPE;
-			strcpy(newToken->s, "QUOTE");
+			newToken->s = talloc(sizeof(char) * 2);
+			newToken->type = QUOTE_TYPE;
+			strcpy(newToken->s, "'");
 			list = cons(newToken, list);
 		} else if ((charRead >= 'A' && charRead <= 'z') ||
 				   (strchr("!$%&*/:<=>?~_^", charRead) != NULL)) {

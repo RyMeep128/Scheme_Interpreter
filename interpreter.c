@@ -19,10 +19,10 @@ void interpret(Value *tree) {
 	while (!isNull(cur)) {
 		Value *result =
 			eval(car(cur), supremeParentFrameOfUltimateProportions);
-		Value *value = cons(result, makeNull());
-		display(value);
-		if (result->type != VOID_TYPE) {
-			printf("\n");
+			if (result->type != VOID_TYPE) {
+				Value *value = cons(result, makeNull());
+				display(value);
+				printf("\n");
 		}
 		cur = cdr(cur);
 	}
@@ -42,6 +42,14 @@ bool doesSymbolExistInFrame(Value *symb, Frame *frame){
 		}
 
 	return false;
+}
+
+bool isReservedWord(Value *symb) {
+    return !strcmp(symb->s, "if")
+        || !strcmp(symb->s, "let")
+        || !strcmp(symb->s, "quote")
+        || !strcmp(symb->s, "lambda")
+        || !strcmp(symb->s, "define");
 }
 
 void evaluationError(char* type, Value* expr, char* error) {
@@ -123,9 +131,12 @@ Value *evalLet(Value *args, Frame *frame) {
 			evaluationError("let", args, "binding name is not a symbol");
 		}
 
-
 		if (doesSymbolExistInFrame(symb, newFrame)) {
 			evaluationError("let", args, "Duplicate Identifer");
+		}
+
+		if(isReservedWord(symb)){
+			evaluationError("let", args, "binding name cannot be a reserved word");
 		}
 
 		Value *expr = car(cdr(car(curArg)));
@@ -143,14 +154,44 @@ Value *evalLet(Value *args, Frame *frame) {
 }
 
 Value *evalLambda(Value *args, Frame *parent){
-	Value *closure = makeNull();
+	if (length(args) < 2) {
+    	evaluationError("lambda", args, "expected parameters and body");
+	}
+	Value *closure = talloc(sizeof(Value));;
 	Value *params = car(args);
 	Value *body = cdr(args);
+
+	if(params->type != CONS_TYPE && params->type != NULL_TYPE){
+		evaluationError("lambda", args, "formal parameter list is not a proper list");
+	}
 
 	closure->type = CLOSURE_TYPE;
 	closure->cl.params = params;
 	closure->cl.body = body;
 	closure->cl.parent = parent; 
+
+	
+	Value *paramNames = makeNull();
+	while (!isNull(params)){
+		Value *curParam = car(params);
+		if (curParam->type != SYMBOL_TYPE){
+			evaluationError("lambda", args, "formal parameter is not a symbol");
+		}
+
+		if(isReservedWord(curParam)){
+			evaluationError("lambda", args, "formal parameter cannot be a reserved word");
+		}
+
+		Value *seen = paramNames;
+		while (!isNull(seen)) {
+            if (!strcmp(car(seen)->s, curParam->s)) {
+                evaluationError("lambda", args, "Duplicate Identifier");
+            }
+            seen = cdr(seen);
+        }
+		paramNames = cons(curParam, paramNames);
+		params = cdr(params);
+	}
 
 	return closure;
 }
@@ -163,6 +204,11 @@ Value *evalDefine(Value *args, Frame *frame) {
 		if (symb->type != SYMBOL_TYPE) {
 			evaluationError("define", args, "binding name is not a symbol");
 		}
+
+		if(isReservedWord(symb)){
+			evaluationError("define", args, "binding name cannot be a reserved word");
+		}
+
 		Value *result = eval(car(cdr(args)), frame);
 		if (doesSymbolExistInFrame(symb, frame)) {
 			// switch this to set! once we have it!!!!!
@@ -180,6 +226,10 @@ Value *evalDefine(Value *args, Frame *frame) {
 }
 
 Value *apply(Value *function, Value *args){
+	if(function->type != CLOSURE_TYPE){
+		evaluationError("apply", cons(function, args), "first element is not a function");
+	}
+		
 	Frame *newFrame = talloc(sizeof(Frame));
 	newFrame->parent = function->cl.parent;
 	Value *formalParams = function->cl.params;
@@ -202,7 +252,7 @@ Value *apply(Value *function, Value *args){
 	}
 	newFrame->bindings = bindings;
 
-	Value *result;
+	Value *result = makeNull();
 	Value *curBody;
 	while (!isNull(body)){
 		curBody = car(body);

@@ -71,5 +71,7 @@ int length(Value *value);
  */
 Value *reverse(Value *list);
 
+void printType(Value *type);
+
 
 #endif

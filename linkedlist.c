@@ -164,6 +164,51 @@ void display(Value *list) {
 
 }
 
+void printType(Value *type){
+	switch(type->type){
+		case PTR_TYPE:
+			printf("Pointer Type\n");
+			break;
+		case INT_TYPE:
+			printf("Int Type\n");
+			break;
+		case DOUBLE_TYPE:
+			printf("Double Type\n");
+			break;
+		case STR_TYPE:
+			printf("String Type\n");
+			break;
+		case CONS_TYPE:
+			printf("Cons Type\n");
+			break;
+		case NULL_TYPE:
+			printf("Null Type\n");
+			break;
+		case OPEN_TYPE:
+			printf("Open Type\n");
+			break;
+		case CLOSE_TYPE:
+			printf("Close Type\n");
+			break;
+		case BOOL_TYPE:
+			printf("Bool Type\n");
+			break;
+		case SYMBOL_TYPE:
+			printf("Symbol Type\n");
+			break;
+		case VOID_TYPE:
+			printf("Void Type\n");
+			break;
+		case CLOSURE_TYPE:
+			printf("Closure Type\n");
+			break;
+		default:
+			printf("Unknown type, ask Ryan why");
+			break;
+
+	}
+}
+
 /*
  * Builds and returns a reversed shallow copy of a linked list.
  * @param list  Pointer to the first node of the source list.

@@ -161,6 +161,10 @@ Value *evalLambda(Value *args, Frame *parent){
 	Value *params = car(args);
 	Value *body = cdr(args);
 
+	if(isNull(car(body))){
+		evaluationError("lambda", args, "missing procedure expression\n probably originally (), which is an illegal empty application in: (#procedure)");
+	}
+
 	if(params->type != CONS_TYPE && params->type != NULL_TYPE){
 		evaluationError("lambda", args, "formal parameter list is not a proper list");
 	}
@@ -207,6 +211,10 @@ Value *evalDefine(Value *args, Frame *frame) {
 
 		if(isReservedWord(symb)){
 			evaluationError("define", args, "binding name cannot be a reserved word");
+		}
+
+		if(isNull(car(cdr(args)))){
+			evaluationError("define", args, "missing procedure expression\n probably originally (), which is an illegal empty application in: (#procedure)");
 		}
 
 		Value *result = eval(car(cdr(args)), frame);

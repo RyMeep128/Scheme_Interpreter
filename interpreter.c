@@ -34,6 +34,8 @@ void interpret(Value *tree) {
 	bind("null?", primIsNull, top);
 	bind("cons", primCons, top);
 
+	
+
 	Value *cur = reverse(tree);
 	while (!isNull(cur)) {
 		Value *result =

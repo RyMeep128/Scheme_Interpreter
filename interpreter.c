@@ -4,21 +4,40 @@
 #include "stdlib.h"
 #include "talloc.h"
 #include "value.h"
+#include "primitive_functions.h"
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
 
+
+void bind(char *name, Value *(*function)(Value *), Frame *frame) {
+   Value *value = makeNull();
+   value->type = PRIMITIVE_TYPE;
+   value->pf = function;
+   Value *symb = makeNull();
+   symb->type = SYMBOL_TYPE;
+   symb->s = name;
+   Value *consCell = cons(symb, value);
+   frame->bindings = cons(consCell, frame->bindings);
+}
+
 void interpret(Value *tree) {
 	// Make parent frame
 	// Go through our entire parse tree
-	Frame *supremeParentFrameOfUltimateProportions = talloc(sizeof(Frame));
-	supremeParentFrameOfUltimateProportions->parent = NULL;
-	supremeParentFrameOfUltimateProportions->bindings = makeNull();
+	Frame *top = talloc(sizeof(Frame));
+	top->parent = NULL;
+	top->bindings = makeNull();
+
+	bind("+", primitiveAdd, top);
+	bind("cdr", primCdr, top);
+	bind("car", primCar, top);
+	bind("null?", primIsNull, top);
+	bind("cons", primCons, top);
 
 	Value *cur = reverse(tree);
 	while (!isNull(cur)) {
 		Value *result =
-			eval(car(cur), supremeParentFrameOfUltimateProportions);
+			eval(car(cur), top);
 			if (result->type != VOID_TYPE) {
 				Value *value = cons(result, makeNull());
 				display(value);
@@ -205,6 +224,7 @@ Value *evalDefine(Value *args, Frame *frame) {
 		evaluationError("define", args, "\'define\' is not being used at the top level");
 	} else {
 		Value *symb = car(args);
+
 		if (symb->type != SYMBOL_TYPE) {
 			evaluationError("define", args, "binding name is not a symbol");
 		}
@@ -234,6 +254,10 @@ Value *evalDefine(Value *args, Frame *frame) {
 }
 
 Value *apply(Value *function, Value *args){
+	if (function->type == PRIMITIVE_TYPE) {
+      	return (function->pf)(args);
+   	}
+
 	if(function->type != CLOSURE_TYPE){
 		evaluationError("apply", cons(function, args), "first element is not a function");
 	}
@@ -246,6 +270,7 @@ Value *apply(Value *function, Value *args){
 	if (length(formalParams) != length(args)){
 		evaluationError("Arity Mismatch", formalParams,"Number of arguments given do not match the formal parameter list");
 	}
+
 
 	Value* bindings = makeNull();
 	Value *curArg;

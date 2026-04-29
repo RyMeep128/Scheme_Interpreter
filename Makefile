@@ -3,9 +3,9 @@
 CC = clang
 CFLAGS = -g -Wall -Wextra -Wpedantic -std=c11 -ggdb
 
-HDRS = linkedlist.h value.h talloc.h tokenizer.h vector.h interpreter.h
+HDRS = linkedlist.h value.h talloc.h tokenizer.h vector.h interpreter.h primitive_functions.h
 
-COMMON_OBJS = linkedlist.c talloc.c vector.c parser.c interpreter.c
+COMMON_OBJS = linkedlist.c talloc.c vector.c parser.c interpreter.c primitive_functions.c
 
 tokenizer: main_tokenize.o tokenizer.o $(COMMON_OBJS)
 	$(CC) $(CFLAGS) $^ -o $@

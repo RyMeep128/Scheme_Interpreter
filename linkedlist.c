@@ -202,6 +202,9 @@ void printType(Value *type){
 		case CLOSURE_TYPE:
 			printf("Closure Type\n");
 			break;
+		case PRIMITIVE_TYPE:
+			printf("Primitive Type\n");
+			break;
 		default:
 			printf("Unknown type, ask Ryan why");
 			break;

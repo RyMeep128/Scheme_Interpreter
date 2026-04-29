@@ -15,7 +15,8 @@ typedef enum {
    BOOL_TYPE, 
    SYMBOL_TYPE,
    VOID_TYPE,
-   CLOSURE_TYPE
+   CLOSURE_TYPE,
+   PRIMITIVE_TYPE
 } valueType;
 
 struct Value {
@@ -35,6 +36,10 @@ struct Value {
          struct Value *body;
          struct Frame *parent;
       } cl;
+       /* A pointer to a C implementation of a Scheme primitive function.
+       * Note: `pf' is the variable name I chose for the function pointer.
+       */
+      struct Value *(*pf)(struct Value *);
    };
 };
 

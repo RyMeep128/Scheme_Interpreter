@@ -1,4 +1,5 @@
 {
+  "workbench.colorTheme": "Default Dark Modern",
   "editor.semanticHighlighting.enabled": true,
   "C_Cpp.enhancedColorization": "enabled",
   "C_Cpp.intelliSenseEngine": "default",
@@ -7,36 +8,6 @@
     "${workspaceFolder}/**"
   ],
   "C_Cpp.default.compilerPath": "/usr/bin/gcc",
-  "editor.semanticTokenColorCustomizations": {
-    "enabled": true,
-    "rules": {
-      "class": "#4EC9B0",
-      "type": "#4EC9B0",
-      "struct": "#4EC9B0",
-      "typedef": "#4EC9B0"
-    }
-  },
-  "editor.tokenColorCustomizations": {
-    "textMateRules": [
-      {
-        "scope": [
-          "storage.type.struct.c",
-          "storage.type.typedef.c",
-          "storage.type.c",
-          "support.type.c",
-          "support.type.builtin.c",
-          "entity.name.type.struct.c",
-          "entity.name.type.typedef.c",
-          "entity.name.type.c",
-          "entity.name.type",
-          "meta.type.c",
-          "meta.declaration.c storage.type.c",
-          "meta.function.c entity.name.type.c"
-        ],
-        "settings": {
-          "foreground": "#4EC9B0"
-        }
-      }
-    ]
-  }
+  "C_Cpp.clang_format_style": "file",
+  "clang-format.style": "file"
 }

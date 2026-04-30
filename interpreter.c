@@ -1,390 +1,410 @@
 
 #include "interpreter.h"
 #include "linkedlist.h"
+#include "primitive_functions.h"
 #include "stdlib.h"
 #include "talloc.h"
 #include "value.h"
-#include "primitive_functions.h"
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
 
-
 void bind(char *name, Value *(*function)(Value *), Frame *frame) {
-   Value *value = makeNull();
-   value->type = PRIMITIVE_TYPE;
-   value->pf = function;
-   Value *symb = makeNull();
-   symb->type = SYMBOL_TYPE;
-   symb->s = name;
-   Value *consCell = cons(symb, value);
-   frame->bindings = cons(consCell, frame->bindings);
+    Value *value = makeNull();
+    value->type = PRIMITIVE_TYPE;
+    value->pf = function;
+    Value *symb = makeNull();
+    symb->type = SYMBOL_TYPE;
+    symb->s = name;
+    Value *consCell = cons(symb, value);
+    frame->bindings = cons(consCell, frame->bindings);
 }
 
 void interpret(Value *tree) {
-	// Make parent frame
-	// Go through our entire parse tree
-	Frame *top = talloc(sizeof(Frame));
-	top->parent = NULL;
-	top->bindings = makeNull();
+    // Make parent frame
+    // Go through our entire parse tree
+    Frame *top = talloc(sizeof(Frame));
+    top->parent = NULL;
+    top->bindings = makeNull();
 
-	bind("+", primitiveAdd, top);
-	bind("-", primitiveSub, top);
-	bind("*", primMult, top);
-	bind("/", primDivide, top);
-	bind("cdr", primCdr, top);
-	bind("cddr", primCddr, top);
-	bind("car", primCar, top);
-	bind("caar", primCaar, top);
-	bind("cadr", primCadr, top);
-	bind("display", primDisplay, top);
-	bind("newline", primNewline, top);
-	bind("null?", primIsNull, top);
-	bind("cons", primCons, top);
+    bind("+", primitiveAdd, top);
+    bind("-", primitiveSub, top);
+    bind("*", primMult, top);
+    bind("/", primDivide, top);
+    bind("=", primEqual, top);
+    bind("<", primLessThan, top);
+    bind(">", primGreaterThan, top);
+    bind("<=", primLessThanOrEqual, top);
+    bind(">=", primGreaterThanOrEqual, top);
+    bind("cdr", primCdr, top);
+    bind("cddr", primCddr, top);
+    bind("car", primCar, top);
+    bind("caar", primCaar, top);
+    bind("cadr", primCadr, top);
+    bind("display", primDisplay, top);
+    bind("newline", primNewline, top);
+    bind("null?", primIsNull, top);
+    bind("cons", primCons, top);
 
-
-	
-
-	Value *cur = reverse(tree);
-	while (!isNull(cur)) {
-		Value *result =
-			eval(car(cur), top);
-			if (result->type != VOID_TYPE) {
-				Value *value = cons(result, makeNull());
-				display(value);
-				printf("\n");
-		}
-		cur = cdr(cur);
-	}
+    Value *cur = reverse(tree);
+    while (!isNull(cur)) {
+        Value *result = eval(car(cur), top);
+        if (result->type != VOID_TYPE) {
+            Value *value = cons(result, makeNull());
+            display(value);
+            printf("\n");
+        }
+        cur = cdr(cur);
+    }
 }
 
-bool doesSymbolExistInFrame(Value *symb, Frame *frame){
-	Value *curBindings = frame->bindings;
-		while (!isNull(curBindings)) {
-			Value *binding = car(curBindings);
-        	Value *boundSymbol = car(binding);
+bool doesSymbolExistInFrame(Value *symb, Frame *frame) {
+    Value *curBindings = frame->bindings;
+    while (!isNull(curBindings)) {
+        Value *binding = car(curBindings);
+        Value *boundSymbol = car(binding);
 
-       		 if (!strcmp(boundSymbol->s, symb->s)) {
-        	    return true;
-        	}
+        if (!strcmp(boundSymbol->s, symb->s)) {
+            return true;
+        }
 
-			curBindings = cdr(curBindings);
-		}
+        curBindings = cdr(curBindings);
+    }
 
-	return false;
+    return false;
 }
 
 bool isReservedWord(Value *symb) {
-    return !strcmp(symb->s, "if")
-        || !strcmp(symb->s, "let")
-        || !strcmp(symb->s, "quote")
-        || !strcmp(symb->s, "lambda")
-        || !strcmp(symb->s, "define");
+    return !strcmp(symb->s, "if") || !strcmp(symb->s, "let") ||
+           !strcmp(symb->s, "quote") || !strcmp(symb->s, "lambda") ||
+           !strcmp(symb->s, "define");
 }
 
 /*
  * Prints a formatted evaluation error message and terminates execution.
- * @param type   Pointer to a string describing the type or context of the error.
+ * @param type   Pointer to a string describing the type or context of the
+ * error.
  * @param expr   Pointer to the Value expression where the error occurred.
- * @param error  Pointer to a string containing additional error details, or NULL
- * if the error should be reported as bad syntax.
+ * @param error  Pointer to a string containing additional error details, or
+ * NULL if the error should be reported as bad syntax.
  * @returns Nothing.
  * @exception Terminates the program by calling texit(-1).
  */
-void evaluationError(char* type, Value* expr, char* error) {
-   printf("---------------------\nevaluation error: more info to follow\n\n");
+void evaluationError(char *type, Value *expr, char *error) {
+    printf("---------------------\nevaluation error: more info to follow\n\n");
 
-   if (error != NULL){
-	   printf("%s: %s in: ", type, error);
-	   display(expr);
-	   printf("\n");
-   } else {
-	   printf("%s: bad syntax in: ", type);
-	   display(expr);
-	   printf("\n");
-   }
-   texit(-1);
+    if (error != NULL) {
+        printf("%s: %s in: ", type, error);
+        display(expr);
+        printf("\n");
+    } else {
+        printf("%s: bad syntax in: ", type);
+        display(expr);
+        printf("\n");
+    }
+    texit(-1);
 }
 
 Value *lookUpSymbol(Value *symb, Frame *frame) {
-	Frame *curFrame = frame;
+    Frame *curFrame = frame;
 
-	while (curFrame != NULL) {
+    while (curFrame != NULL) {
 
-		Value *curBindings = curFrame->bindings;
-		while (!isNull(curBindings)) {
+        Value *curBindings = curFrame->bindings;
+        while (!isNull(curBindings)) {
 
-			if (!strcmp(car(car(curBindings))->s, symb->s)) { // Strcmp returns 0 if true
-				return cdr(car(curBindings));
-			}
+            if (!strcmp(car(car(curBindings))->s,
+                        symb->s)) { // Strcmp returns 0 if true
+                return cdr(car(curBindings));
+            }
 
-			curBindings = cdr(curBindings);
-		}
-		curFrame = curFrame->parent;
-	}
+            curBindings = cdr(curBindings);
+        }
+        curFrame = curFrame->parent;
+    }
 
-	evaluationError(symb->s, cons(symb, makeNull()), "undefined;\n cannot reference an identifier before its definition\n");
-	return NULL; // Should never get here. Makes the compiler happy
+    evaluationError(
+        symb->s, cons(symb, makeNull()),
+        "undefined;\n cannot reference an identifier before its definition\n");
+    return NULL; // Should never get here. Makes the compiler happy
 }
 
 Value *evalIf(Value *args, Frame *frame) {
-	Value *test = eval(car(args), frame);
-	Value *consquent = car(cdr(args));
-	bool hasAlt = !isNull(cdr(cdr(args)));
-	Value *alt = makeNull();
-	if (hasAlt) {
-		alt = car((cdr(cdr(args))));
-	}
+    Value *test = eval(car(args), frame);
+    Value *consquent = car(cdr(args));
+    bool hasAlt = !isNull(cdr(cdr(args)));
+    Value *alt = makeNull();
+    if (hasAlt) {
+        alt = car((cdr(cdr(args))));
+    }
 
-	if (!(test->type == BOOL_TYPE && test->b == false)) {
-		return eval(consquent, frame);
-	} else if (hasAlt) {
-		return eval(alt, frame);
-	} else {
-		Value *result = talloc(sizeof(Value));
-		result->type = VOID_TYPE;
-		return eval(result, frame);
-	}
+    if (!(test->type == BOOL_TYPE && test->b == false)) {
+        return eval(consquent, frame);
+    } else if (hasAlt) {
+        return eval(alt, frame);
+    } else {
+        Value *result = talloc(sizeof(Value));
+        result->type = VOID_TYPE;
+        return eval(result, frame);
+    }
 }
 
 Value *evalLet(Value *args, Frame *frame) {
     if (length(args) != 2) {
-		evaluationError("let", args, NULL);
+        evaluationError("let", args, NULL);
     }
 
-	Frame *newFrame = talloc(sizeof(Frame));
-	newFrame->parent = frame;
+    Frame *newFrame = talloc(sizeof(Frame));
+    newFrame->parent = frame;
 
-	Value *newBindings = makeNull();
-	Value *curArg = car(args);
-	newFrame->bindings = makeNull();
+    Value *newBindings = makeNull();
+    Value *curArg = car(args);
+    newFrame->bindings = makeNull();
 
     if (!(curArg->type == CONS_TYPE || curArg->type == NULL_TYPE)) {
-      evaluationError("let", args, NULL);
-    }  
+        evaluationError("let", args, NULL);
+    }
 
-	while (!isNull(curArg)) {
-		if (car(curArg)->type != CONS_TYPE || length(car(curArg)) != 2) {
-			evaluationError("let", args, "bad syntax (not an identifier and expression for a binding)");
-		}
-		Value *symb = car(car(curArg));
-		if (symb->type != SYMBOL_TYPE) {
-			evaluationError("let", args, "binding name is not a symbol");
-		}
+    while (!isNull(curArg)) {
+        if (car(curArg)->type != CONS_TYPE || length(car(curArg)) != 2) {
+            evaluationError(
+                "let", args,
+                "bad syntax (not an identifier and expression for a binding)");
+        }
+        Value *symb = car(car(curArg));
+        if (symb->type != SYMBOL_TYPE) {
+            evaluationError("let", args, "binding name is not a symbol");
+        }
 
-		if (doesSymbolExistInFrame(symb, newFrame)) {
-			evaluationError("let", args, "Duplicate Identifer");
-		}
+        if (doesSymbolExistInFrame(symb, newFrame)) {
+            evaluationError("let", args, "Duplicate Identifer");
+        }
 
-		if(isReservedWord(symb)){
-			evaluationError("let", args, "binding name cannot be a reserved word");
-		}
+        if (isReservedWord(symb)) {
+            evaluationError("let", args,
+                            "binding name cannot be a reserved word");
+        }
 
-		Value *expr = car(cdr(car(curArg)));
-		Value *result = eval(expr, frame);
-		Value *consCell = cons(symb, result);
+        Value *expr = car(cdr(car(curArg)));
+        Value *result = eval(expr, frame);
+        Value *consCell = cons(symb, result);
 
-	    newBindings = cons(consCell, newBindings);
+        newBindings = cons(consCell, newBindings);
 
-		curArg = cdr(curArg);
-		newFrame->bindings = newBindings;
-	}
+        curArg = cdr(curArg);
+        newFrame->bindings = newBindings;
+    }
 
-
-	return eval(car(cdr(args)), newFrame);
+    return eval(car(cdr(args)), newFrame);
 }
 
-Value *evalLambda(Value *args, Frame *parent){
-	if (length(args) < 2) {
-    	evaluationError("lambda", args, "expected parameters and body");
-	}
-	Value *closure = talloc(sizeof(Value));;
-	Value *params = car(args);
-	Value *body = cdr(args);
+Value *evalLambda(Value *args, Frame *parent) {
+    if (length(args) < 2) {
+        evaluationError("lambda", args, "expected parameters and body");
+    }
+    Value *closure = talloc(sizeof(Value));
+    ;
+    Value *params = car(args);
+    Value *body = cdr(args);
 
-	if(isNull(car(body))){
-		evaluationError("lambda", args, "missing procedure expression\n probably originally (), which is an illegal empty application in: (#procedure)");
-	}
+    if (isNull(car(body))) {
+        evaluationError(
+            "lambda", args,
+            "missing procedure expression\n probably originally (), which is "
+            "an illegal empty application in: (#procedure)");
+    }
 
-	if(params->type != CONS_TYPE && params->type != NULL_TYPE){
-		evaluationError("lambda", args, "formal parameter list is not a proper list");
-	}
+    if (params->type != CONS_TYPE && params->type != NULL_TYPE) {
+        evaluationError("lambda", args,
+                        "formal parameter list is not a proper list");
+    }
 
-	closure->type = CLOSURE_TYPE;
-	closure->cl.params = params;
-	closure->cl.body = body;
-	closure->cl.parent = parent; 
+    closure->type = CLOSURE_TYPE;
+    closure->cl.params = params;
+    closure->cl.body = body;
+    closure->cl.parent = parent;
 
-	
-	Value *paramNames = makeNull();
-	while (!isNull(params)){
-		Value *curParam = car(params);
-		if (curParam->type != SYMBOL_TYPE){
-			evaluationError("lambda", args, "formal parameter is not a symbol");
-		}
+    Value *paramNames = makeNull();
+    while (!isNull(params)) {
+        Value *curParam = car(params);
+        if (curParam->type != SYMBOL_TYPE) {
+            evaluationError("lambda", args, "formal parameter is not a symbol");
+        }
 
-		if(isReservedWord(curParam)){
-			evaluationError("lambda", args, "formal parameter cannot be a reserved word");
-		}
+        if (isReservedWord(curParam)) {
+            evaluationError("lambda", args,
+                            "formal parameter cannot be a reserved word");
+        }
 
-		Value *seen = paramNames;
-		while (!isNull(seen)) {
+        Value *seen = paramNames;
+        while (!isNull(seen)) {
             if (!strcmp(car(seen)->s, curParam->s)) {
                 evaluationError("lambda", args, "Duplicate Identifier");
             }
             seen = cdr(seen);
         }
-		paramNames = cons(curParam, paramNames);
-		params = cdr(params);
-	}
+        paramNames = cons(curParam, paramNames);
+        params = cdr(params);
+    }
 
-	return closure;
+    return closure;
 }
 
 Value *evalDefine(Value *args, Frame *frame) {
-	if (frame->parent != NULL) {
-		evaluationError("define", args, "\'define\' is not being used at the top level");
-	} else {
-		Value *symb = car(args);
+    if (frame->parent != NULL) {
+        evaluationError("define", args,
+                        "\'define\' is not being used at the top level");
+    } else {
+        Value *symb = car(args);
 
-		if (symb->type != SYMBOL_TYPE) {
-			evaluationError("define", args, "binding name is not a symbol");
-		}
+        if (symb->type != SYMBOL_TYPE) {
+            evaluationError("define", args, "binding name is not a symbol");
+        }
 
-		if(isReservedWord(symb)){
-			evaluationError("define", args, "binding name cannot be a reserved word");
-		}
+        if (isReservedWord(symb)) {
+            evaluationError("define", args,
+                            "binding name cannot be a reserved word");
+        }
 
-		Value *result = eval(car(cdr(args)), frame);
-		if (doesSymbolExistInFrame(symb, frame)) {
-			// switch this to set! once we have it!!!!!
-			// (set! symb result)
-			Value *consCell = cons(symb, result);
-			frame->bindings = cons(consCell, frame->bindings);
-		} else {
-			Value *consCell = cons(symb, result);
-			frame->bindings = cons(consCell, frame->bindings);
-		}
-	}
-	Value *nothing = makeNull();
-	nothing->type = VOID_TYPE;
-	return nothing;
+        Value *result = eval(car(cdr(args)), frame);
+        if (doesSymbolExistInFrame(symb, frame)) {
+            // switch this to set! once we have it!!!!!
+            // (set! symb result)
+            Value *consCell = cons(symb, result);
+            frame->bindings = cons(consCell, frame->bindings);
+        } else {
+            Value *consCell = cons(symb, result);
+            frame->bindings = cons(consCell, frame->bindings);
+        }
+    }
+    Value *nothing = makeNull();
+    nothing->type = VOID_TYPE;
+    return nothing;
 }
 
-Value *apply(Value *function, Value *args){
-	if (function->type == PRIMITIVE_TYPE) {
-      	return (function->pf)(args);
-   	}
+Value *apply(Value *function, Value *args) {
+    if (function->type == PRIMITIVE_TYPE) {
+        return (function->pf)(args);
+    }
 
-	if(function->type != CLOSURE_TYPE){
-		evaluationError("apply", cons(function, args), "first element is not a function");
-	}
-		
-	Frame *newFrame = talloc(sizeof(Frame));
-	newFrame->parent = function->cl.parent;
-	Value *formalParams = function->cl.params;
-	Value *body = function->cl.body;
-	
-	if (length(formalParams) != length(args)){
-		evaluationError("Arity Mismatch", formalParams,"Number of arguments given do not match the formal parameter list");
-	}
+    if (function->type != CLOSURE_TYPE) {
+        evaluationError("apply", cons(function, args),
+                        "first element is not a function");
+    }
 
+    Frame *newFrame = talloc(sizeof(Frame));
+    newFrame->parent = function->cl.parent;
+    Value *formalParams = function->cl.params;
+    Value *body = function->cl.body;
 
-	Value* bindings = makeNull();
-	Value *curArg;
-	Value *curFormal;
-	while (!isNull(args)){
-		curArg = car(args);
-		curFormal = car(formalParams);
-		Value *consCell = cons(curFormal, curArg);
-		bindings = cons(consCell, bindings);
-		args = cdr(args);
-		formalParams = cdr(formalParams);
-	}
-	newFrame->bindings = bindings;
+    if (length(formalParams) != length(args)) {
+        evaluationError(
+            "Arity Mismatch", formalParams,
+            "Number of arguments given do not match the formal parameter list");
+    }
 
-	Value *result = makeNull();
-	Value *curBody;
-	while (!isNull(body)){
-		curBody = car(body);
-		result = eval(curBody, newFrame);
-		body = cdr(body);
-	}
-	return result;
+    Value *bindings = makeNull();
+    Value *curArg;
+    Value *curFormal;
+    while (!isNull(args)) {
+        curArg = car(args);
+        curFormal = car(formalParams);
+        Value *consCell = cons(curFormal, curArg);
+        bindings = cons(consCell, bindings);
+        args = cdr(args);
+        formalParams = cdr(formalParams);
+    }
+    newFrame->bindings = bindings;
+
+    Value *result = makeNull();
+    Value *curBody;
+    while (!isNull(body)) {
+        curBody = car(body);
+        result = eval(curBody, newFrame);
+        body = cdr(body);
+    }
+    return result;
 }
 
 Value *eval(Value *expr, Frame *frame) {
-	assert(expr != NULL && "Error (eval): null pointer");
-	Value *result = makeNull();
+    assert(expr != NULL && "Error (eval): null pointer");
+    Value *result = makeNull();
 
-	switch (expr->type) {
-		// atoms
-		case INT_TYPE:
-		case BOOL_TYPE:
-		case DOUBLE_TYPE:
-		case STR_TYPE:
-			return expr;
-			break;
-		case SYMBOL_TYPE:
-			return lookUpSymbol(expr, frame);
-			break;
-		// Special Forms
-		case CONS_TYPE: {		
-			int exprLength = length(expr);
-			Value *first = car(expr);
-			Value *args = cdr(expr);
+    switch (expr->type) {
+    // atoms
+    case INT_TYPE:
+    case BOOL_TYPE:
+    case DOUBLE_TYPE:
+    case STR_TYPE:
+        return expr;
+        break;
+    case SYMBOL_TYPE:
+        return lookUpSymbol(expr, frame);
+        break;
+    // Special Forms
+    case CONS_TYPE: {
+        int exprLength = length(expr);
+        Value *first = car(expr);
+        Value *args = cdr(expr);
 
-			// Sanity and error checking on first...
-			
-			if (first->type == SYMBOL_TYPE && !strcmp(first->s, "if")) {
-				if (exprLength < 3 || exprLength > 4) {
-					printf("\nIF requires at least 2 args `if test cons` or 3 args `if test cons alt`, but %i args were found.\n", exprLength-1);
-					evaluationError("if", expr, NULL);
-				} else {
-					result = evalIf(args, frame);
-				}
-			} else if (first->type == SYMBOL_TYPE && !strcmp(first->s, "quote")) {
-				if (exprLength != 2){
-					evaluationError("quote", expr, NULL);
-				}
-				result = car(args);
-			} else if (first->type == SYMBOL_TYPE && !strcmp(first->s, "let")) {
-				result = evalLet(args, frame);
-			} else if (first->type == SYMBOL_TYPE && !strcmp(first->s, "lambda")) {
-				result = evalLambda(args, frame);
-			} else if (first->type == SYMBOL_TYPE && !strcmp(first->s, "define")) {
-				if (exprLength != 3){
-					evaluationError("define", expr, "use of \'define\' does not match \'(define var expr)\' syntax");
-				}
-				result = evalDefine(args, frame);
-			}
+        // Sanity and error checking on first...
 
-			// ... other special forms here ...
+        if (first->type == SYMBOL_TYPE && !strcmp(first->s, "if")) {
+            if (exprLength < 3 || exprLength > 4) {
+                printf("\nIF requires at least 2 args `if test cons` or 3 args "
+                       "`if test cons alt`, but %i args were found.\n",
+                       exprLength - 1);
+                evaluationError("if", expr, NULL);
+            } else {
+                result = evalIf(args, frame);
+            }
+        } else if (first->type == SYMBOL_TYPE && !strcmp(first->s, "quote")) {
+            if (exprLength != 2) {
+                evaluationError("quote", expr, NULL);
+            }
+            result = car(args);
+        } else if (first->type == SYMBOL_TYPE && !strcmp(first->s, "let")) {
+            result = evalLet(args, frame);
+        } else if (first->type == SYMBOL_TYPE && !strcmp(first->s, "lambda")) {
+            result = evalLambda(args, frame);
+        } else if (first->type == SYMBOL_TYPE && !strcmp(first->s, "define")) {
+            if (exprLength != 3) {
+                evaluationError("define", expr,
+                                "use of \'define\' does not match \'(define "
+                                "var expr)\' syntax");
+            }
+            result = evalDefine(args, frame);
+        }
 
-			else {
-				// nothing else, evaluate, then apply
-				Value *evalList = makeNull();
-				Value *curEval;
-				while(!isNull(expr)){
-					curEval = car(expr);
-					evalList = cons(eval(curEval, frame), evalList);
-					expr = cdr(expr);
-				}
-				evalList = reverse(evalList);
-				result = apply(car(evalList), cdr(evalList));
-			}
-			break;
-		}
-		case NULL_TYPE:
-			evaluationError("eval", expr, "missing procedure expression\n probably originally (), which is an illegal empty application in: (#procedure)");
-			break;
-		case VOID_TYPE:
-			break;
-		default:{
-			printf("Do something here\n");
-			break;
-		}
-	}
+        // ... other special forms here ...
 
-	return result;
+        else {
+            // nothing else, evaluate, then apply
+            Value *evalList = makeNull();
+            Value *curEval;
+            while (!isNull(expr)) {
+                curEval = car(expr);
+                evalList = cons(eval(curEval, frame), evalList);
+                expr = cdr(expr);
+            }
+            evalList = reverse(evalList);
+            result = apply(car(evalList), cdr(evalList));
+        }
+        break;
+    }
+    case NULL_TYPE:
+        evaluationError(
+            "eval", expr,
+            "missing procedure expression\n probably originally (), which is "
+            "an illegal empty application in: (#procedure)");
+        break;
+    case VOID_TYPE:
+        break;
+    default: {
+        printf("Do something here\n");
+        break;
+    }
+    }
+
+    return result;
 }

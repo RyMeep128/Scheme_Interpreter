@@ -8,6 +8,12 @@ Value *primitiveSub(Value *args);
 Value *primMult(Value *args);
 Value *primDivide(Value *args);
 
+Value *primEqual(Value *args);
+Value *primLessThan(Value *args);
+Value *primGreaterThan(Value *args);
+Value *primLessThanOrEqual(Value *args);
+Value *primGreaterThanOrEqual(Value *args);
+
 Value *primIsNull(Value *arg);
 
 Value *primCar(Value *arg);

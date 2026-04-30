@@ -16,9 +16,9 @@
  * fails.
  */
 Value *makeNull(void) {
-	Value *result = talloc(sizeof(Value));
-	result->type = NULL_TYPE;
-	return result;
+    Value *result = talloc(sizeof(Value));
+    result->type = NULL_TYPE;
+    return result;
 }
 
 /*
@@ -33,12 +33,12 @@ Value *makeNull(void) {
  *
  */
 Value *cons(Value *car, Value *cdr) {
-	Value *result = talloc(sizeof(Value));
-	result->type = CONS_TYPE;
-	result->c.car = car;
-	result->c.cdr = cdr;
-	return result;
-}	
+    Value *result = talloc(sizeof(Value));
+    result->type = CONS_TYPE;
+    result->c.car = car;
+    result->c.cdr = cdr;
+    return result;
+}
 
 /*
  * Returns the head element of a nonempty list.
@@ -48,10 +48,10 @@ Value *cons(Value *car, Value *cdr) {
  * invalid.
  */
 Value *car(Value *list) {
-	assert(list != NULL);
-	assert(list->type == CONS_TYPE);
+    assert(list != NULL);
+    assert(list->type == CONS_TYPE);
 
-	return list->c.car;
+    return list->c.car;
 }
 
 /*
@@ -62,10 +62,10 @@ Value *car(Value *list) {
  * invalid.
  */
 Value *cdr(Value *list) {
-	assert(list != NULL);
-	assert(list->type == CONS_TYPE);
+    assert(list != NULL);
+    assert(list->type == CONS_TYPE);
 
-	return list->c.cdr;
+    return list->c.cdr;
 }
 
 /*
@@ -75,9 +75,9 @@ Value *cdr(Value *list) {
  * @exception Undefined behavior if assertions are disabled and value is NULL.
  */
 bool isNull(Value *value) {
-	assert(value != NULL);
+    assert(value != NULL);
 
-	return value->type == NULL_TYPE;
+    return value->type == NULL_TYPE;
 }
 
 /*
@@ -89,17 +89,17 @@ bool isNull(Value *value) {
  * malformed.
  */
 int length(Value *value) {
-	assert(value != NULL);
+    assert(value != NULL);
 
-	int length = 0;
-	Value *curNode = value;
-	while (!isNull(curNode)) {
-		assert(curNode->type == CONS_TYPE);
-		curNode = cdr(curNode);
-		length++;
-	}
+    int length = 0;
+    Value *curNode = value;
+    while (!isNull(curNode)) {
+        assert(curNode->type == CONS_TYPE);
+        curNode = cdr(curNode);
+        length++;
+    }
 
-	return length;
+    return length;
 }
 
 /*
@@ -111,105 +111,103 @@ int length(Value *value) {
  * may trigger assertions.
  */
 void display(Value *list) {
-	assert(list != NULL);
+    assert(list != NULL);
 
-	while (!isNull(list)) {
-		assert(list->type == CONS_TYPE);
-		Value *carOfList = car(list);
-		assert(carOfList != NULL);
+    while (!isNull(list)) {
+        assert(list->type == CONS_TYPE);
+        Value *carOfList = car(list);
+        assert(carOfList != NULL);
 
-		switch (carOfList->type) {
-		case INT_TYPE:
-			printf("%d", carOfList->i);
-			break;
-		case DOUBLE_TYPE:
-			printf("%f", carOfList->d);
-			break;
-		case STR_TYPE:
-			printf("\"%s\"", carOfList->s);
-			break;
-		case SYMBOL_TYPE:
-			printf("%s", carOfList->s);
-			break;
-		case BOOL_TYPE:
-			if (carOfList->b) {
-				printf("#t");
-			} else {
-				printf("#f");
-			}
-			break;
-		case CONS_TYPE:
-			printf("(");
-			display(carOfList);
-			printf(")");
-			break;
-		case NULL_TYPE:
-			printf("(");
-			printf(")");
-			break;
-		case CLOSURE_TYPE:
-			printf("#Procedure");
-			break;
-		case VOID_TYPE:
-			break;
-		default:
-			assert(0 && "Unsupported type");
-			break;
-		}
-		list = cdr(list);
-		if(!isNull(list)) {
-			printf(" ");
-		}
-	}
-
+        switch (carOfList->type) {
+        case INT_TYPE:
+            printf("%d", carOfList->i);
+            break;
+        case DOUBLE_TYPE:
+            printf("%f", carOfList->d);
+            break;
+        case STR_TYPE:
+            printf("\"%s\"", carOfList->s);
+            break;
+        case SYMBOL_TYPE:
+            printf("%s", carOfList->s);
+            break;
+        case BOOL_TYPE:
+            if (carOfList->b) {
+                printf("#t");
+            } else {
+                printf("#f");
+            }
+            break;
+        case CONS_TYPE:
+            printf("(");
+            display(carOfList);
+            printf(")");
+            break;
+        case NULL_TYPE:
+            printf("(");
+            printf(")");
+            break;
+        case CLOSURE_TYPE:
+            printf("#Procedure");
+            break;
+        case VOID_TYPE:
+            break;
+        default:
+            assert(0 && "Unsupported type");
+            break;
+        }
+        list = cdr(list);
+        if (!isNull(list)) {
+            printf(" ");
+        }
+    }
 }
 
-void printType(Value *type){
-	switch(type->type){
-		case PTR_TYPE:
-			printf("Pointer Type\n");
-			break;
-		case INT_TYPE:
-			printf("Int Type\n");
-			break;
-		case DOUBLE_TYPE:
-			printf("Double Type\n");
-			break;
-		case STR_TYPE:
-			printf("String Type\n");
-			break;
-		case CONS_TYPE:
-			printf("Cons Type\n");
-			break;
-		case NULL_TYPE:
-			printf("Null Type\n");
-			break;
-		case OPEN_TYPE:
-			printf("Open Type\n");
-			break;
-		case CLOSE_TYPE:
-			printf("Close Type\n");
-			break;
-		case BOOL_TYPE:
-			printf("Bool Type\n");
-			break;
-		case SYMBOL_TYPE:
-			printf("Symbol Type\n");
-			break;
-		case VOID_TYPE:
-			printf("Void Type\n");
-			break;
-		case CLOSURE_TYPE:
-			printf("Closure Type\n");
-			break;
-		case PRIMITIVE_TYPE:
-			printf("Primitive Type\n");
-			break;
-		default:
-			printf("Unknown type, ask Ryan why");
-			break;
-
-	}
+void printType(Value *type) {
+    switch (type->type) {
+    case PTR_TYPE:
+        printf("Pointer Type\n");
+        break;
+    case INT_TYPE:
+        printf("Int Type\n");
+        break;
+    case DOUBLE_TYPE:
+        printf("Double Type\n");
+        break;
+    case STR_TYPE:
+        printf("String Type\n");
+        break;
+    case CONS_TYPE:
+        printf("Cons Type\n");
+        break;
+    case NULL_TYPE:
+        printf("Null Type\n");
+        break;
+    case OPEN_TYPE:
+        printf("Open Type\n");
+        break;
+    case CLOSE_TYPE:
+        printf("Close Type\n");
+        break;
+    case BOOL_TYPE:
+        printf("Bool Type\n");
+        break;
+    case SYMBOL_TYPE:
+        printf("Symbol Type\n");
+        break;
+    case VOID_TYPE:
+        printf("Void Type\n");
+        break;
+    case CLOSURE_TYPE:
+        printf("Closure Type\n");
+        break;
+    case PRIMITIVE_TYPE:
+        printf("Primitive Type\n");
+        break;
+    default:
+        printf("Unknown type, ask Ryan why");
+        break;
+    }
 }
 
 /*
@@ -220,15 +218,15 @@ void printType(Value *type){
  * @exception Behavior is invalid for malformed lists
  */
 Value *reverse(Value *list) {
-	assert(list != NULL);
+    assert(list != NULL);
 
-	Value *revList = makeNull();
+    Value *revList = makeNull();
 
-	while (!isNull(list)) {
-		assert(list->type == CONS_TYPE);
-		revList = cons(car(list), revList);
-		list = cdr(list);
-	}
+    while (!isNull(list)) {
+        assert(list->type == CONS_TYPE);
+        revList = cons(car(list), revList);
+        list = cdr(list);
+    }
 
-	return revList;
+    return revList;
 }

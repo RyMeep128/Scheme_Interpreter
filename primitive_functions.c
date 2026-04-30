@@ -1,12 +1,13 @@
 #include "primitive_functions.h"
-#include "value.h"
-#include "linkedlist.h"
-#include <stdlib.h>
-#include <stdio.h>
-#include <stdbool.h>
 #include "interpreter.h"
+#include "linkedlist.h"
+#include "value.h"
+#include <stdbool.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
-bool isNumber(Value *arg){
+bool isNumber(Value *arg) {
     return (arg->type == INT_TYPE || arg->type == DOUBLE_TYPE);
 }
 
@@ -14,13 +15,22 @@ void checkArity(Value *args, int expected, char *op) {
     if (length(args) != expected) {
         char message[128];
         snprintf(message, sizeof(message), "%s: arity mismatch", op);
-        evaluationError(message, args,
+        evaluationError(
+            message, args,
             "the expected number of arguments does not match the given number");
     }
 }
 
-void errorOnNumberChecks(Value *num,Value *args, char* op){
-    if(!isNumber(num)){
+void checkMinArity(Value *args, int min, char *op) {
+    if (length(args) < min) {
+        char message[128];
+        snprintf(message, sizeof(message), "%s: arity mismatch", op);
+        evaluationError(message, args, "not enough arguments");
+    }
+}
+
+void errorOnNumberChecks(Value *num, Value *args, char *op) {
+    if (!isNumber(num)) {
         char message[128];
 
         snprintf(message, sizeof(message), "%s: contract violation", op);
@@ -29,32 +39,42 @@ void errorOnNumberChecks(Value *num,Value *args, char* op){
     }
 }
 
+void consCellErrorChecks(char *op, Value *arg) {
+    if (isNull(arg) || arg->type != CONS_TYPE) {
+        char message[128];
+
+        snprintf(message, sizeof(message), "%s: contract violation", op);
+
+        evaluationError(message, arg, "expected: conscell?");
+    }
+}
+
 Value *primitiveAdd(Value *args) {
-   Value *cur = args;
-   int sum_i = 0;
-   double sum_d = 0;
-   bool containsDoubles = false;
-   while(!isNull(cur)){
+    Value *cur = args;
+    int sum_i = 0;
+    double sum_d = 0;
+    bool containsDoubles = false;
+    while (!isNull(cur)) {
         Value *num = car(cur);
 
         errorOnNumberChecks(num, args, "+");
 
-        if(num->type == DOUBLE_TYPE){
+        if (num->type == DOUBLE_TYPE) {
             containsDoubles = true;
             sum_d += num->d;
-        }else{
+        } else {
             sum_i += num->i;
         }
 
         cur = cdr(cur);
-   }
+    }
 
     Value *result = makeNull();
 
-    if(containsDoubles){
+    if (containsDoubles) {
         result->type = DOUBLE_TYPE;
         result->d = sum_i + sum_d;
-    } else{
+    } else {
         result->type = INT_TYPE;
         result->i = sum_i;
     }
@@ -63,138 +83,118 @@ Value *primitiveAdd(Value *args) {
 }
 
 Value *primitiveSub(Value *args) {
-   // error checking on args, a list of inputs
-   Value *cur = args;
-   int sum_i = 0;
-   double sum_d = 0;
-   bool containsDoubles = false;
-   
-   if(isNull(args)){
-        evaluationError("Arity Mismatch", args, " the expected number of arguments does not match the given number");
-   }
+    // error checking on args, a list of inputs
+    Value *cur = args;
+    int sum_i = 0;
+    double sum_d = 0;
+    bool containsDoubles = false;
 
+    checkMinArity(args, 1, "-");
 
     errorOnNumberChecks(car(args), args, "-");
 
-   if(isNull(cdr(args))){
-    goto SUBTRACT;
-   }
+    if (isNull(cdr(args))) {
+        goto SUBTRACT;
+    }
 
-    if(car(cur)->type == DOUBLE_TYPE){
-            containsDoubles = true;
-            sum_d += car(cur)->d;
-        }else{
-            sum_i += car(cur)->i;
-        }
+    if (car(cur)->type == DOUBLE_TYPE) {
+        containsDoubles = true;
+        sum_d += car(cur)->d;
+    } else {
+        sum_i += car(cur)->i;
+    }
 
     cur = cdr(cur);
 
 SUBTRACT:
-   while(!isNull(cur)){
+    while (!isNull(cur)) {
         Value *num = car(cur);
         errorOnNumberChecks(num, args, "-");
 
-        if(num->type == DOUBLE_TYPE){
+        if (num->type == DOUBLE_TYPE) {
             containsDoubles = true;
             sum_d -= num->d;
-        }else{
+        } else {
             sum_i -= num->i;
         }
 
         cur = cdr(cur);
-   }
+    }
 
-    
     Value *result = makeNull();
 
-    if(containsDoubles){
+    if (containsDoubles) {
         result->type = DOUBLE_TYPE;
         result->d = sum_i + sum_d;
-    } else{
+    } else {
         result->type = INT_TYPE;
         result->i = sum_i;
     }
 
     return result;
-    
 }
 
-Value *primIsNull(Value *arg){
-    //ERROR CHECK, so cool
+Value *primIsNull(Value *arg) {
+    // ERROR CHECK, so cool
     checkArity(arg, 1, "null?");
     Value *result = makeNull();
     result->type = BOOL_TYPE;
     result->b = true;
 
-    if(!isNull(car(arg))){
+    if (!isNull(car(arg))) {
         result->b = false;
     }
-    
 
     return result;
-
 }
 
-
-void consCellErrorChecks(char* op, Value *arg){
-
-    if(isNull(arg) || arg->type != CONS_TYPE){
-        char message[128];
-
-        snprintf(message, sizeof(message), "%s: contract violation", op);
-
-        evaluationError(message, arg, "expected: conscell?");
-    }
-
-}
-
-
-
-
-
-Value *primCar(Value *arg){
-    //Error checking
-    consCellErrorChecks("Car", car(arg));
+Value *primCar(Value *arg) {
+    checkArity(arg, 1, "car");
+    consCellErrorChecks("car", car(arg));
 
     return car(car(arg));
 }
 
-Value *primCaar(Value *arg){
-    consCellErrorChecks("Car", car(arg));
+Value *primCaar(Value *arg) {
+    checkArity(arg, 1, "caar");
+    consCellErrorChecks("caar", car(arg));
 
     Value *first = car(car(arg));
-    consCellErrorChecks("Car", first);
+    consCellErrorChecks("caar", first);
 
     return car(first);
 }
 
-Value *primCdr(Value *arg){
-    consCellErrorChecks("Cdr", car(arg));
+Value *primCdr(Value *arg) {
+    checkArity(arg, 1, "cdr");
+    consCellErrorChecks("cdr", car(arg));
     return cdr(car(arg));
 }
 
-Value *primCddr(Value *arg){
-    consCellErrorChecks("Cdr", car(arg));
-    consCellErrorChecks("Cdr", cdr(car(arg)));
+Value *primCddr(Value *arg) {
+    checkArity(arg, 1, "cddr");
+    consCellErrorChecks("cddr", car(arg));
+    consCellErrorChecks("cddr", cdr(car(arg)));
 
     return cdr(cdr(car(arg)));
 }
 
-Value *primCadr(Value *arg){
-    consCellErrorChecks("Cdr", car(arg));
+Value *primCadr(Value *arg) {
+    checkArity(arg, 1, "cadr");
+    consCellErrorChecks("cadr", car(arg));
     Value *rest = cdr(car(arg));
-    consCellErrorChecks("Car", rest);
+    consCellErrorChecks("cadr", rest);
 
     return car(rest);
 }
 
-Value *primCons(Value *args){
+Value *primCons(Value *args) {
     checkArity(args, 2, "cons");
     return cons(car(args), car(cdr(args)));
 }
 
-Value *primDisplay(Value *args){
-    //Error checking
+Value *primDisplay(Value *args) {
+    // Error checking
     Value *result = makeNull();
     result->type = VOID_TYPE;
 
@@ -202,10 +202,10 @@ Value *primDisplay(Value *args){
     return result;
 }
 
-Value *primNewline(Value *args){
+Value *primNewline(Value *args) {
     checkArity(args, 0, "newline");
 
-    //error checking
+    // error checking
     Value *result = makeNull();
     result->type = VOID_TYPE;
 
@@ -213,33 +213,31 @@ Value *primNewline(Value *args){
     return result;
 }
 
-
-Value *primMult(Value *args){
-   // error checking on args, a list of inputs
-   Value *cur = args;
-   int product_i = 1;
-   double product_d = 1;
-   bool containsDoubles = false;
-   while(!isNull(cur)){
+Value *primMult(Value *args) {
+    Value *cur = args;
+    int product_i = 1;
+    double product_d = 1;
+    bool containsDoubles = false;
+    while (!isNull(cur)) {
         Value *num = car(cur);
         errorOnNumberChecks(num, args, "*");
 
-        if(num->type == DOUBLE_TYPE){
+        if (num->type == DOUBLE_TYPE) {
             containsDoubles = true;
             product_d *= num->d;
-        }else{
+        } else {
             product_i *= num->i;
         }
 
         cur = cdr(cur);
-   }
+    }
 
     Value *result = makeNull();
 
-    if(containsDoubles){
+    if (containsDoubles) {
         result->type = DOUBLE_TYPE;
         result->d = product_i * product_d;
-    } else{
+    } else {
         result->type = INT_TYPE;
         result->i = product_i;
     }
@@ -247,59 +245,223 @@ Value *primMult(Value *args){
     return result;
 }
 
-Value *primDivide(Value *args){
-   // error checking on args, a list of inputs
+Value *primDivide(Value *args) {
+    // error checking on args, a list of inputs
 
+    Value *cur = args;
+    double quotient = 1;
 
-   Value *cur = args;
-   double quotient = 1;
-   
-   if(isNull(args)){
-        evaluationError("Arity Mismatch", args, " the expected number of arguments does not match the given number");
-   }
+    checkMinArity(args, 1, "/");
 
     errorOnNumberChecks(car(args), args, "/");
 
-   if(isNull(cdr(args))){
-    goto DIVIDE;
-   }
+    if (isNull(cdr(args))) {
+        goto DIVIDE;
+    }
 
-    if(car(cur)->type == INT_TYPE){
+    if (car(cur)->type == INT_TYPE) {
         quotient = car(cur)->i;
-    }else{
+    } else {
         quotient = car(cur)->d;
     }
 
     cur = cdr(cur);
 
 DIVIDE:
-   while(!isNull(cur)){
-        
+    while (!isNull(cur)) {
+
         Value *num = car(cur);
         errorOnNumberChecks(num, args, "/");
 
-        if(num->type == INT_TYPE){
-            if(num->i == 0){
+        if (num->type == INT_TYPE) {
+            if (num->i == 0) {
                 evaluationError("/: division by zero", args, NULL);
             }
             quotient /= num->i;
-        }else{
-            if(num->d == 0.0){
+        } else {
+            if (num->d == 0.0) {
                 evaluationError("/: division by zero", args, NULL);
             }
             quotient /= num->d;
         }
 
         cur = cdr(cur);
-   }
+    }
 
-    
     Value *result = makeNull();
 
     result->type = DOUBLE_TYPE;
     result->d = quotient;
 
     return result;
-    
 }
 
+void equalError(char *expected, Value *args, char *op) {
+    char message[128];
+    snprintf(message, sizeof(message), "%s: contract violation", op);
+    evaluationError(message, args, expected);
+}
+
+Value *primEqual(Value *args) {
+    checkMinArity(args, 1, "=");
+    Value *first = car(args);
+    Value *result = makeNull();
+    result->type = BOOL_TYPE;
+
+    Value *cur = cdr(args);
+    while (!isNull(cur)) {
+        Value *second = car(cur);
+
+        switch (first->type) {
+        case INT_TYPE:
+        case DOUBLE_TYPE:
+            if (!isNumber(second)) {
+                equalError("expected: number? for both arguments", args, "=");
+            }
+
+            double firstVal = first->type == INT_TYPE ? first->i : first->d;
+            double secondVal = second->type == INT_TYPE ? second->i : second->d;
+
+            result->b = (firstVal == secondVal);
+            break;
+        case BOOL_TYPE:
+            if (second->type != BOOL_TYPE) {
+                equalError("expected: boolean? for both arguments", args, "=");
+            }
+            result->b = (first->b == second->b);
+            break;
+        case STR_TYPE:
+            if (second->type != STR_TYPE) {
+                equalError("expected: string? for both arguments", args, "=");
+            }
+            result->b = !strcmp(first->s, second->s);
+            break;
+        default:
+            equalError(
+                "expected: number?, boolean?, or string? for both arguments",
+                args, "=");
+        }
+        if (!result->b) {
+            return result;
+        }
+
+        cur = cdr(cur);
+    }
+    return result;
+}
+
+Value *primLessThan(Value *args) {
+    checkMinArity(args, 1, "<");
+    Value *first = car(args);
+    Value *result = makeNull();
+    result->type = BOOL_TYPE;
+
+    errorOnNumberChecks(first, args, "<");
+
+    Value *cur = cdr(args);
+    while (!isNull(cur)) {
+        Value *second = car(cur);
+
+        errorOnNumberChecks(second, args, "<");
+
+        double firstVal = (first->type == INT_TYPE) ? first->i : first->d;
+        double secondVal = (second->type == INT_TYPE) ? second->i : second->d;
+
+        if (!(firstVal < secondVal)) {
+            result->b = false;
+            return result;
+        }
+
+        first = second;
+        cur = cdr(cur);
+    }
+    result->b = true;
+    return result;
+}
+
+Value *primGreaterThan(Value *args) {
+    checkMinArity(args, 1, ">");
+    Value *first = car(args);
+    Value *result = makeNull();
+    result->type = BOOL_TYPE;
+
+    errorOnNumberChecks(first, args, ">");
+
+    Value *cur = cdr(args);
+    while (!isNull(cur)) {
+        Value *second = car(cur);
+
+        errorOnNumberChecks(second, args, ">");
+
+        double firstVal = (first->type == INT_TYPE) ? first->i : first->d;
+        double secondVal = (second->type == INT_TYPE) ? second->i : second->d;
+
+        if (!(firstVal > secondVal)) {
+            result->b = false;
+            return result;
+        }
+
+        first = second;
+        cur = cdr(cur);
+    }
+    result->b = true;
+    return result;
+}
+
+Value *primLessThanOrEqual(Value *args) {
+    checkMinArity(args, 1, "<=");
+    Value *first = car(args);
+    Value *result = makeNull();
+    result->type = BOOL_TYPE;
+
+    errorOnNumberChecks(first, args, "<=");
+
+    Value *cur = cdr(args);
+    while (!isNull(cur)) {
+        Value *second = car(cur);
+
+        errorOnNumberChecks(second, args, "<=");
+
+        double firstVal = (first->type == INT_TYPE) ? first->i : first->d;
+        double secondVal = (second->type == INT_TYPE) ? second->i : second->d;
+
+        if (!(firstVal <= secondVal)) {
+            result->b = false;
+            return result;
+        }
+
+        first = second;
+        cur = cdr(cur);
+    }
+    result->b = true;
+    return result;
+}
+
+Value *primGreaterThanOrEqual(Value *args) {
+    checkMinArity(args, 1, ">=");
+    Value *first = car(args);
+    Value *result = makeNull();
+    result->type = BOOL_TYPE;
+
+    errorOnNumberChecks(first, args, ">=");
+
+    Value *cur = cdr(args);
+    while (!isNull(cur)) {
+        Value *second = car(cur);
+
+        errorOnNumberChecks(second, args, ">=");
+
+        double firstVal = (first->type == INT_TYPE) ? first->i : first->d;
+        double secondVal = (second->type == INT_TYPE) ? second->i : second->d;
+
+        if (!(firstVal >= secondVal)) {
+            result->b = false;
+            return result;
+        }
+
+        first = second;
+        cur = cdr(cur);
+    }
+    result->b = true;
+    return result;
+}

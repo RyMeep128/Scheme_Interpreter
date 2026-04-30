@@ -4,8 +4,12 @@
 #include "value.h"
 #include <stdbool.h>
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
+
+
+/*
+ * Error Checking Functions and Utilitys
+ */
 
 bool isNumber(Value *arg) {
     return (arg->type == INT_TYPE || arg->type == DOUBLE_TYPE);
@@ -48,6 +52,10 @@ void consCellErrorChecks(char *op, Value *arg) {
         evaluationError(message, arg, "expected: conscell?");
     }
 }
+
+/*
+ * Mathematical Primitive Functions
+ */
 
 Value *primitiveAdd(Value *args) {
     Value *cur = args;
@@ -131,85 +139,6 @@ SUBTRACT:
         result->i = sum_i;
     }
 
-    return result;
-}
-
-Value *primIsNull(Value *arg) {
-    // ERROR CHECK, so cool
-    checkArity(arg, 1, "null?");
-    Value *result = makeNull();
-    result->type = BOOL_TYPE;
-    result->b = true;
-
-    if (!isNull(car(arg))) {
-        result->b = false;
-    }
-
-    return result;
-}
-
-Value *primCar(Value *arg) {
-    checkArity(arg, 1, "car");
-    consCellErrorChecks("car", car(arg));
-
-    return car(car(arg));
-}
-
-Value *primCaar(Value *arg) {
-    checkArity(arg, 1, "caar");
-    consCellErrorChecks("caar", car(arg));
-
-    Value *first = car(car(arg));
-    consCellErrorChecks("caar", first);
-
-    return car(first);
-}
-
-Value *primCdr(Value *arg) {
-    checkArity(arg, 1, "cdr");
-    consCellErrorChecks("cdr", car(arg));
-    return cdr(car(arg));
-}
-
-Value *primCddr(Value *arg) {
-    checkArity(arg, 1, "cddr");
-    consCellErrorChecks("cddr", car(arg));
-    consCellErrorChecks("cddr", cdr(car(arg)));
-
-    return cdr(cdr(car(arg)));
-}
-
-Value *primCadr(Value *arg) {
-    checkArity(arg, 1, "cadr");
-    consCellErrorChecks("cadr", car(arg));
-    Value *rest = cdr(car(arg));
-    consCellErrorChecks("cadr", rest);
-
-    return car(rest);
-}
-
-Value *primCons(Value *args) {
-    checkArity(args, 2, "cons");
-    return cons(car(args), car(cdr(args)));
-}
-
-Value *primDisplay(Value *args) {
-    // Error checking
-    Value *result = makeNull();
-    result->type = VOID_TYPE;
-
-    display(args);
-    return result;
-}
-
-Value *primNewline(Value *args) {
-    checkArity(args, 0, "newline");
-
-    // error checking
-    Value *result = makeNull();
-    result->type = VOID_TYPE;
-
-    printf("\n");
     return result;
 }
 
@@ -465,3 +394,95 @@ Value *primGreaterThanOrEqual(Value *args) {
     result->b = true;
     return result;
 }
+
+/*
+ * Type Checking Primitive Functions
+ */
+
+Value *primIsNull(Value *arg) {
+    // ERROR CHECK, so cool
+    checkArity(arg, 1, "null?");
+    Value *result = makeNull();
+    result->type = BOOL_TYPE;
+    result->b = true;
+
+    if (!isNull(car(arg))) {
+        result->b = false;
+    }
+
+    return result;
+}
+
+/*
+ * Cons Cell Manipulation Primitive Functions
+ */
+
+Value *primCar(Value *arg) {
+    checkArity(arg, 1, "car");
+    consCellErrorChecks("car", car(arg));
+
+    return car(car(arg));
+}
+
+Value *primCaar(Value *arg) {
+    checkArity(arg, 1, "caar");
+    consCellErrorChecks("caar", car(arg));
+
+    Value *first = car(car(arg));
+    consCellErrorChecks("caar", first);
+
+    return car(first);
+}
+
+Value *primCdr(Value *arg) {
+    checkArity(arg, 1, "cdr");
+    consCellErrorChecks("cdr", car(arg));
+    return cdr(car(arg));
+}
+
+Value *primCddr(Value *arg) {
+    checkArity(arg, 1, "cddr");
+    consCellErrorChecks("cddr", car(arg));
+    consCellErrorChecks("cddr", cdr(car(arg)));
+
+    return cdr(cdr(car(arg)));
+}
+
+Value *primCadr(Value *arg) {
+    checkArity(arg, 1, "cadr");
+    consCellErrorChecks("cadr", car(arg));
+    Value *rest = cdr(car(arg));
+    consCellErrorChecks("cadr", rest);
+
+    return car(rest);
+}
+
+Value *primCons(Value *args) {
+    checkArity(args, 2, "cons");
+    return cons(car(args), car(cdr(args)));
+}
+
+/*
+ * Display and I/O Primitive Functions
+ */
+
+Value *primDisplay(Value *args) {
+    // Error checking
+    Value *result = makeNull();
+    result->type = VOID_TYPE;
+
+    display(args);
+    return result;
+}
+
+Value *primNewline(Value *args) {
+    checkArity(args, 0, "newline");
+
+    // error checking
+    Value *result = makeNull();
+    result->type = VOID_TYPE;
+
+    printf("\n");
+    return result;
+}
+

@@ -6,7 +6,6 @@
 #include <stdio.h>
 #include <string.h>
 
-
 /*
  * Error Checking Functions and Utilitys
  */
@@ -101,20 +100,18 @@ Value *primitiveSub(Value *args) {
 
     errorOnNumberChecks(car(args), args, "-");
 
-    if (isNull(cdr(args))) {
-        goto SUBTRACT;
+    if (!isNull(cdr(args))) {
+
+        if (car(cur)->type == DOUBLE_TYPE) {
+            containsDoubles = true;
+            sum_d += car(cur)->d;
+        } else {
+            sum_i += car(cur)->i;
+        }
+
+        cur = cdr(cur);
     }
 
-    if (car(cur)->type == DOUBLE_TYPE) {
-        containsDoubles = true;
-        sum_d += car(cur)->d;
-    } else {
-        sum_i += car(cur)->i;
-    }
-
-    cur = cdr(cur);
-
-SUBTRACT:
     while (!isNull(cur)) {
         Value *num = car(cur);
         errorOnNumberChecks(num, args, "-");
@@ -184,19 +181,17 @@ Value *primDivide(Value *args) {
 
     errorOnNumberChecks(car(args), args, "/");
 
-    if (isNull(cdr(args))) {
-        goto DIVIDE;
+    if (!isNull(cdr(args))) {
+
+        if (car(cur)->type == INT_TYPE) {
+            quotient = car(cur)->i;
+        } else {
+            quotient = car(cur)->d;
+        }
+
+        cur = cdr(cur);
     }
 
-    if (car(cur)->type == INT_TYPE) {
-        quotient = car(cur)->i;
-    } else {
-        quotient = car(cur)->d;
-    }
-
-    cur = cdr(cur);
-
-DIVIDE:
     while (!isNull(cur)) {
 
         Value *num = car(cur);
@@ -241,35 +236,15 @@ Value *primEqual(Value *args) {
     while (!isNull(cur)) {
         Value *second = car(cur);
 
-        switch (first->type) {
-        case INT_TYPE:
-        case DOUBLE_TYPE:
-            if (!isNumber(second)) {
-                equalError("expected: number? for both arguments", args, "=");
-            }
-
-            double firstVal = first->type == INT_TYPE ? first->i : first->d;
-            double secondVal = second->type == INT_TYPE ? second->i : second->d;
-
-            result->b = (firstVal == secondVal);
-            break;
-        case BOOL_TYPE:
-            if (second->type != BOOL_TYPE) {
-                equalError("expected: boolean? for both arguments", args, "=");
-            }
-            result->b = (first->b == second->b);
-            break;
-        case STR_TYPE:
-            if (second->type != STR_TYPE) {
-                equalError("expected: string? for both arguments", args, "=");
-            }
-            result->b = !strcmp(first->s, second->s);
-            break;
-        default:
-            equalError(
-                "expected: number?, boolean?, or string? for both arguments",
-                args, "=");
+        if (!isNumber(second)) {
+            equalError("expected: number? for both arguments", args, "=");
         }
+
+        double firstVal = first->type == INT_TYPE ? first->i : first->d;
+        double secondVal = second->type == INT_TYPE ? second->i : second->d;
+
+        result->b = (firstVal == secondVal);
+
         if (!result->b) {
             return result;
         }
@@ -485,4 +460,3 @@ Value *primNewline(Value *args) {
     printf("\n");
     return result;
 }
-

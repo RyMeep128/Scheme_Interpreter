@@ -160,7 +160,7 @@ Value *evalIf(Value *args, Frame *frame) {
 }
 
 Value *evalLet(Value *args, Frame *frame) {
-    if (length(args) != 2) {
+    if (length(args) < 2) {
         evaluationError("let", args, NULL);
     }
 
@@ -205,7 +205,20 @@ Value *evalLet(Value *args, Frame *frame) {
         newFrame->bindings = newBindings;
     }
 
-    return eval(car(cdr(args)), newFrame);
+    Value *result = makeNull();
+    Value *body = cdr(args);
+    while (!isNull(body)) {
+        Value *curBody = car(body);
+
+        body = cdr(body);
+        if (isNull(body)) {
+            result = eval(curBody, newFrame);
+        } else {
+            eval(curBody, newFrame);
+        }
+    }
+
+    return result;
 }
 
 Value *evalLambda(Value *args, Frame *parent) {
@@ -287,9 +300,8 @@ Value *evalDefine(Value *args, Frame *frame) {
             frame->bindings = cons(consCell, frame->bindings);
         }
     }
-    Value *nothing = makeNull();
-    nothing->type = VOID_TYPE;
-    return nothing;
+
+    return voidValue();
 }
 
 Value *apply(Value *function, Value *args) {

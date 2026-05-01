@@ -6,6 +6,12 @@
 #include <stdlib.h>
 #include <string.h>
 
+Value *voidValue(void) {
+    Value *result = talloc(sizeof(Value));
+    result->type = VOID_TYPE;
+    return result;
+}
+
 /*
  * Allocates and returns an empty list node represented as a Value with type
  * NULL_TYPE.

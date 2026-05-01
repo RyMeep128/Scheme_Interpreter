@@ -1,25 +1,32 @@
-#include <stdbool.h>
 #include "value.h"
+#include <stdbool.h>
 
 #ifndef LINKEDLIST_H
 #define LINKEDLIST_H
 
+Value *voidValue(void);
+
 /*
- * Allocates and returns an empty list node represented as a Value with type NULL_TYPE.
+ * Allocates and returns an empty list node represented as a Value with type
+ * NULL_TYPE.
  * @param None.
- * @returns A pointer to a newly allocated Value initialized to NULL_TYPE, or NULL if allocation fails.
- * @exception Returns NULL and prints an error message if memory allocation fails.
+ * @returns A pointer to a newly allocated Value initialized to NULL_TYPE, or
+ * NULL if allocation fails.
+ * @exception Returns NULL and prints an error message if memory allocation
+ * fails.
  *
  */
 Value *makeNull(void);
 
 /*
- * Allocates and returns a new nonempty list node whose car and cdr fields are initialized
- *          to the provided Value pointers.
+ * Allocates and returns a new nonempty list node whose car and cdr fields are
+ * initialized to the provided Value pointers.
  * @param car  Pointer to the Value stored in the head of the new list node.
  * @param cdr  Pointer to the Value stored in the tail of the new list node.
- * @returns A pointer to a newly allocated Value initialized as CONS_TYPE, or NULL if allocation fails.
- * @exception Returns NULL and prints an error message if memory allocation fails.
+ * @returns A pointer to a newly allocated Value initialized as CONS_TYPE, or
+ * NULL if allocation fails.
+ * @exception Returns NULL and prints an error message if memory allocation
+ * fails.
  */
 Value *cons(Value *car, Value *cdr);
 
@@ -27,7 +34,8 @@ Value *cons(Value *car, Value *cdr);
  * Prints each element of the list to stdout in sequence, followed by a newline.
  * @param list  Pointer to the first node of the list to display.
  * @returns No return value.
- * @exception Output is limited to the handled Value types; malformed lists may trigger assertions.
+ * @exception Output is limited to the handled Value types; malformed lists may
+ * trigger assertions.
  */
 void display(Value *list);
 
@@ -59,19 +67,21 @@ bool isNull(Value *value);
  * Computes the number of nodes in a linked list terminated by NULL_TYPE.
  * @param value  Pointer to the first node of the list.
  * @returns The number of CONS_TYPE nodes before the terminating NULL_TYPE node.
- * @exception Undefined behavior if assertions are disabled and the list is malformed.
+ * @exception Undefined behavior if assertions are disabled and the list is
+ * malformed.
  */
 int length(Value *value);
 
 /*
  * Builds and returns a reversed shallow copy of a linked list.
  * @param list  Pointer to the first node of the source list.
- * @returns A newly allocated list containing shallow-copied elements in reverse order.
- * @exception Behavior is invalid for malformed lists; shallowCopy may assert on unsupported element types.
+ * @returns A newly allocated list containing shallow-copied elements in reverse
+ * order.
+ * @exception Behavior is invalid for malformed lists; shallowCopy may assert on
+ * unsupported element types.
  */
 Value *reverse(Value *list);
 
 void printType(Value *type);
-
 
 #endif

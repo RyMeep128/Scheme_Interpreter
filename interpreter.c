@@ -32,6 +32,7 @@ void bindPrimitiveFunctions(Frame *frame) {
     bind("<=", primLessThanOrEqual, frame);
     bind(">=", primGreaterThanOrEqual, frame);
     bind("modulo", primModulo, frame);
+    bind("%", primModulo, frame);
 
     bind("null?", primIsNull, frame);
 

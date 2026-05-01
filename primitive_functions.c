@@ -236,7 +236,7 @@ Value *primEqual(Value *args) {
     while (!isNull(cur)) {
         Value *second = car(cur);
 
-        if (!isNumber(second)) {
+        if (!isNumber(second) || !isNumber(first)) {
             equalError("expected: number? for both arguments", args, "=");
         }
 

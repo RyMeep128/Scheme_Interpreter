@@ -205,12 +205,12 @@ void display(Value *list) {
             printf("Cdr Type: ");
             printType(cdrVal);
 
-            if (cdr(carOfList)->type != CONS_TYPE) {
+            if (cdr(carOfList)->type == CONS_TYPE) {
+                display(carOfList);
+            } else {
                 printValue(carOfList);
                 printf(" . ");
                 printValue(cdr(carOfList));
-            } else {
-                display(carOfList);
             }
             printf(")");
             break;

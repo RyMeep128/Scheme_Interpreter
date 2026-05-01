@@ -20,6 +20,32 @@ void bind(char *name, Value *(*function)(Value *), Frame *frame) {
     frame->bindings = cons(consCell, frame->bindings);
 }
 
+void bindPrimitiveFunctions(Frame *frame) {
+    bind("+", primitiveAdd, frame);
+    bind("-", primitiveSub, frame);
+    bind("*", primMult, frame);
+    bind("/", primDivide, frame);
+
+    bind("=", primEqual, frame);
+    bind("<", primLessThan, frame);
+    bind(">", primGreaterThan, frame);
+    bind("<=", primLessThanOrEqual, frame);
+    bind(">=", primGreaterThanOrEqual, frame);
+    bind("modulo", primModulo, frame);
+
+    bind("null?", primIsNull, frame);
+
+    bind("car", primCar, frame);
+    bind("caar", primCaar, frame);
+    bind("cdr", primCdr, frame);
+    bind("cddr", primCddr, frame);
+    bind("cadr", primCadr, frame);
+    bind("cons", primCons, frame);
+    bind("display", primDisplay, frame);
+    bind("newline", primNewline, frame);
+    bind("list", primList, frame);
+}
+
 void interpret(Value *tree) {
     // Make parent frame
     // Go through our entire parse tree
@@ -27,27 +53,8 @@ void interpret(Value *tree) {
     top->parent = NULL;
     top->bindings = makeNull();
 
-    bind("+", primitiveAdd, top);
-    bind("-", primitiveSub, top);
-    bind("*", primMult, top);
-    bind("/", primDivide, top);
-    bind("=", primEqual, top);
-    bind("<", primLessThan, top);
-    bind(">", primGreaterThan, top);
-    bind("<=", primLessThanOrEqual, top);
-    bind(">=", primGreaterThanOrEqual, top);
-    bind("modulo", primModulo, top);
-    bind("%", primModulo, top);
-    bind("cdr", primCdr, top);
-    bind("cddr", primCddr, top);
-    bind("car", primCar, top);
-    bind("caar", primCaar, top);
-    bind("cadr", primCadr, top);
-    bind("display", primDisplay, top);
-    bind("newline", primNewline, top);
-    bind("null?", primIsNull, top);
-    bind("cons", primCons, top);
-    bind("list", primList, top);
+    // Bind primitive functions in the top frame
+    bindPrimitiveFunctions(top);
 
     Value *cur = reverse(tree);
     while (!isNull(cur)) {

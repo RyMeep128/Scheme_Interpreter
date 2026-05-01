@@ -484,3 +484,5 @@ Value *primNewline(Value *args) {
     printf("\n");
     return result;
 }
+
+Value *primList(Value *args) { return args; }

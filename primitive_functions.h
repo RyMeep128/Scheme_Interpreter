@@ -28,5 +28,6 @@ Value *primCadr(Value *arg);
 Value *primCons(Value *args);
 Value *primDisplay(Value *args);
 Value *primNewline(Value *args);
+Value *primList(Value *args);
 
 #endif

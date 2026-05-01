@@ -113,7 +113,7 @@ int length(Value *value) {
     return length;
 }
 
-void printValue(Value *arg) {
+void printSingle(Value *arg) {
     assert(arg != NULL);
 
     switch (arg->type) {
@@ -136,13 +136,6 @@ void printValue(Value *arg) {
             printf("#f");
         }
         break;
-    case CONS_TYPE:
-        // printf("(");
-        // printValue(car(arg));
-        // printf(" . ");
-        // printValue(cdr(arg));
-        // printf(")");
-        break;
     case NULL_TYPE:
         printf("(");
         printf(")");
@@ -157,85 +150,28 @@ void printValue(Value *arg) {
         break;
     }
 
-    printf(" ");
 }
-
-/*
- * Prints each element of the list to stdout in sequence, followed by a
- * newline.
- * @param list  Pointer to the first node of the list to display.
- * @returns No return value.
- * @exception Output is limited to the handled Value types; malformed lists
- * may trigger assertions.
- */
-void displayList(Value *list) {
+void displayRec(Value *list) {
     assert(list != NULL);
-    printf("(");
+    assert(list->type == CONS_TYPE && "displayRec requires CONS_TYPE");
 
-    while (!isNull(list)) {
-        assert(list->type == CONS_TYPE);
-        Value *carOfList = car(list);
-        assert(carOfList != NULL);
+    // IF car(list) is cons we will end up here again recursively
+    display(car(list));
 
-        switch (carOfList->type) {
-        case INT_TYPE:
-            printf("%d", carOfList->i);
-            break;
-        case DOUBLE_TYPE:
-            printf("%f", carOfList->d);
-            break;
-        case STR_TYPE:
-            printf("\"%s\"", carOfList->s);
-            break;
-        case SYMBOL_TYPE:
-            printf("%s", carOfList->s);
-            break;
-        case BOOL_TYPE:
-            if (carOfList->b) {
-                printf("#t");
-            } else {
-                printf("#f");
-            }
-            break;
-        case CONS_TYPE:
-            printf("(");
-            display(carOfList);
-            printf(")");
-            break;
-        case NULL_TYPE:
-            printf("(");
-            printf(")");
-            break;
-        case CLOSURE_TYPE:
-            printf("#Procedure");
-            break;
-        case VOID_TYPE:
-            break;
-        default:
-            assert(0 && "Unsupported type");
-            break;
-        }
-        list = cdr(list);
-        if (!isNull(list)) {
-            printf(" ");
-        }
-    }
-    printf(")");
-}
+    list = cdr(list);
 
-bool isList(Value *list) {
-    bool result = false;
-    while (list->type == CONS_TYPE) {
-        Value *cur = cdr(list);
-        if (cur->type == NULL_TYPE) {
-            result = true;
-        }
-
-        list = cdr(list);
+    if (list->type == NULL_TYPE) { // Proper List End
+        return;
+    } else if (list->type == CONS_TYPE) { // Continue Case
+        printf(" ");
+        displayRec(list);
+    } else { // Improper ending, not NULL_TYPE but no continue
+        printf(" . ");
+        printSingle(list);
     }
 
-    return result;
 }
+
 
 /*
  * Prints each element of the list to stdout in sequence, followed by a
@@ -248,43 +184,14 @@ bool isList(Value *list) {
 void display(Value *list) {
     assert(list != NULL);
 
-    if (isList(list)) {
-        displayList(list);
-        return;
-    }
-
     switch (list->type) {
     case CONS_TYPE:
-        if (car(list)->type == CONS_TYPE) {
-            if (isList(car(list))) {
-                displayList(car(list));
-            } else {
-                printf("(");
-                display(car(list));
-                printf(" . ");
-                display(cdr(list));
-                printf(")");
-            }
-        } else if (list->type == CONS_TYPE) {
-            printf("(");
-            display(car(list));
-            printf(" . ");
-            display(cdr(list));
-            printf(")");
-        } else if (cdr(list)->type != CONS_TYPE) {
-            display(car(list));
-            printf(" . ");
-            display(cdr(list));
-        } else {
-            printf("(");
-            display(car(list));
-            display(cdr(list));
-            printf(")");
-        }
-
+        printf("(");
+        displayRec(list);
+        printf(")");
         break;
     default:
-        printValue(list);
+        printSingle(list);
         return;
     }
 }

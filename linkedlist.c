@@ -1,4 +1,5 @@
 #include "linkedlist.h"
+#include "primitive_functions.h"
 #include "talloc.h"
 #include "value.h"
 #include <assert.h>
@@ -100,12 +101,63 @@ int length(Value *value) {
     int length = 0;
     Value *curNode = value;
     while (!isNull(curNode)) {
-        assert(curNode->type == CONS_TYPE);
-        curNode = cdr(curNode);
-        length++;
+        if (curNode->type == CONS_TYPE) {
+            curNode = cdr(curNode);
+            length++;
+        } else {
+            length++;
+            break;
+        }
     }
 
     return length;
+}
+
+void printValue(Value *arg) {
+    assert(arg != NULL);
+
+    switch (arg->type) {
+    case INT_TYPE:
+        printf("%d", arg->i);
+        break;
+    case DOUBLE_TYPE:
+        printf("%f", arg->d);
+        break;
+    case STR_TYPE:
+        printf("\"%s\"", arg->s);
+        break;
+    case SYMBOL_TYPE:
+        printf("%s", arg->s);
+        break;
+    case BOOL_TYPE:
+        if (arg->b) {
+            printf("#t");
+        } else {
+            printf("#f");
+        }
+        break;
+    case CONS_TYPE:
+        printf("(");
+        printValue(car(arg));
+        printf(" . ");
+        printValue(cdr(arg));
+        printf(")");
+        break;
+    case NULL_TYPE:
+        printf("(");
+        printf(")");
+        break;
+    case CLOSURE_TYPE:
+        printf("#Procedure");
+        break;
+    case VOID_TYPE:
+        break;
+    default:
+        assert(0 && "Unsupported type");
+        break;
+    }
+
+    printf(" ");
 }
 
 /*
@@ -120,7 +172,7 @@ void display(Value *list) {
     assert(list != NULL);
 
     while (!isNull(list)) {
-        assert(list->type == CONS_TYPE);
+        assert(list->type == CONS_TYPE && "Not a linked list?");
         Value *carOfList = car(list);
         assert(carOfList != NULL);
 
@@ -146,7 +198,15 @@ void display(Value *list) {
             break;
         case CONS_TYPE:
             printf("(");
-            display(carOfList);
+            Value *truth = primIsPair(carOfList);
+            bool isPair = truth->b;
+            if (isPair) {
+                printValue(car(carOfList));
+                printf(" . ");
+                printValue(cdr(carOfList));
+            } else {
+                display(carOfList);
+            }
             printf(")");
             break;
         case NULL_TYPE:

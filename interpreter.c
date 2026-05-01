@@ -371,7 +371,6 @@ Value *eval(Value *expr, Frame *frame) {
         Value *args = cdr(expr);
 
         // Sanity and error checking on first...
-
         if (first->type == SYMBOL_TYPE && !strcmp(first->s, "if")) {
             if (exprLength < 3 || exprLength > 4) {
                 printf("\nIF requires at least 2 args `if test cons` or 3 args "

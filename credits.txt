@@ -9,6 +9,7 @@ proj 2:
     Tanner:did not use anything
 
 
+Ryan: https://www.geeksforgeeks.org/c/snprintf-c-library/
 
 
 

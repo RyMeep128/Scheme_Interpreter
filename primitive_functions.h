@@ -16,6 +16,7 @@ Value *primGreaterThanOrEqual(Value *args);
 Value *primModulo(Value *args);
 
 Value *primIsNull(Value *arg);
+Value *primIsPair(Value *arg);
 
 Value *primCar(Value *arg);
 Value *primCaar(Value *arg);

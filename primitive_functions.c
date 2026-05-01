@@ -412,6 +412,19 @@ Value *primIsNull(Value *arg) {
     return result;
 }
 
+Value *primIsPair(Value *arg) {
+    checkArity(arg, 1, "pair?");
+    Value *result = makeNull();
+    result->type = BOOL_TYPE;
+    result->b = false;
+
+    if (cdr(arg)->type != CONS_TYPE) {
+        result->b = true;
+    }
+
+    return result;
+}
+
 /*
  * Cons Cell Manipulation Primitive Functions
  */

@@ -62,7 +62,7 @@ void interpret(Value *tree) {
     while (!isNull(cur)) {
         Value *result = eval(car(cur), top);
         if (result->type != VOID_TYPE) {
-            Value *value = cons(result, makeNull());
+            Value *value = result;
             display(value);
             printf("\n");
         }

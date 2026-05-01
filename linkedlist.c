@@ -168,11 +168,12 @@ void printValue(Value *arg) {
  * @exception Output is limited to the handled Value types; malformed lists
  * may trigger assertions.
  */
-void display(Value *list) {
+void displayList(Value *list) {
     assert(list != NULL);
+    printf("(");
 
     while (!isNull(list)) {
-        assert(list->type == CONS_TYPE && "Not a linked list?");
+        assert(list->type == CONS_TYPE);
         Value *carOfList = car(list);
         assert(carOfList != NULL);
 
@@ -198,20 +199,7 @@ void display(Value *list) {
             break;
         case CONS_TYPE:
             printf("(");
-            Value *carVal = car(carOfList);
-            Value *cdrVal = cdr(carOfList);
-            printf("Car Type: ");
-            printType(carVal);
-            printf("Cdr Type: ");
-            printType(cdrVal);
-
-            if (cdr(carOfList)->type == CONS_TYPE) {
-                display(carOfList);
-            } else {
-                printValue(carOfList);
-                printf(" . ");
-                printValue(cdr(carOfList));
-            }
+            display(carOfList);
             printf(")");
             break;
         case NULL_TYPE:
@@ -231,6 +219,73 @@ void display(Value *list) {
         if (!isNull(list)) {
             printf(" ");
         }
+    }
+    printf(")");
+}
+
+bool isList(Value *list) {
+    bool result = false;
+    while (list->type == CONS_TYPE) {
+        Value *cur = cdr(list);
+        if (cur->type == NULL_TYPE) {
+            result = true;
+        }
+
+        list = cdr(list);
+    }
+
+    return result;
+}
+
+/*
+ * Prints each element of the list to stdout in sequence, followed by a
+ * newline.
+ * @param list  Pointer to the first node of the list to display.
+ * @returns No return value.
+ * @exception Output is limited to the handled Value types; malformed lists
+ * may trigger assertions.
+ */
+void display(Value *list) {
+    assert(list != NULL);
+
+    if (isList(list)) {
+        displayList(list);
+        return;
+    }
+
+    switch (list->type) {
+    case CONS_TYPE:
+        if (car(list)->type == CONS_TYPE) {
+            if (isList(car(list))) {
+                displayList(car(list));
+            } else {
+                printf("(");
+                display(car(list));
+                printf(" . ");
+                display(cdr(list));
+                printf(")");
+            }
+        } else if (list->type == CONS_TYPE) {
+            printf("(");
+            display(car(list));
+            printf(" . ");
+            display(cdr(list));
+            printf(")");
+        } else if (cdr(list)->type != CONS_TYPE) {
+            display(car(list));
+            printf(" . ");
+            display(cdr(list));
+        } else {
+            printf("(");
+            display(car(list));
+            display(cdr(list));
+            printf(")");
+        }
+
+        break;
+    default:
+        printValue(list);
+        return;
     }
 }
 

@@ -35,6 +35,7 @@ void bindPrimitiveFunctions(Frame *frame) {
     bind("%", primModulo, frame);
 
     bind("null?", primIsNull, frame);
+    bind("pair?", primIsPair, frame);
 
     bind("car", primCar, frame);
     bind("caar", primCaar, frame);

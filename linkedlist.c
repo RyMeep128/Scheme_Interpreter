@@ -137,11 +137,11 @@ void printValue(Value *arg) {
         }
         break;
     case CONS_TYPE:
-        printf("(");
-        printValue(car(arg));
-        printf(" . ");
-        printValue(cdr(arg));
-        printf(")");
+        // printf("(");
+        // printValue(car(arg));
+        // printf(" . ");
+        // printValue(cdr(arg));
+        // printf(")");
         break;
     case NULL_TYPE:
         printf("(");
@@ -198,10 +198,15 @@ void display(Value *list) {
             break;
         case CONS_TYPE:
             printf("(");
-            Value *truth = primIsPair(carOfList);
-            bool isPair = truth->b;
-            if (isPair) {
-                printValue(car(carOfList));
+            Value *carVal = car(carOfList);
+            Value *cdrVal = cdr(carOfList);
+            printf("Car Type: ");
+            printType(carVal);
+            printf("Cdr Type: ");
+            printType(cdrVal);
+
+            if (cdr(carOfList)->type != CONS_TYPE) {
+                printValue(carOfList);
                 printf(" . ");
                 printValue(cdr(carOfList));
             } else {

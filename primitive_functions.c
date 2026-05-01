@@ -416,10 +416,10 @@ Value *primIsPair(Value *arg) {
     checkArity(arg, 1, "pair?");
     Value *result = makeNull();
     result->type = BOOL_TYPE;
-    result->b = false;
+    result->b = true;
 
-    if (cdr(arg)->type != CONS_TYPE) {
-        result->b = true;
+    if (cdr(arg)->type == CONS_TYPE || car(arg)->type == NULL_TYPE) {
+        result->b = false;
     }
 
     return result;

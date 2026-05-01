@@ -12,52 +12,49 @@
  * @param token  Pointer to the Value being checked.
  * @returns true if token->type is OPEN_TYPE; otherwise false.
  */
-bool isOpen(Value *token){
-	return (token->type == OPEN_TYPE);
-}
+bool isOpen(Value *token) { return (token->type == OPEN_TYPE); }
 
-Value *expandQuotes(Value *tree){
-	if (tree->type == CONS_TYPE){ //Are we a tree
-		Value *result = makeNull();
+Value *expandQuotes(Value *tree) {
+    if (tree->type == CONS_TYPE) { // Are we a tree
+        Value *result = makeNull();
 
-		Value *curArgs = tree;
-		
-		while (!isNull(curArgs)){
-			Value *curValue = car(curArgs);
+        Value *curArgs = tree;
 
-			if (curValue->type == QUOTE_TYPE){
-				curArgs = cdr(curArgs);
+        while (!isNull(curArgs)) {
+            Value *curValue = car(curArgs);
 
-				if (curArgs->type != CONS_TYPE){
-					printf("Syntax error: quote missing expression\n");
-					texit(-1);
-				}
+            if (curValue->type == QUOTE_TYPE) {
+                curArgs = cdr(curArgs);
 
-				Value *quotedExpr = expandQuotes(car(curArgs));
+                if (curArgs->type != CONS_TYPE) {
+                    printf("Syntax error: quote missing expression\n");
+                    texit(-1);
+                }
 
-				Value *quoteSymbol = talloc(sizeof(Value));
-				quoteSymbol->type = SYMBOL_TYPE;
+                Value *quotedExpr = expandQuotes(car(curArgs));
 
-				quoteSymbol->s = talloc(sizeof(char) * 6);
-				strcpy(quoteSymbol->s, "quote");
+                Value *quoteSymbol = talloc(sizeof(Value));
+                quoteSymbol->type = SYMBOL_TYPE;
 
-				Value *consCell = cons(quotedExpr, makeNull());
+                quoteSymbol->s = talloc(sizeof(char) * 6);
+                strcpy(quoteSymbol->s, "quote");
 
-				Value *quoteForm = cons(quoteSymbol, consCell);
+                Value *consCell = cons(quotedExpr, makeNull());
 
-				result = cons(quoteForm, result);
-			}
-			else{
-				result = cons(expandQuotes(curValue), result);
-			}
+                Value *quoteForm = cons(quoteSymbol, consCell);
 
-			curArgs = cdr(curArgs);
-		}
+                result = cons(quoteForm, result);
+            } else {
+                result = cons(expandQuotes(curValue), result);
+            }
 
-		return reverse(result);
-	} 
-	
-	return tree;
+            curArgs = cdr(curArgs);
+        }
+
+        return reverse(result);
+    }
+
+    return tree;
 }
 
 /*
@@ -66,11 +63,10 @@ Value *expandQuotes(Value *tree){
  * @param stack  Address of the stack pointer to modify.
  * @returns The Value stored at the top of the stack.
  */
-Value *pop(Value **stack)
-{
-	Value *top = car(*stack);
-	*stack = cdr(*stack);
-	return top;
+Value *pop(Value **stack) {
+    Value *top = car(*stack);
+    *stack = cdr(*stack);
+    return top;
 }
 
 /*
@@ -85,47 +81,41 @@ Value *pop(Value **stack)
  * @exception Prints a syntax error and exits if a close parenthesis does
  * not have a matching open parenthesis.
  */
-Value *addToParseTree(Value *tree, int *depth, Value *token)
-{
+Value *addToParseTree(Value *tree, int *depth, Value *token) {
 
-	if (token->type != CLOSE_TYPE)
-	{ // if the token is anything other than CLOSE_TYPE
-		if (token->type == OPEN_TYPE)
-		{
-			(*depth)++;
-		}
-		tree = cons(token, tree);
-	}
-	else
-	{ // Otherwise the token is CLOSE_TYPE,
-		// repeatedly pop items from the stack until it pops off a OPEN_TYPE,
-		// push that list back onto the stack
+    if (token->type !=
+        CLOSE_TYPE) { // if the token is anything other than CLOSE_TYPE
+        if (token->type == OPEN_TYPE) {
+            (*depth)++;
+        }
+        tree = cons(token, tree);
 
-		Value *subTree = makeNull();
-		Value *cur = makeNull();
-		bool foundOpenParen = false;
-		while (!isNull(tree))
-		{
-			cur = pop(&tree);
-			if (isOpen(cur))
-			{
-				foundOpenParen = true;
-				break;
-			}
-			subTree = cons(cur, subTree);
-		}
+    } else { // Otherwise the token is CLOSE_TYPE,
+        // repeatedly pop items from the stack until it pops off a OPEN_TYPE,
+        // push that list back onto the stack
 
-		if (!foundOpenParen)
-		{
-			printf("Syntax error: too many close parentheses\n");
-			texit(-1);
-		}
+        Value *subTree = makeNull();
+        Value *cur = makeNull();
+        bool foundOpenParen = false;
+        while (!isNull(tree)) {
+            cur = pop(&tree);
+            if (isOpen(cur)) {
+                foundOpenParen = true;
+                break;
+            }
+            subTree = cons(cur, subTree);
+        }
 
-		tree = cons(subTree, tree);
-		(*depth)--;
-	}
+        if (!foundOpenParen) {
+            printf("Syntax error: too many close parentheses\n");
+            texit(-1);
+        }
 
-	return tree;
+        tree = cons(subTree, tree);
+        (*depth)--;
+    }
+
+    return tree;
 }
 
 /*
@@ -135,42 +125,37 @@ Value *addToParseTree(Value *tree, int *depth, Value *token)
  * @returns A parse tree represented as a linked list of Values.
  * @exception Prints a syntax error and exits if parentheses are unmatched.
  */
-Value *parse(Value *tokens)
-{
-	Value *tree = makeNull();
-	Value *current = tokens;
+Value *parse(Value *tokens) {
+    Value *tree = makeNull();
+    Value *current = tokens;
 
-	int depth = 0;
+    int depth = 0;
 
-	assert(current != NULL && "Error (parse): null pointer");
+    assert(current != NULL && "Error (parse): null pointer");
 
-	while (!isNull(current))
-	{
-		Value *token = car(current);
-		tree = addToParseTree(tree, &depth, token);
-		current = cdr(current);
-	}
+    while (!isNull(current)) {
+        Value *token = car(current);
+        tree = addToParseTree(tree, &depth, token);
+        current = cdr(current);
+    }
 
-	if (depth != 0)
-	{
-		if (depth > 0)
-		{
-			printf("Syntax error: not enough close parentheses\n");
-		}
-		if (depth < 0)
-		{
-			printf("Syntax error: too many close parentheses\n");
-		}
-		texit(-1);
-	}
+    if (depth != 0) {
+        if (depth > 0) {
+            printf("Syntax error: not enough close parentheses\n");
+        }
+        if (depth < 0) {
+            printf("Syntax error: too many close parentheses\n");
+        }
+        texit(-1);
+    }
 
-	tree = reverse(tree);
+    tree = reverse(tree);
 
-	tree = expandQuotes(tree);
+    tree = expandQuotes(tree);
 
-	tree = reverse(tree);
+    tree = reverse(tree);
 
-	return tree;
+    return tree;
 }
 
 /*
@@ -179,8 +164,7 @@ Value *parse(Value *tokens)
  * @param tree  The parse tree to print.
  * @returns No return value.
  */
-void printTree(Value *tree)
-{
-	tree = reverse(tree);
-	display(tree);
+void printTree(Value *tree) {
+    tree = reverse(tree);
+    display(tree);
 }

@@ -370,6 +370,30 @@ Value *primGreaterThanOrEqual(Value *args) {
     return result;
 }
 
+Value *primModulo(Value *args) {
+    checkArity(args, 2, "modulo");
+    Value *first = car(args);
+    Value *second = car(cdr(args));
+
+    errorOnNumberChecks(first, args, "modulo");
+    errorOnNumberChecks(second, args, "modulo");
+
+    if (first->type == DOUBLE_TYPE || second->type == DOUBLE_TYPE) {
+        evaluationError("modulo: contract violation", args,
+                        "expected: number? for both arguments\nnote: modulo "
+                        "does not support floating point numbers");
+    }
+
+    if (second->i == 0) {
+        evaluationError("modulo: division by zero", args, NULL);
+    }
+
+    Value *result = makeNull();
+    result->type = INT_TYPE;
+    result->i = first->i % second->i;
+    return result;
+}
+
 /*
  * Type Checking Primitive Functions
  */

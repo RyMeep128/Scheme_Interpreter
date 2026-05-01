@@ -13,6 +13,7 @@ Value *primLessThan(Value *args);
 Value *primGreaterThan(Value *args);
 Value *primLessThanOrEqual(Value *args);
 Value *primGreaterThanOrEqual(Value *args);
+Value *primModulo(Value *args);
 
 Value *primIsNull(Value *arg);
 

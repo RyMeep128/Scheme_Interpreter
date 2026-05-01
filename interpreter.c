@@ -36,6 +36,8 @@ void interpret(Value *tree) {
     bind(">", primGreaterThan, top);
     bind("<=", primLessThanOrEqual, top);
     bind(">=", primGreaterThanOrEqual, top);
+    bind("modulo", primModulo, top);
+    bind("%", primModulo, top);
     bind("cdr", primCdr, top);
     bind("cddr", primCddr, top);
     bind("car", primCar, top);

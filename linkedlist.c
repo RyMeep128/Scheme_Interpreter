@@ -164,10 +164,10 @@ void displayRec(Value *list) {
         return;
     } else if (list->type == CONS_TYPE) { // Continue Case
         printf(" ");
-        displayRec(list);
+        return displayRec(list);
     } else { // Improper ending, not NULL_TYPE but no continue
         printf(" . ");
-        printSingle(list);
+        return printSingle(list);
     }
 
 }
@@ -191,8 +191,7 @@ void display(Value *list) {
         printf(")");
         break;
     default:
-        printSingle(list);
-        return;
+        return printSingle(list);
     }
 }
 

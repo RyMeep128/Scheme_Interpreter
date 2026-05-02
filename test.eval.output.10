@@ -1,0 +1,13 @@
+15
+2.500000
+3.000000
+3.000000
+0.000000
+-2
+0
+3
+3.000000
+---------------------
+evaluation error: more info to follow
+
++: contract violation: expected: number? in: ("string")

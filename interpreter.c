@@ -236,7 +236,7 @@ Value *evalLambda(Value *args, Frame *parent) {
         evaluationError(
             "lambda", args,
             "missing procedure expression\n probably originally (), which is "
-            "an illegal empty application in: (#procedure)");
+            "an illegal empty application in: (#<procedure>)");
     }
 
     if (params->type != CONS_TYPE && params->type != NULL_TYPE) {
@@ -419,7 +419,7 @@ Value *eval(Value *expr, Frame *frame) {
         evaluationError(
             "eval", expr,
             "missing procedure expression\n probably originally (), which is "
-            "an illegal empty application in: (#procedure)");
+            "an illegal empty application in: (#<procedure>)");
         break;
     case VOID_TYPE:
         break;

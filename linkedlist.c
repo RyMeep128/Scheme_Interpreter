@@ -141,7 +141,7 @@ void printSingle(Value *arg) {
         printf(")");
         break;
     case CLOSURE_TYPE:
-        printf("#Procedure");
+        printf("#<procedure>");
         break;
     case VOID_TYPE:
         break;

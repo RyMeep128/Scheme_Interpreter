@@ -1,0 +1,11 @@
+(+ 1 2 3 4 5); returns 15
+(+ 1. 0.5 1.0); returns 2.500000
+(+ 1. 1 1); returns 3.000000
+(+ 1 1. 1); returns 3.000000
+(+ -.1 0.1); returns 0.000000
+(+ -1 -1); returns -2
+(+); returns 0
+(+ 3); returns 3
+(+ 3.0); returns 3.000000
+
+(+ "string")

@@ -149,7 +149,6 @@ void printSingle(Value *arg) {
         assert(0 && "Unsupported type");
         break;
     }
-
 }
 void displayRec(Value *list) {
     assert(list != NULL);
@@ -164,14 +163,14 @@ void displayRec(Value *list) {
         return;
     } else if (list->type == CONS_TYPE) { // Continue Case
         printf(" ");
-        return displayRec(list);
+        displayRec(list);
+        return;
     } else { // Improper ending, not NULL_TYPE but no continue
         printf(" . ");
-        return printSingle(list);
+        printSingle(list);
+        return;
     }
-
 }
-
 
 /*
  * Prints each element of the list to stdout in sequence, followed by a
@@ -191,7 +190,8 @@ void display(Value *list) {
         printf(")");
         break;
     default:
-        return printSingle(list);
+        printSingle(list);
+        return;
     }
 }
 

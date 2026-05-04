@@ -239,7 +239,6 @@ Value *evalLambda(Value *args, Frame *parent) {
             "an illegal empty application in: (#<procedure>)");
     }
 
-    printType(params);
     if (params->type != CONS_TYPE && params->type != SYMBOL_TYPE &&
         params->type != NULL_TYPE) {
         evaluationError("lambda", args,
@@ -277,9 +276,10 @@ Value *evalLambda(Value *args, Frame *parent) {
         }
         paramNames = cons(curParam, paramNames);
 
-        if (params->type == SYMBOL_TYPE) {
+        if (params->type != SYMBOL_TYPE) {
             params = cdr(params);
         } else {
+            closure->type = VARIADIC_LAMBDA_TYPE;
             break;
         }
     }
@@ -323,7 +323,8 @@ Value *apply(Value *function, Value *args) {
         return (function->pf)(args);
     }
 
-    if (function->type != CLOSURE_TYPE) {
+    if (function->type != CLOSURE_TYPE &&
+        function->type != VARIADIC_LAMBDA_TYPE) {
         evaluationError("apply", cons(function, args),
                         "first element is not a function");
     }
@@ -342,6 +343,12 @@ Value *apply(Value *function, Value *args) {
     Value *bindings = makeNull();
     Value *curArg;
     Value *curFormal;
+    if (function->type == VARIADIC_LAMBDA_TYPE) {
+        printType(formalParams);
+        formalParams->type = SYMBOL_TYPE;
+        Value *conCells = cons(formalParams, args);
+        bindings = args;
+    }
     while (!isNull(args)) {
         curArg = car(args);
         curFormal = car(formalParams);

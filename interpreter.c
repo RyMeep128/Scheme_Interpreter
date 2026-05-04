@@ -239,7 +239,9 @@ Value *evalLambda(Value *args, Frame *parent) {
             "an illegal empty application in: (#<procedure>)");
     }
 
-    if (params->type != CONS_TYPE && params->type != NULL_TYPE) {
+    printType(params);
+    if (params->type != CONS_TYPE && params->type != SYMBOL_TYPE &&
+        params->type != NULL_TYPE) {
         evaluationError("lambda", args,
                         "formal parameter list is not a proper list");
     }
@@ -251,7 +253,12 @@ Value *evalLambda(Value *args, Frame *parent) {
 
     Value *paramNames = makeNull();
     while (!isNull(params)) {
-        Value *curParam = car(params);
+        Value *curParam;
+        if (params->type != SYMBOL_TYPE) {
+            curParam = car(params);
+        } else {
+            curParam = params;
+        }
         if (curParam->type != SYMBOL_TYPE) {
             evaluationError("lambda", args, "formal parameter is not a symbol");
         }
@@ -269,7 +276,12 @@ Value *evalLambda(Value *args, Frame *parent) {
             seen = cdr(seen);
         }
         paramNames = cons(curParam, paramNames);
-        params = cdr(params);
+
+        if (params->type == SYMBOL_TYPE) {
+            params = cdr(params);
+        } else {
+            break;
+        }
     }
 
     return closure;

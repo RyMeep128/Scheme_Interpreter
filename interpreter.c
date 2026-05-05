@@ -318,6 +318,43 @@ Value *evalDefine(Value *args, Frame *frame) {
     return voidValue();
 }
 
+Value *applyBody(Value *body, Frame *newFrame) {
+    Value *result = makeNull();
+    Value *curBody;
+    printf("Hi\n");
+    printType(body);
+    printf("%d\n", length(body));
+    while (!isNull(body)) {
+        printf("in Body\n");
+        printType(curBody);
+        printf("\n in Body\n");
+        curBody = car(body);
+        result = eval(curBody, newFrame);
+        body = cdr(body);
+    }
+
+    printf("after\n");
+
+    return result;
+}
+
+Value *applyVariadic(Value *function, Value *args) {
+    Frame *newFrame = talloc(sizeof(Frame));
+    newFrame->parent = function->cl.parent;
+    Value *formalParams = function->cl.params;
+    Value *body = function->cl.body;
+
+    Value *bindings = makeNull();
+
+    Value *conCells = cons(formalParams, args);
+    bindings = conCells;
+    newFrame->bindings = bindings;
+
+    printType(body);
+    printf("hey\n");
+    return applyBody(body, newFrame);
+}
+
 Value *apply(Value *function, Value *args) {
     if (function->type == PRIMITIVE_TYPE) {
         return (function->pf)(args);
@@ -327,6 +364,10 @@ Value *apply(Value *function, Value *args) {
         function->type != VARIADIC_LAMBDA_TYPE) {
         evaluationError("apply", cons(function, args),
                         "first element is not a function");
+    }
+
+    if (function->type == VARIADIC_LAMBDA_TYPE) {
+        return applyVariadic(function, args);
     }
 
     Frame *newFrame = talloc(sizeof(Frame));
@@ -343,12 +384,7 @@ Value *apply(Value *function, Value *args) {
     Value *bindings = makeNull();
     Value *curArg;
     Value *curFormal;
-    if (function->type == VARIADIC_LAMBDA_TYPE) {
-        printType(formalParams);
-        formalParams->type = SYMBOL_TYPE;
-        Value *conCells = cons(formalParams, args);
-        bindings = args;
-    }
+
     while (!isNull(args)) {
         curArg = car(args);
         curFormal = car(formalParams);
@@ -359,14 +395,7 @@ Value *apply(Value *function, Value *args) {
     }
     newFrame->bindings = bindings;
 
-    Value *result = makeNull();
-    Value *curBody;
-    while (!isNull(body)) {
-        curBody = car(body);
-        result = eval(curBody, newFrame);
-        body = cdr(body);
-    }
-    return result;
+    return applyBody(body, newFrame);
 }
 
 Value *eval(Value *expr, Frame *frame) {

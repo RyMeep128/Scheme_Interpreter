@@ -1,9 +1,7 @@
 (define x
- (lambda y y))
-(lambda y y)
-;(x 1 2 3 4)
+ (lambda (y) (list y)))
 
-(quote ())
-(null? (list))
-
-(list)
+(x 1)
+(+)
+(*)
+(-)

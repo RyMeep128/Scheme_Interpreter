@@ -143,10 +143,13 @@ void printSingle(Value *arg) {
     case CLOSURE_TYPE:
         printf("#<procedure>");
         break;
+    case VARIADIC_LAMBDA_TYPE:
+        printf("#<procedure>");
+        break;
     case VOID_TYPE:
         break;
     default:
-        assert(0 && "Unsupported type");
+        assert(0 && "Unsupported type for print single");
         break;
     }
 }
@@ -236,8 +239,11 @@ void printType(Value *type) {
     case PRIMITIVE_TYPE:
         printf("Primitive Type\n");
         break;
+    case VARIADIC_LAMBDA_TYPE:
+        printf("VARIADIC_LAMBDA_TYPE\n");
+        break;
     default:
-        printf("Unknown type, ask Ryan why");
+        printf("Unknown type, ask Ryan why, %d", type->type);
         break;
     }
 }

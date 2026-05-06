@@ -228,7 +228,6 @@ Value *evalLambda(Value *args, Frame *parent) {
         evaluationError("lambda", args, "expected parameters and body");
     }
     Value *closure = talloc(sizeof(Value));
-    ;
     Value *params = car(args);
     Value *body = cdr(args);
 
@@ -250,13 +249,22 @@ Value *evalLambda(Value *args, Frame *parent) {
     closure->cl.body = body;
     closure->cl.parent = parent;
 
+    if (params->type == SYMBOL_TYPE) {
+        if (isReservedWord(params)) {
+            evaluationError("lambda", args,
+                            "formal parameter cannot be a reserved word");
+        }
+
+        closure->type = VARIADIC_LAMBDA_TYPE;
+        return closure;
+    }
+
     Value *paramNames = makeNull();
     while (!isNull(params)) {
-        Value *curParam;
-        if (params->type != SYMBOL_TYPE) {
+        Value *curParam = params;
+
+        if (curParam->type == CONS_TYPE) {
             curParam = car(params);
-        } else {
-            curParam = params;
         }
         if (curParam->type != SYMBOL_TYPE) {
             evaluationError("lambda", args, "formal parameter is not a symbol");
@@ -276,11 +284,8 @@ Value *evalLambda(Value *args, Frame *parent) {
         }
         paramNames = cons(curParam, paramNames);
 
-        if (params->type != SYMBOL_TYPE) {
+        if (params->type == CONS_TYPE) {
             params = cdr(params);
-        } else {
-            closure->type = VARIADIC_LAMBDA_TYPE;
-            break;
         }
     }
 
@@ -321,19 +326,11 @@ Value *evalDefine(Value *args, Frame *frame) {
 Value *applyBody(Value *body, Frame *newFrame) {
     Value *result = makeNull();
     Value *curBody;
-    printf("Hi\n");
-    printType(body);
-    printf("%d\n", length(body));
     while (!isNull(body)) {
-        printf("in Body\n");
-        printType(curBody);
-        printf("\n in Body\n");
         curBody = car(body);
         result = eval(curBody, newFrame);
         body = cdr(body);
     }
-
-    printf("after\n");
 
     return result;
 }
@@ -344,14 +341,14 @@ Value *applyVariadic(Value *function, Value *args) {
     Value *formalParams = function->cl.params;
     Value *body = function->cl.body;
 
-    Value *bindings = makeNull();
+    if (formalParams->type != SYMBOL_TYPE) {
+        evaluationError("apply", formalParams,
+                        "variadic lambda parameter must be a symbol");
+    }
 
-    Value *conCells = cons(formalParams, args);
-    bindings = conCells;
-    newFrame->bindings = bindings;
+    Value *binding = cons(formalParams, args);
+    newFrame->bindings = cons(binding, makeNull());
 
-    printType(body);
-    printf("hey\n");
     return applyBody(body, newFrame);
 }
 

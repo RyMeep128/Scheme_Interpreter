@@ -1,7 +1,3 @@
-(define x
- (lambda (y) (list y)))
+(define test (lambda x x))
 
-(x 1)
-(+)
-(*)
-(-)
+(test 1 2 3)

@@ -309,9 +309,15 @@ Value *evalDefine(Value *args, Frame *frame) {
         }
 
         Value *result = eval(car(cdr(args)), frame);
-
-        Value *consCell = cons(symb, result);
-        frame->bindings = cons(consCell, frame->bindings);
+        if (doesSymbolExistInFrame(symb, frame)) {
+            // switch this to set! once we have it!!!!!
+            // (set! symb result)
+            Value *consCell = cons(symb, result);
+            frame->bindings = cons(consCell, frame->bindings);
+        } else {
+            Value *consCell = cons(symb, result);
+            frame->bindings = cons(consCell, frame->bindings);
+        }
     }
 
     return voidValue();

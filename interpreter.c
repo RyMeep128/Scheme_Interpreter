@@ -89,7 +89,7 @@ bool doesSymbolExistInFrame(Value *symb, Frame *frame) {
 bool isReservedWord(Value *symb) {
     return !strcmp(symb->s, "if") || !strcmp(symb->s, "let") ||
            !strcmp(symb->s, "quote") || !strcmp(symb->s, "lambda") ||
-           !strcmp(symb->s, "define");
+           !strcmp(symb->s, "define") || !strcmp(symb->s, "set!");
 }
 
 /*
@@ -309,18 +309,33 @@ Value *evalDefine(Value *args, Frame *frame) {
         }
 
         Value *result = eval(car(cdr(args)), frame);
-        if (doesSymbolExistInFrame(symb, frame)) {
-            // switch this to set! once we have it!!!!!
-            // (set! symb result)
-            Value *consCell = cons(symb, result);
-            frame->bindings = cons(consCell, frame->bindings);
-        } else {
-            Value *consCell = cons(symb, result);
-            frame->bindings = cons(consCell, frame->bindings);
-        }
+
+        Value *consCell = cons(symb, result);
+        frame->bindings = cons(consCell, frame->bindings);
     }
 
     return voidValue();
+}
+
+Value *evalSetBang(Value *args, Frame *frame) {
+    if (length(args) != 2) {
+        evaluationError("set!", args, "expected 2 arguments");
+    }
+
+    // do some more validation
+
+    Value *symb = car(args);
+
+    if (symb->type != SYMBOL_TYPE) {
+        evaluationError("set!", args, "first argument is not a symbol");
+    }
+
+    if (!doesSymbolExistInFrame(symb, frame)) {
+        evaluationError("set!", args, "symbol is not defined");
+    }
+
+    // Everything is good to go, set the value via the define function
+    return evalDefine(args, frame);
 }
 
 Value *applyBody(Value *body, Frame *newFrame) {
@@ -435,6 +450,8 @@ Value *eval(Value *expr, Frame *frame) {
             result = evalLet(args, frame);
         } else if (first->type == SYMBOL_TYPE && !strcmp(first->s, "lambda")) {
             result = evalLambda(args, frame);
+        } else if (first->type == SYMBOL_TYPE && !strcmp(first->s, "set!")) {
+            result = evalSetBang(args, frame);
         } else if (first->type == SYMBOL_TYPE && !strcmp(first->s, "define")) {
             if (exprLength != 3) {
                 evaluationError("define", expr,

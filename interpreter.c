@@ -2,7 +2,6 @@
 #include "interpreter.h"
 #include "linkedlist.h"
 #include "primitive_functions.h"
-#include "stdlib.h"
 #include "talloc.h"
 #include "value.h"
 #include <assert.h>
@@ -70,11 +69,12 @@ Frame *interpret(Value *tree, Frame *topframe) {
     Value *cur = reverse(tree);
     while (!isNull(cur)) {
         Value *result = eval(car(cur), top);
+        if (error_occured) {
+            return topframe;
+        }
         if (result->type != VOID_TYPE) {
             Value *value = result;
-            if (error_occured) {
-                return topframe;
-            }
+
             display(value);
             printf("\n");
         }

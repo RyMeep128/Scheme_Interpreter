@@ -334,7 +334,7 @@ Value *tokenize(bool repl_mode, bool *end_repl) {
 
 		charRead = getchar();
 	}
-    if (charRead == EOF) {
+    if (charRead == EOF && end_repl != NULL) {
         *end_repl = true;
     }
 	list = reverse(list);

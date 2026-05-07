@@ -22,18 +22,20 @@ int main(int argc, char **argv) {
     if (!repl_mode) {
         Value *list = tokenize(repl_mode, NULL);
         Value *tree = parse(list);
-        interpret(tree);
+        interpret(tree, NULL);
         tfree();
         return 0;
     } else {
         printf("REPL MODE (PRESS CTRL+D OR CTRL+C TO EXIT)\n");
         bool *end_repl = talloc(sizeof(bool));
+        Frame *topframe;
+        topframe = NULL;
         *end_repl = false;
         do {
             printf("> ");
             Value *list = tokenize(repl_mode, end_repl);
             Value *tree = parse(list);
-            interpret(tree);
+            topframe = interpret(tree, topframe);
         } while (!*end_repl);
         printf("\n");
         tfree();

@@ -48,15 +48,22 @@ void bindPrimitiveFunctions(Frame *frame) {
     bind("list", primList, frame);
 }
 
-void interpret(Value *tree) {
-    // Make parent frame
-    // Go through our entire parse tree
-    Frame *top = talloc(sizeof(Frame));
-    top->parent = NULL;
-    top->bindings = makeNull();
+Frame *interpret(Value *tree, Frame *topframe) {
 
-    // Bind primitive functions in the top frame
-    bindPrimitiveFunctions(top);
+    Frame *top;
+    if (topframe == NULL) {
+        // Make parent frame
+        // Go through our entire parse tree
+
+        top = talloc(sizeof(Frame));
+        top->parent = NULL;
+        top->bindings = makeNull();
+
+        // Bind primitive functions in the top frame
+        bindPrimitiveFunctions(top);
+    } else {
+        top = topframe;
+    }
 
     Value *cur = reverse(tree);
     while (!isNull(cur)) {
@@ -68,6 +75,7 @@ void interpret(Value *tree) {
         }
         cur = cdr(cur);
     }
+    return top;
 }
 
 bool doesSymbolExistInFrame(Value *symb, Frame *frame) {

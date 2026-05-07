@@ -103,7 +103,8 @@ bool isReservedWord(Value *symb) {
     return !strcmp(symb->s, "if") || !strcmp(symb->s, "let") ||
            !strcmp(symb->s, "quote") || !strcmp(symb->s, "lambda") ||
            !strcmp(symb->s, "define") || !strcmp(symb->s, "set!") ||
-           !strcmp(symb->s, "and") || !strcmp(symb->s, "or");
+           !strcmp(symb->s, "and") || !strcmp(symb->s, "or") ||
+           !strcmp(symb->s, "letrec");
 }
 
 /*
@@ -229,6 +230,92 @@ Value *evalLet(Value *args, Frame *frame) {
 
         curArg = cdr(curArg);
         newFrame->bindings = newBindings;
+    }
+
+    Value *result = makeNull();
+    Value *body = cdr(args);
+    while (!isNull(body)) {
+        Value *curBody = car(body);
+
+        body = cdr(body);
+        if (isNull(body)) {
+            result = eval(curBody, newFrame);
+        } else {
+            eval(curBody, newFrame);
+        }
+    }
+
+    return result;
+}
+
+
+
+Value *evalSetBang(Value *args, Frame *frame); // template needed for this function.
+Value *evalLetrec(Value *args, Frame *frame) {
+    if (length(args) < 2) {
+        evaluationError("letrec", args, NULL);
+        return NULL;
+    }
+
+    Frame *newFrame = talloc(sizeof(Frame));
+    newFrame->parent = frame;
+
+    Value *newBindings = makeNull();
+    Value *curArg = car(args);
+    newFrame->bindings = makeNull();
+
+    while (!isNull(curArg)) {
+        Value *symb = car(car(curArg));
+        newBindings = cons(cons(symb, makeNull()), newBindings); // Reserve a spot for recusion
+        newFrame->bindings = newBindings; // set up new frame to eval on
+        curArg = cdr(curArg);
+    }
+
+    if (!(curArg->type == CONS_TYPE || curArg->type == NULL_TYPE)) {
+        evaluationError("letrec", args, NULL);
+        return NULL;
+    }
+
+    while (!isNull(curArg)) {
+        if (car(curArg)->type != CONS_TYPE || length(car(curArg)) != 2) {
+            evaluationError(
+                "letrec", args,
+                "bad syntax (not an identifier and expression for a binding)");
+            return NULL;
+        }
+        Value *symb = car(car(curArg));
+        if (symb->type != SYMBOL_TYPE) {
+            evaluationError("letrec", args, "binding name is not a symbol");
+            return NULL;
+        }
+
+        if (doesSymbolExistInFrame(symb, newFrame)) {
+            evaluationError("letrec", args, "Duplicate Identifer");
+            return NULL;
+        }
+
+        if (isReservedWord(symb)) {
+            evaluationError("letrec", args,
+                            "binding name cannot be a reserved word");
+            return NULL;
+        }
+        Value *expr = car(cdr(car(curArg)));
+        Value *result = eval(expr, newFrame);
+
+        Value *curBindings = newFrame->bindings;
+        while (!isNull(curBindings)) {
+
+            if (!strcmp(car(car(curBindings))->s,
+                        symb->s)) { // Strcmp returns 0 if true
+                car(curBindings)->c.cdr = result;
+                break;
+            }
+
+            curBindings = cdr(curBindings);
+        }
+
+        curArg = cdr(curArg);
+        newFrame->bindings = curBindings;
     }
 
     Value *result = makeNull();
@@ -549,6 +636,8 @@ Value *eval(Value *expr, Frame *frame) {
                 return NULL;
             }
             result = evalDefine(args, frame);
+        } else if (first->type == SYMBOL_TYPE && !strcmp(first->s, "letrec")) {
+            result = evalLetrec(args, frame);
         }
 
         // ... other special forms here ...

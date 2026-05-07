@@ -276,6 +276,7 @@ Value *evalLetrec(Value *args, Frame *frame) {
         return NULL;
     }
 
+    curArg = car(args);
     while (!isNull(curArg)) {
         if (car(curArg)->type != CONS_TYPE || length(car(curArg)) != 2) {
             evaluationError(
@@ -288,12 +289,6 @@ Value *evalLetrec(Value *args, Frame *frame) {
             evaluationError("letrec", args, "binding name is not a symbol");
             return NULL;
         }
-
-        if (doesSymbolExistInFrame(symb, newFrame)) {
-            evaluationError("letrec", args, "Duplicate Identifer");
-            return NULL;
-        }
-
         if (isReservedWord(symb)) {
             evaluationError("letrec", args,
                             "binding name cannot be a reserved word");
@@ -301,21 +296,16 @@ Value *evalLetrec(Value *args, Frame *frame) {
         }
         Value *expr = car(cdr(car(curArg)));
         Value *result = eval(expr, newFrame);
-
         Value *curBindings = newFrame->bindings;
         while (!isNull(curBindings)) {
-
             if (!strcmp(car(car(curBindings))->s,
                         symb->s)) { // Strcmp returns 0 if true
                 car(curBindings)->c.cdr = result;
                 break;
             }
-
             curBindings = cdr(curBindings);
         }
-
         curArg = cdr(curArg);
-        newFrame->bindings = curBindings;
     }
 
     Value *result = makeNull();

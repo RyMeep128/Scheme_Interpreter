@@ -20,6 +20,13 @@ Value *makeBool(bool b) {
     return v;
 }
 
+Value *makeInt(int i) {
+    Value *v = talloc(sizeof(Value));
+    v->type = INT_TYPE;
+    v->i = i;
+    return v;
+}
+
 /*
  * Allocates and returns an empty list node represented as a Value with type
  * NULL_TYPE.

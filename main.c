@@ -1,7 +1,7 @@
 
+#include <stdbool.h>
 #include <stdio.h>
 #include <string.h>
-#include <stdbool.h>
 
 #include "interpreter.h"
 #include "parser.h"
@@ -23,8 +23,7 @@ int main(int argc, char **argv) {
         Value *list = tokenize(repl_mode, NULL);
         Value *tree = parse(list);
         interpret(tree, NULL);
-        tfree();
-        return 0;
+        texit(0);
     } else {
         printf("REPL MODE (PRESS CTRL+D OR CTRL+C TO EXIT)\n");
         bool *end_repl = talloc(sizeof(bool));
@@ -38,7 +37,6 @@ int main(int argc, char **argv) {
             topframe = interpret(tree, topframe);
         } while (!*end_repl);
         printf("\n");
-        tfree();
-        return -1;
+        texit(0);
     }
 }

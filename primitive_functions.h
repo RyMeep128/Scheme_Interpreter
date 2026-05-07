@@ -31,4 +31,7 @@ Value *primDisplay(Value *args);
 Value *primNewline(Value *args);
 Value *primList(Value *args);
 
+Value *primTrueEq(Value *args);
+Value *primZero(Value *args);
+
 #endif

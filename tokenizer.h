@@ -6,7 +6,7 @@
 #ifndef TOKENIZER_H
 #define TOKENIZER_H
 
-Value *tokenize(bool repl_mode, bool *end_repl);
+Value *tokenize(bool *end_repl);
 void displayTokens(Value *list);
 
 

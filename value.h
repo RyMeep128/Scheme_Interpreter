@@ -3,6 +3,9 @@
 #ifndef VALUE_H
 #define VALUE_H
 
+extern bool repl_mode;
+extern bool error_occured;
+
 typedef enum {
     PTR_TYPE,
     INT_TYPE,

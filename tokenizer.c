@@ -9,6 +9,15 @@
 #include <stdio.h>
 #include <string.h>
 
+
+void handleError(int errorCode) {
+    if (repl_mode) {
+        error_occured = true;
+    } else {
+        texit(errorCode);
+    }
+}
+
 /*
  * Determines whether a character is a tokenizer delimiter.
  * Delimiters include whitespace, semicolons, parentheses, double quotes,
@@ -65,15 +74,18 @@ Value *tokenizeNumber(char charRead) {
 	buff[1] = '\0';
 
 	while (!isDelimiter(charRead) && charRead != EOF) {
+        if (error_occured) {
+            return NULL;
+        }
 		if (isDigit(charRead)) {
             push(str, charRead);
 		} else if (charRead == '+' || charRead == '-') {
 			if (haveSeenLeading) {
 				printf("read-syntax: Invalid Syntax, multiple + or -\n");
-				texit(-1);
+				handleError(-1);
 			}else if(str->size != 0){
 				printf("read-syntax: Invalid Syntax, can not have +/- in the middle of a number\n");
-				texit(-1);
+				handleError(-1);
 			}
 			haveSeenLeading = true;
 
@@ -84,13 +96,13 @@ Value *tokenizeNumber(char charRead) {
 				push(str, charRead);
 			} else {
 				printf("read-syntax: Invalid Syntax, not a number\n");
-				texit(-1);
+				handleError(-1);
 			}
 
 		} else if (charRead == '.') {
 			if (haveSeenDot) {
 				printf("read-syntax: Invalid Syntax, multiple \".\"\n");
-				texit(-1);
+				handleError(-1);
 			}
 			haveSeenDot = true;
 			char lookAhead = charErrorCheck();
@@ -98,16 +110,17 @@ Value *tokenizeNumber(char charRead) {
 				push(str, charRead);
 			} else {
 				printf("read-syntax: illegal use of `.`\n");
-				texit(-1);
+				handleError(-1);
 			}
 			ungetc(lookAhead,stdin);
 		} else {
 			printf("read-syntax: illegal number character %c\n", charRead);
-			texit(-1);
+			handleError(-1);
 		}
 
 		charRead = charErrorCheck();
 	}
+
 
 	ungetc(charRead, stdin); // Put back the delimiter
 
@@ -139,7 +152,7 @@ Value *tokenizeBoolean(void) {
 	char nextChar = getchar();
 	if (!isDelimiter(nextChar)) {
 		printf("read-syntax: bad syntax `#%c%c`\n", charRead, nextChar);
-		texit(-1);
+		handleError(-1);
 	}
 	ungetc(nextChar, stdin);
 
@@ -154,8 +167,11 @@ Value *tokenizeBoolean(void) {
 			break;
 		default:
 			printf("read-syntax: bad syntax `#%c`\n", charRead);
-			texit(-1);
+			handleError(-1);
 	}
+    if (error_occured) {
+        return NULL;
+    }
 
 	return newToken;
 }
@@ -207,9 +223,12 @@ Value *tokenizeString(void) {
 
 
 	while (charRead != '"') {
+        if (error_occured) {
+            return NULL;
+        }
 		if (charRead == EOF) {
 			printf("read-syntax: String: %s, was unclosed!\n", newToken->s);
-			texit(-1);
+			handleError(-1);
 		}
 
 		if (charRead == '\\') {
@@ -270,7 +289,7 @@ void removeComment(void) {
  * @returns A linked list of token Values terminated by NULL_TYPE.
  * @exception Prints a syntax error and exits if illegal input is encountered.
  */
-Value *tokenize(bool repl_mode, bool *end_repl) {
+Value *tokenize(bool *end_repl) {
 	Value *list = makeNull();
 
 	char charRead;
@@ -278,6 +297,9 @@ Value *tokenize(bool repl_mode, bool *end_repl) {
 	int depth = 0;
 
 	while (charRead != EOF || (repl_mode && (depth == 0) && charRead == '\n')) {
+        if (error_occured) {
+            return NULL;
+        }
 		if (charRead == ';') { //COMMENTS
 			removeComment();
 		} else if (charRead == '#') { //BOOLS
@@ -324,7 +346,7 @@ Value *tokenize(bool repl_mode, bool *end_repl) {
 			list = cons(newToken, list);
 		} else if (!isDelimiter(charRead)){
 			printf("read-syntax: illegal use of %c\n", charRead);
-			texit(-1);
+			handleError(-1);
 		}
         if (charRead == '\n' && repl_mode) {
             if (depth == 0)

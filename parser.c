@@ -7,6 +7,14 @@
 #include <stdio.h>
 #include <string.h>
 
+void handleErrorParser(int errorCode) {
+    if (repl_mode) {
+        error_occured = true;
+    } else {
+        texit(errorCode);
+    }
+}
+
 /*
  * Determines whether the given token is an open parenthesis token.
  * @param token  Pointer to the Value being checked.
@@ -28,7 +36,7 @@ Value *expandQuotes(Value *tree) {
 
                 if (curArgs->type != CONS_TYPE) {
                     printf("Syntax error: quote missing expression\n");
-                    texit(-1);
+                    handleErrorParser(-1);
                 }
 
                 Value *quotedExpr = expandQuotes(car(curArgs));
@@ -108,7 +116,7 @@ Value *addToParseTree(Value *tree, int *depth, Value *token) {
 
         if (!foundOpenParen) {
             printf("Syntax error: too many close parentheses\n");
-            texit(-1);
+            handleErrorParser(-1);
         }
 
         tree = cons(subTree, tree);
@@ -134,6 +142,9 @@ Value *parse(Value *tokens) {
     assert(current != NULL && "Error (parse): null pointer");
 
     while (!isNull(current)) {
+        if (error_occured) {
+            return NULL;
+        }
         Value *token = car(current);
         tree = addToParseTree(tree, &depth, token);
         current = cdr(current);
@@ -146,9 +157,12 @@ Value *parse(Value *tokens) {
         if (depth < 0) {
             printf("Syntax error: too many close parentheses\n");
         }
-        texit(-1);
+        handleErrorParser(-1);
     }
 
+    if (error_occured) {
+        return NULL;
+    }
     tree = reverse(tree);
 
     tree = expandQuotes(tree);

@@ -1,7 +1,11 @@
 
-#include <stdio.h>
-#include <string.h>
+// This define must remain to enable fileno as it is an exteded feature
+// of ISO C. Since it enables feature in stdio.h define must be above it
+#define _POSIX_C_SOURCE 200809L
+
 #include <stdbool.h>
+#include <unistd.h>
+#include <stdio.h>
 
 #include "interpreter.h"
 #include "parser.h"
@@ -9,18 +13,19 @@
 #include "tokenizer.h"
 #include "value.h"
 
-int main(int argc, char **argv) {
 
-    bool repl_mode = false;
+bool repl_mode = false; // GLOBAL VERAIBLE
+bool error_occured = false;
 
-    if (argc > 1) {
-        if (strcmp(argv[1], "repl") == 0) {
-            repl_mode = true;
-        }
+int main(void) {
+
+
+    if (isatty(fileno(stdin))) {
+        repl_mode = true;
     }
 
     if (!repl_mode) {
-        Value *list = tokenize(repl_mode, NULL);
+        Value *list = tokenize(NULL);
         Value *tree = parse(list);
         interpret(tree, NULL);
         tfree();
@@ -33,9 +38,15 @@ int main(int argc, char **argv) {
         *end_repl = false;
         do {
             printf("> ");
-            Value *list = tokenize(repl_mode, end_repl);
-            Value *tree = parse(list);
-            topframe = interpret(tree, topframe);
+            Value *list = tokenize(end_repl);
+            Value *tree;
+            if (!error_occured) {
+                tree = parse(list);
+            }
+            if (!error_occured) {
+                topframe = interpret(tree, topframe);
+            }
+            error_occured = false;
         } while (!*end_repl);
         printf("\n");
         tfree();

@@ -70,6 +70,9 @@ Frame *interpret(Value *tree, Frame *topframe) {
         Value *result = eval(car(cur), top);
         if (result->type != VOID_TYPE) {
             Value *value = result;
+            if (error_occured) {
+                return topframe;
+            }
             display(value);
             printf("\n");
         }
@@ -123,7 +126,11 @@ void evaluationError(char *type, Value *expr, char *error) {
         display(expr);
         printf("\n");
     }
-    texit(-1);
+    if (repl_mode) {
+        error_occured = true;
+    } else {
+        texit(-1);
+    }
 }
 
 Value *lookUpSymbol(Value *symb, Frame *frame) {
@@ -173,6 +180,7 @@ Value *evalIf(Value *args, Frame *frame) {
 Value *evalLet(Value *args, Frame *frame) {
     if (length(args) < 2) {
         evaluationError("let", args, NULL);
+        return NULL;
     }
 
     Frame *newFrame = talloc(sizeof(Frame));
@@ -184,6 +192,7 @@ Value *evalLet(Value *args, Frame *frame) {
 
     if (!(curArg->type == CONS_TYPE || curArg->type == NULL_TYPE)) {
         evaluationError("let", args, NULL);
+        return NULL;
     }
 
     while (!isNull(curArg)) {
@@ -191,19 +200,23 @@ Value *evalLet(Value *args, Frame *frame) {
             evaluationError(
                 "let", args,
                 "bad syntax (not an identifier and expression for a binding)");
+            return NULL;
         }
         Value *symb = car(car(curArg));
         if (symb->type != SYMBOL_TYPE) {
             evaluationError("let", args, "binding name is not a symbol");
+            return NULL;
         }
 
         if (doesSymbolExistInFrame(symb, newFrame)) {
             evaluationError("let", args, "Duplicate Identifer");
+            return NULL;
         }
 
         if (isReservedWord(symb)) {
             evaluationError("let", args,
                             "binding name cannot be a reserved word");
+            return NULL;
         }
 
         Value *expr = car(cdr(car(curArg)));
@@ -235,6 +248,7 @@ Value *evalLet(Value *args, Frame *frame) {
 Value *evalLambda(Value *args, Frame *parent) {
     if (length(args) < 2) {
         evaluationError("lambda", args, "expected parameters and body");
+        return NULL;
     }
     Value *closure = talloc(sizeof(Value));
     Value *params = car(args);
@@ -245,12 +259,14 @@ Value *evalLambda(Value *args, Frame *parent) {
             "lambda", args,
             "missing procedure expression\n probably originally (), which is "
             "an illegal empty application in: (#<procedure>)");
+        return NULL;
     }
 
     if (params->type != CONS_TYPE && params->type != SYMBOL_TYPE &&
         params->type != NULL_TYPE) {
         evaluationError("lambda", args,
                         "formal parameter list is not a proper list");
+        return NULL;
     }
 
     closure->type = CLOSURE_TYPE;
@@ -262,6 +278,7 @@ Value *evalLambda(Value *args, Frame *parent) {
         if (isReservedWord(params)) {
             evaluationError("lambda", args,
                             "formal parameter cannot be a reserved word");
+            return NULL;
         }
 
         closure->type = VARIADIC_LAMBDA_TYPE;
@@ -277,17 +294,20 @@ Value *evalLambda(Value *args, Frame *parent) {
         }
         if (curParam->type != SYMBOL_TYPE) {
             evaluationError("lambda", args, "formal parameter is not a symbol");
+            return NULL;
         }
 
         if (isReservedWord(curParam)) {
             evaluationError("lambda", args,
                             "formal parameter cannot be a reserved word");
+            return NULL;
         }
 
         Value *seen = paramNames;
         while (!isNull(seen)) {
             if (!strcmp(car(seen)->s, curParam->s)) {
                 evaluationError("lambda", args, "Duplicate Identifier");
+                return NULL;
             }
             seen = cdr(seen);
         }
@@ -305,16 +325,19 @@ Value *evalDefine(Value *args, Frame *frame) {
     if (frame->parent != NULL) {
         evaluationError("define", args,
                         "\'define\' is not being used at the top level");
+        return NULL;
     } else {
         Value *symb = car(args);
 
         if (symb->type != SYMBOL_TYPE) {
             evaluationError("define", args, "binding name is not a symbol");
+            return NULL;
         }
 
         if (isReservedWord(symb)) {
             evaluationError("define", args,
                             "binding name cannot be a reserved word");
+            return NULL;
         }
 
         Value *result = eval(car(cdr(args)), frame);
@@ -335,6 +358,7 @@ Value *evalDefine(Value *args, Frame *frame) {
 Value *evalSetBang(Value *args, Frame *frame) {
     if (length(args) != 2) {
         evaluationError("set!", args, "expected 2 arguments");
+        return NULL;
     }
 
     // do some more validation
@@ -343,10 +367,12 @@ Value *evalSetBang(Value *args, Frame *frame) {
 
     if (symb->type != SYMBOL_TYPE) {
         evaluationError("set!", args, "first argument is not a symbol");
+        return NULL;
     }
 
     if (!doesSymbolExistInFrame(symb, frame)) {
         evaluationError("set!", args, "symbol is not defined");
+        return NULL;
     }
 
     // Everything is good to go, set the value via the define function
@@ -374,6 +400,7 @@ Value *applyVariadic(Value *function, Value *args) {
     if (formalParams->type != SYMBOL_TYPE) {
         evaluationError("apply", formalParams,
                         "variadic lambda parameter must be a symbol");
+        return NULL;
     }
 
     Value *binding = cons(formalParams, args);
@@ -383,6 +410,9 @@ Value *applyVariadic(Value *function, Value *args) {
 }
 
 Value *apply(Value *function, Value *args) {
+    if (error_occured) {
+        return NULL;
+    }
     if (function->type == PRIMITIVE_TYPE) {
         return (function->pf)(args);
     }
@@ -391,6 +421,7 @@ Value *apply(Value *function, Value *args) {
         function->type != VARIADIC_LAMBDA_TYPE) {
         evaluationError("apply", cons(function, args),
                         "first element is not a function");
+        return NULL;
     }
 
     if (function->type == VARIADIC_LAMBDA_TYPE) {
@@ -406,6 +437,7 @@ Value *apply(Value *function, Value *args) {
         evaluationError(
             "Arity Mismatch", formalParams,
             "Number of arguments given do not match the formal parameter list");
+        return NULL;
     }
 
     Value *bindings = makeNull();
@@ -487,12 +519,14 @@ Value *eval(Value *expr, Frame *frame) {
                        "`if test cons alt`, but %i args were found.\n",
                        exprLength - 1);
                 evaluationError("if", expr, NULL);
+                return NULL;
             } else {
                 result = evalIf(args, frame);
             }
         } else if (first->type == SYMBOL_TYPE && !strcmp(first->s, "quote")) {
             if (exprLength != 2) {
                 evaluationError("quote", expr, NULL);
+                return NULL;
             }
             result = car(args);
         } else if (first->type == SYMBOL_TYPE && !strcmp(first->s, "let")) {
@@ -510,6 +544,7 @@ Value *eval(Value *expr, Frame *frame) {
                 evaluationError("define", expr,
                                 "use of \'define\' does not match \'(define "
                                 "var expr)\' syntax");
+                return NULL;
             }
             result = evalDefine(args, frame);
         }
@@ -535,6 +570,7 @@ Value *eval(Value *expr, Frame *frame) {
             "eval", expr,
             "missing procedure expression\n probably originally (), which is "
             "an illegal empty application in: (#<procedure>)");
+        return NULL;
         break;
     case VOID_TYPE:
         break;

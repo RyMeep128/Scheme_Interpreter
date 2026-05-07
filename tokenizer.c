@@ -204,7 +204,7 @@ Value *tokenizeString(void) {
 
 	Vector *str = talloc(sizeof(Vector));
     init(str, 8);
-    
+
 
 	while (charRead != '"') {
 		if (charRead == EOF) {
@@ -216,20 +216,20 @@ Value *tokenizeString(void) {
 			char lookAhead = getchar();
 			switch(lookAhead){
 				case 'n':
-					push(str, '\n');	
-					break;			
+					push(str, '\n');
+					break;
 				case 't':
-					push(str, '\t');	
-					break;			
+					push(str, '\t');
+					break;
 				case '"':
-					push(str, '\"');	
-					break;			
+					push(str, '\"');
+					break;
 				case '\'':
-					push(str, '\'');	
-					break;			
+					push(str, '\'');
+					break;
 				case '\\':
-					push(str, '\\');	
-					break;							
+					push(str, '\\');
+					break;
 				default:
 					push(str, charRead);
 					ungetc(lookAhead,stdin);
@@ -239,7 +239,7 @@ Value *tokenizeString(void) {
 			push(str, charRead);
 		}
 
-        
+
 		charRead = getchar();
 	}
     push(str, '\0');
@@ -270,20 +270,20 @@ void removeComment(void) {
  * @returns A linked list of token Values terminated by NULL_TYPE.
  * @exception Prints a syntax error and exits if illegal input is encountered.
  */
-Value *tokenize(void) {
+Value *tokenize(bool repl_mode, bool *end_repl) {
 	Value *list = makeNull();
 
 	char charRead;
 	charRead = getchar();
-	
+	int depth = 0;
 
-	while (charRead != EOF) {
+	while (charRead != EOF || (repl_mode && (depth == 0) && charRead == '\n')) {
 		if (charRead == ';') { //COMMENTS
 			removeComment();
 		} else if (charRead == '#') { //BOOLS
 			list = cons(tokenizeBoolean(), list);
 
-		} else if (strchr(".+-1234567890", charRead) != NULL) { //NUMBERS 
+		} else if (strchr(".+-1234567890", charRead) != NULL) { //NUMBERS
             if (charRead == '+' || charRead == '-') { // Is + or -
             	char lookAhead = getchar();
 				if(isDelimiter(lookAhead)){ //Look ahead and check
@@ -297,7 +297,7 @@ Value *tokenize(void) {
 			    list = cons(tokenizeNumber(charRead), list);
             }
 		//End NUMBERS
-		} else if (charRead == '"') {	
+		} else if (charRead == '"') {
 			list = cons(tokenizeString(), list);
 		} else if (charRead == '\'') {
 			Value *newToken = talloc(sizeof(Value));
@@ -309,12 +309,14 @@ Value *tokenize(void) {
 				   (strchr("!$%&*/:<=>?~_^", charRead) != NULL)) {
 			list = cons(tokenizeIdentifier(charRead), list);
 		} else if (charRead == '(') {
+            depth++;
 			Value *newToken = talloc(sizeof(Value));
 			newToken->s = talloc(sizeof(char) * 2);
 			newToken->type = OPEN_TYPE;
 			strcpy(newToken->s, "(");
 			list = cons(newToken, list);
 		} else if (charRead == ')') {
+            depth--;
 			Value *newToken = talloc(sizeof(Value));
 			newToken->s = talloc(sizeof(char) * 2);
 			newToken->type = CLOSE_TYPE;
@@ -324,10 +326,17 @@ Value *tokenize(void) {
 			printf("read-syntax: illegal use of %c\n", charRead);
 			texit(-1);
 		}
+        if (charRead == '\n' && repl_mode) {
+            if (depth == 0)
+                break;
+            printf(". ");
+        }
 
 		charRead = getchar();
 	}
-
+    if (charRead == EOF) {
+        *end_repl = true;
+    }
 	list = reverse(list);
 	return list;
 }

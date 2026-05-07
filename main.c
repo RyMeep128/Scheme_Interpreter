@@ -1,5 +1,4 @@
 
-<<<<<<< HEAD
 // This define must remain to enable fileno as it is an exteded feature
 // of ISO C. Since it enables feature in stdio.h define must be above it
 #define _POSIX_C_SOURCE 200809L
@@ -7,11 +6,6 @@
 #include <stdbool.h>
 #include <unistd.h>
 #include <stdio.h>
-=======
-#include <stdbool.h>
-#include <stdio.h>
-#include <string.h>
->>>>>>> 681ff68fdb24dc2e1006a9c14b1e47a0939f46fb
 
 #include "interpreter.h"
 #include "parser.h"

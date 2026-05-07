@@ -13,6 +13,13 @@ Value *voidValue(void) {
     return result;
 }
 
+Value *makeBool(bool b) {
+    Value *v = talloc(sizeof(Value));
+    v->type = BOOL_TYPE;
+    v->b = b;
+    return v;
+}
+
 /*
  * Allocates and returns an empty list node represented as a Value with type
  * NULL_TYPE.

@@ -89,7 +89,8 @@ bool doesSymbolExistInFrame(Value *symb, Frame *frame) {
 bool isReservedWord(Value *symb) {
     return !strcmp(symb->s, "if") || !strcmp(symb->s, "let") ||
            !strcmp(symb->s, "quote") || !strcmp(symb->s, "lambda") ||
-           !strcmp(symb->s, "define") || !strcmp(symb->s, "set!");
+           !strcmp(symb->s, "define") || !strcmp(symb->s, "set!") ||
+           !strcmp(symb->s, "and") || !strcmp(symb->s, "or");
 }
 
 /*
@@ -416,6 +417,40 @@ Value *apply(Value *function, Value *args) {
     return applyBody(body, newFrame);
 }
 
+Value *evalAnd(Value *args, Frame *frame) {
+    if (length(args) == 0) {
+        return makeBool(true);
+    }
+
+    Value *curArg;
+    while (!isNull(args)) {
+        curArg = car(args);
+        if (eval(curArg, frame)->b == false) {
+            return makeBool(false);
+        }
+        args = cdr(args);
+    }
+
+    return makeBool(true);
+}
+
+Value *evalOr(Value *args, Frame *frame) {
+    if (length(args) == 0) {
+        return makeBool(false);
+    }
+
+    Value *curArg;
+    while (!isNull(args)) {
+        curArg = car(args);
+        if (eval(curArg, frame)->b == true) {
+            return makeBool(true);
+        }
+        args = cdr(args);
+    }
+
+    return makeBool(false);
+}
+
 Value *eval(Value *expr, Frame *frame) {
     assert(expr != NULL && "Error (eval): null pointer");
     Value *result = makeNull();
@@ -458,6 +493,10 @@ Value *eval(Value *expr, Frame *frame) {
             result = evalLambda(args, frame);
         } else if (first->type == SYMBOL_TYPE && !strcmp(first->s, "set!")) {
             result = evalSetBang(args, frame);
+        } else if (first->type == SYMBOL_TYPE && !strcmp(first->s, "and")) {
+            result = evalAnd(args, frame);
+        } else if (first->type == SYMBOL_TYPE && !strcmp(first->s, "or")) {
+            result = evalOr(args, frame);
         } else if (first->type == SYMBOL_TYPE && !strcmp(first->s, "define")) {
             if (exprLength != 3) {
                 evaluationError("define", expr,

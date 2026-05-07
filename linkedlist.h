@@ -6,6 +6,8 @@
 
 Value *voidValue(void);
 
+Value *makeBool(bool b);
+
 /*
  * Allocates and returns an empty list node represented as a Value with type
  * NULL_TYPE.

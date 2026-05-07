@@ -46,6 +46,8 @@ void bindPrimitiveFunctions(Frame *frame) {
     bind("display", primDisplay, frame);
     bind("newline", primNewline, frame);
     bind("list", primList, frame);
+    bind("eq?", primTrueEq, frame);
+    bind("zero?", primZero, frame);
 }
 
 Frame *interpret(Value *tree, Frame *topframe) {

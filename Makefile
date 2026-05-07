@@ -14,7 +14,7 @@ parser: main_parse.o tokenizer.o $(COMMON_OBJS)
 	$(CC) $(CFLAGS) $^ -o $@
 
 interpreter: main.c tokenizer.o $(COMMON_OBJS)
-	$(CC) $(CFLAGS) $^ -o $@
+	$(CC) $(CFLAGS) -lc $^ -o $@
 
 
 memtest-tokenizer: tokenizer

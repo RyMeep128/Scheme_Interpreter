@@ -499,3 +499,73 @@ Value *primNewline(Value *args) {
 }
 
 Value *primList(Value *args) { return args; }
+
+Value *primTrueEq(Value *args) {
+    checkArity(args, 2, "eq?");
+    Value *result = makeNull();
+    result->type = BOOL_TYPE;
+    result->b = true;
+
+    Value *first = car(args);
+    Value *second = car(cdr(args));
+
+    if (first->type != second->type) {
+        result->b = false;
+        return result;
+    }
+
+    switch (car(args)->type) {
+    case INT_TYPE:
+        if (first->i != second->i) {
+            result->b = false;
+        }
+        break;
+    case DOUBLE_TYPE:
+        if (first->d != second->d) {
+            result->b = false;
+        }
+        break;
+    case BOOL_TYPE:
+        if (first->b != second->b) {
+            result->b = false;
+        }
+        break;
+    case SYMBOL_TYPE:
+        if (strcmp(first->s, second->s) != 0) {
+            result->b = false;
+        }
+        break;
+    case NULL_TYPE:
+        // Will they always be equal?
+        result->b = true;
+        break;
+    case CLOSURE_TYPE:
+        if (first != second) {
+            result->b = false;
+        }
+        break;
+    default:
+        if (first != second) {
+            result->b = false;
+        }
+        break;
+    }
+
+    return result;
+}
+
+Value *primZero(Value *args) {
+    checkArity(args, 1, "zero?");
+
+    Value *result = makeNull();
+    result->type = BOOL_TYPE;
+    result->b = true;
+
+    Value *send = cons(makeInt(0), args);
+
+    if (primEqual(send)->b == false) {
+        result->b = false;
+    }
+
+    return result;
+}

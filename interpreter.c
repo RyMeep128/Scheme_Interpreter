@@ -250,7 +250,6 @@ Value *evalLet(Value *args, Frame *frame) {
 
 
 
-Value *evalSetBang(Value *args, Frame *frame); // template needed for this function.
 Value *evalLetrec(Value *args, Frame *frame) {
     if (length(args) < 2) {
         evaluationError("letrec", args, NULL);

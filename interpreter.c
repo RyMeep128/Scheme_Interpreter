@@ -248,8 +248,6 @@ Value *evalLet(Value *args, Frame *frame) {
     return result;
 }
 
-
-
 Value *evalLetrec(Value *args, Frame *frame) {
     if (length(args) < 2) {
         evaluationError("letrec", args, NULL);
@@ -265,7 +263,8 @@ Value *evalLetrec(Value *args, Frame *frame) {
 
     while (!isNull(curArg)) {
         Value *symb = car(car(curArg));
-        newBindings = cons(cons(symb, makeNull()), newBindings); // Reserve a spot for recusion
+        newBindings = cons(cons(symb, makeNull()),
+                           newBindings);  // Reserve a spot for recusion
         newFrame->bindings = newBindings; // set up new frame to eval on
         curArg = cdr(curArg);
     }
@@ -442,19 +441,41 @@ Value *evalSetBang(Value *args, Frame *frame) {
     // do some more validation
 
     Value *symb = car(args);
+    Value *val = eval(car(cdr(args)), frame);
 
     if (symb->type != SYMBOL_TYPE) {
         evaluationError("set!", args, "first argument is not a symbol");
         return NULL;
     }
 
-    if (!doesSymbolExistInFrame(symb, frame)) {
-        evaluationError("set!", args, "symbol is not defined");
+    Value *result = makeNull();
+    result = lookUpSymbol(symb, frame);
+    // No need to check result, if symbol is not found, it should error out
+    switch (result->type) {
+    case INT_TYPE:
+        result->i = val->i;
+        break;
+    case BOOL_TYPE:
+        result->b = val->b;
+        break;
+    case STR_TYPE:
+        result->s = val->s;
+        break;
+    case CONS_TYPE:
+        result->c = val->c;
+        break;
+    case CLOSURE_TYPE:
+    case VARIADIC_LAMBDA_TYPE:
+        result->cl = val->cl;
+        break;
+    case PRIMITIVE_TYPE:
+        result->pf = val->pf;
+        break;
+    default:
+        evaluationError("set!", args, "cannot set value of this type");
         return NULL;
     }
-
-    // Everything is good to go, set the value via the define function
-    return evalDefine(args, frame);
+    return voidValue();
 }
 
 Value *applyBody(Value *body, Frame *newFrame) {

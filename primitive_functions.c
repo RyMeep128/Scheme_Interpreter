@@ -483,7 +483,8 @@ Value *primDisplay(Value *args) {
     Value *result = makeNull();
     result->type = VOID_TYPE;
 
-    display(args);
+    display(car(args));
+    printf("\n");
     return result;
 }
 

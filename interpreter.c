@@ -146,6 +146,7 @@ Value *lookUpSymbol(Value *symb, Frame *frame) {
 
             if (!strcmp(car(car(curBindings))->s,
                         symb->s)) { // Strcmp returns 0 if true
+                // In lookUpSymbol, before returning:
                 return cdr(car(curBindings));
             }
 
@@ -298,7 +299,9 @@ Value *evalLetrec(Value *args, Frame *frame) {
         while (!isNull(curBindings)) {
             if (!strcmp(car(car(curBindings))->s,
                         symb->s)) { // Strcmp returns 0 if true
-                car(curBindings)->c.cdr = result;
+                Value *freshVal = talloc(sizeof(Value));
+                *freshVal = *result;
+                car(curBindings)->c.cdr = freshVal;
                 break;
             }
             curBindings = cdr(curBindings);
@@ -437,47 +440,18 @@ Value *evalSetBang(Value *args, Frame *frame) {
         evaluationError("set!", args, "expected 2 arguments");
         return NULL;
     }
-
-    // do some more validation
-
     Value *symb = car(args);
     Value *val = eval(car(cdr(args)), frame);
-
     if (symb->type != SYMBOL_TYPE) {
         evaluationError("set!", args, "first argument is not a symbol");
         return NULL;
     }
 
-    Value *result = makeNull();
-    result = lookUpSymbol(symb, frame);
-    // No need to check result, if symbol is not found, it should error out
-    switch (result->type) {
-    case INT_TYPE:
-        result->i = val->i;
-        break;
-    case BOOL_TYPE:
-        result->b = val->b;
-        break;
-    case STR_TYPE:
-        result->s = val->s;
-        break;
-    case CONS_TYPE:
-        result->c = val->c;
-        break;
-    case CLOSURE_TYPE:
-    case VARIADIC_LAMBDA_TYPE:
-        result->cl = val->cl;
-        break;
-    case PRIMITIVE_TYPE:
-        result->pf = val->pf;
-        break;
-    default:
-        evaluationError("set!", args, "cannot set value of this type");
-        return NULL;
-    }
+    Value *result = lookUpSymbol(symb, frame);
+    // Copy the entire value including type
+    *result = *val;
     return voidValue();
 }
-
 Value *applyBody(Value *body, Frame *newFrame) {
     Value *result = makeNull();
     Value *curBody;
@@ -542,17 +516,19 @@ Value *apply(Value *function, Value *args) {
     Value *bindings = makeNull();
     Value *curArg;
     Value *curFormal;
-
+    // YOU KNOW. I DIDN'T EXPECT MY PROBLEM TO BE FROM HERE!!!
+    // FIXED BUT FOREVER BRAIN DAMAGED - TANNER
     while (!isNull(args)) {
         curArg = car(args);
         curFormal = car(formalParams);
-        Value *consCell = cons(curFormal, curArg);
+        Value *freshVal = talloc(sizeof(Value));
+        *freshVal = *curArg;
+        Value *consCell = cons(curFormal, freshVal);
         bindings = cons(consCell, bindings);
         args = cdr(args);
         formalParams = cdr(formalParams);
     }
     newFrame->bindings = bindings;
-
     return applyBody(body, newFrame);
 }
 

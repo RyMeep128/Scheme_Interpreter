@@ -25,7 +25,7 @@ int main(void) {
     }
 
     if (!repl_mode) {
-        Value *list = tokenize(NULL);
+        Value *list = tokenize(NULL, stdin);
         Value *tree = parse(list);
         interpret(tree, NULL);
         texit(0);
@@ -37,7 +37,7 @@ int main(void) {
         *end_repl = false;
         do {
             printf("> ");
-            Value *list = tokenize(end_repl);
+            Value *list = tokenize(end_repl, stdin);
             Value *tree;
             if (!error_occured) {
                 tree = parse(list);

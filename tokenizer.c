@@ -9,6 +9,7 @@
 #include <stdio.h>
 #include <string.h>
 
+FILE *stream;
 
 void handleError(int errorCode) {
     if (repl_mode) {
@@ -44,12 +45,12 @@ bool isDigit(char c) { return strchr("0123456789", c) != NULL; }
 
 /*
  * Reads one character from standard input and returns it as a char.
- * This is used as a thin wrapper around getchar().
+ * This is used as a thin wrapper around getc(stream).
  * @param None.
  * @returns The next character read from stdin, cast to char.
  */
 char charErrorCheck(void) {
-	int val = getchar();
+	int val = getc(stream);
 	return (char)val;
 }
 
@@ -92,7 +93,7 @@ Value *tokenizeNumber(char charRead) {
 			// Look ahead and make sure there is a number
 			char lookAhead = charErrorCheck();
 			if (isDigit(lookAhead) || lookAhead == '.') {
-				ungetc(lookAhead, stdin);
+				ungetc(lookAhead, stream);
 				push(str, charRead);
 			} else {
 				printf("read-syntax: Invalid Syntax, not a number\n");
@@ -122,7 +123,7 @@ Value *tokenizeNumber(char charRead) {
 	}
 
 
-	ungetc(charRead, stdin); // Put back the delimiter
+	ungetc(charRead, stream); // Put back the delimiter
 
 	if (haveSeenDot) { // Is it a float?
 		newToken->type = DOUBLE_TYPE;
@@ -148,13 +149,13 @@ Value *tokenizeNumber(char charRead) {
 Value *tokenizeBoolean(void) {
 	Value *newToken = talloc(sizeof(Value));
 	newToken->type = BOOL_TYPE;
-	char charRead = getchar();
-	char nextChar = getchar();
+	char charRead = getc(stream);
+	char nextChar = getc(stream);
 	if (!isDelimiter(nextChar)) {
 		printf("read-syntax: bad syntax `#%c%c`\n", charRead, nextChar);
 		handleError(-1);
 	}
-	ungetc(nextChar, stdin);
+	ungetc(nextChar, stream);
 
 	switch (charRead) {
 		case 'T':
@@ -185,7 +186,7 @@ Value *tokenizeBoolean(void) {
  */
 Value *tokenizeIdentifier(char first) {
 	Value *newToken = talloc(sizeof(Value));
-	char charRead = getchar();
+	char charRead = getc(stream);
 
 	newToken->type = SYMBOL_TYPE;
 
@@ -195,12 +196,12 @@ Value *tokenizeIdentifier(char first) {
 
 	while (!isDelimiter(charRead) && charRead != EOF) {
         push(str, charRead);
-		charRead = getchar();
+		charRead = getc(stream);
 	}
     push(str, '\0');
     newToken->s = str->data;
 
-	ungetc(charRead, stdin);
+	ungetc(charRead, stream);
 	return newToken;
 }
 
@@ -214,7 +215,7 @@ Value *tokenizeIdentifier(char first) {
  */
 Value *tokenizeString(void) {
 	Value *newToken = talloc(sizeof(Value));
-	char charRead = getchar();
+	char charRead = getc(stream);
 
 	newToken->type = STR_TYPE;
 
@@ -232,7 +233,7 @@ Value *tokenizeString(void) {
 		}
 
 		if (charRead == '\\') {
-			char lookAhead = getchar();
+			char lookAhead = getc(stream);
 			switch(lookAhead){
 				case 'n':
 					push(str, '\n');
@@ -259,7 +260,7 @@ Value *tokenizeString(void) {
 		}
 
 
-		charRead = getchar();
+		charRead = getc(stream);
 	}
     push(str, '\0');
     newToken->s = str->data;
@@ -274,9 +275,9 @@ Value *tokenizeString(void) {
  * @returns No return value.
  */
 void removeComment(void) {
-	int charRead = getchar();
+	int charRead = getc(stream);
 	while (charRead != '\n' && charRead != EOF) {
-		charRead = getchar();
+		charRead = getc(stream);
 	}
 }
 
@@ -289,11 +290,11 @@ void removeComment(void) {
  * @returns A linked list of token Values terminated by NULL_TYPE.
  * @exception Prints a syntax error and exits if illegal input is encountered.
  */
-Value *tokenize(bool *end_repl) {
+Value *tokenize(bool *end_repl, FILE *curstream) {
 	Value *list = makeNull();
-
+    stream = curstream;
 	char charRead;
-	charRead = getchar();
+	charRead = getc(stream);
 	int depth = 0;
 
 	while (charRead != EOF || (repl_mode && (depth == 0) && charRead == '\n')) {
@@ -307,12 +308,12 @@ Value *tokenize(bool *end_repl) {
 
 		} else if (strchr(".+-1234567890", charRead) != NULL) { //NUMBERS
             if (charRead == '+' || charRead == '-') { // Is + or -
-            	char lookAhead = getchar();
+            	char lookAhead = getc(stream);
 				if(isDelimiter(lookAhead)){ //Look ahead and check
-					ungetc(lookAhead, stdin);
+					ungetc(lookAhead, stream);
                 	list = cons(tokenizeIdentifier(charRead), list);//Send into ID
 				}else{//It is a number
-					ungetc(lookAhead, stdin);
+					ungetc(lookAhead, stream);
 					list = cons(tokenizeNumber(charRead), list); //Send into number
 				}
             } else {//It is just a regular number
@@ -354,7 +355,7 @@ Value *tokenize(bool *end_repl) {
             printf(". ");
         }
 
-		charRead = getchar();
+		charRead = getc(stream);
 	}
     if (charRead == EOF && end_repl != NULL) {
         *end_repl = true;

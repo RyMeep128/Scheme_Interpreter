@@ -1,5 +1,7 @@
 
 #include "interpreter.h"
+#include "tokenizer.h"
+#include "parser.h"
 #include "linkedlist.h"
 #include "primitive_functions.h"
 #include "talloc.h"
@@ -74,7 +76,6 @@ Frame *interpret(Value *tree, Frame *topframe) {
         }
         if (result->type != VOID_TYPE) {
             Value *value = result;
-
             display(value);
             printf("\n");
         }
@@ -82,6 +83,8 @@ Frame *interpret(Value *tree, Frame *topframe) {
     }
     return top;
 }
+
+
 
 bool doesSymbolExistInFrame(Value *symb, Frame *frame) {
     Value *curBindings = frame->bindings;
@@ -104,7 +107,7 @@ bool isReservedWord(Value *symb) {
            !strcmp(symb->s, "quote") || !strcmp(symb->s, "lambda") ||
            !strcmp(symb->s, "define") || !strcmp(symb->s, "set!") ||
            !strcmp(symb->s, "and") || !strcmp(symb->s, "or") ||
-           !strcmp(symb->s, "letrec");
+           !strcmp(symb->s, "letrec") || !strcmp(symb->s, "load");
 }
 
 /*
@@ -159,6 +162,55 @@ Value *lookUpSymbol(Value *symb, Frame *frame) {
         symb->s, cons(symb, makeNull()),
         "undefined;\n cannot reference an identifier before its definition\n");
     return NULL; // Should never get here. Makes the compiler happy
+}
+
+Value *evalLoad(Value *arg, Frame *frame) {
+
+    Value *filearg = car(arg);
+    char *filepath;
+    if (filearg->type == STR_TYPE) {
+        filepath = filearg->s;
+    } else if (filearg->type == SYMBOL_TYPE) {
+        Value *rval = lookUpSymbol(filearg, frame);
+        if (filearg->type == STR_TYPE) {
+            filepath = filearg->s;
+        } else {
+            evaluationError("load", rval, "contract violation, expected path-string");
+            return NULL;
+        }
+    }
+    FILE *fp = fopen(filepath, "r");
+    if (!fp) {
+        printf("load: FILE NOT FOUND\n");
+        if (repl_mode) {
+            error_occured = true;
+            return NULL;
+        } else {
+            texit(-1);
+        }
+    }
+
+    Value *list = tokenize(NULL, fp);
+    Value *tree = parse(list);
+
+    Value *cur = reverse(tree);
+    Value *value = NULL;
+    while (!isNull(cur)) {
+        Value *result = eval(car(cur), frame);
+        if (error_occured) {
+            return NULL;
+        }
+        if (result->type != VOID_TYPE) {
+            value = result;
+        }
+        cur = cdr(cur);
+    }
+    if (value == NULL) {
+        Value *result = talloc(sizeof(Value));
+        result->type = VOID_TYPE;
+        return eval(result, frame);
+    }
+    return value;
 }
 
 Value *evalIf(Value *args, Frame *frame) {
@@ -624,8 +676,9 @@ Value *eval(Value *expr, Frame *frame) {
             result = evalDefine(args, frame);
         } else if (first->type == SYMBOL_TYPE && !strcmp(first->s, "letrec")) {
             result = evalLetrec(args, frame);
+        } else if (first->type == SYMBOL_TYPE && !strcmp(first->s, "load")) {
+            result = evalLoad(args, frame);
         }
-
         // ... other special forms here ...
 
         else {

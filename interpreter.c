@@ -1,10 +1,10 @@
 
 #include "interpreter.h"
-#include "tokenizer.h"
-#include "parser.h"
 #include "linkedlist.h"
+#include "parser.h"
 #include "primitive_functions.h"
 #include "talloc.h"
+#include "tokenizer.h"
 #include "value.h"
 #include <assert.h>
 #include <stdio.h>
@@ -84,8 +84,6 @@ Frame *interpret(Value *tree, Frame *topframe) {
     return top;
 }
 
-
-
 bool doesSymbolExistInFrame(Value *symb, Frame *frame) {
     Value *curBindings = frame->bindings;
     while (!isNull(curBindings)) {
@@ -149,7 +147,6 @@ Value *lookUpSymbol(Value *symb, Frame *frame) {
 
             if (!strcmp(car(car(curBindings))->s,
                         symb->s)) { // Strcmp returns 0 if true
-                // In lookUpSymbol, before returning:
                 return cdr(car(curBindings));
             }
 
@@ -161,7 +158,7 @@ Value *lookUpSymbol(Value *symb, Frame *frame) {
     evaluationError(
         symb->s, cons(symb, makeNull()),
         "undefined;\n cannot reference an identifier before its definition\n");
-    return NULL; // Should never get here. Makes the compiler happy
+    return NULL; // Acutally Useful because of REPL mode
 }
 
 Value *evalLoad(Value *arg, Frame *frame) {
@@ -175,7 +172,8 @@ Value *evalLoad(Value *arg, Frame *frame) {
         if (filearg->type == STR_TYPE) {
             filepath = filearg->s;
         } else {
-            evaluationError("load", rval, "contract violation, expected path-string");
+            evaluationError("load", rval,
+                            "contract violation, expected path-string");
             return NULL;
         }
     }
@@ -500,7 +498,6 @@ Value *evalSetBang(Value *args, Frame *frame) {
     }
 
     Value *result = lookUpSymbol(symb, frame);
-    // Copy the entire value including type
     *result = *val;
     return voidValue();
 }

@@ -4,8 +4,8 @@
 #define _POSIX_C_SOURCE 200809L
 
 #include <stdbool.h>
-#include <unistd.h>
 #include <stdio.h>
+#include <unistd.h>
 
 #include "interpreter.h"
 #include "parser.h"
@@ -13,12 +13,10 @@
 #include "tokenizer.h"
 #include "value.h"
 
-
 bool repl_mode = false; // GLOBAL VERAIBLE
 bool error_occured = false;
 
 int main(void) {
-
 
     if (isatty(fileno(stdin))) {
         repl_mode = true;

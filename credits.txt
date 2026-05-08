@@ -3,14 +3,14 @@ Micah: collaborated with Ryan and Tanner to solve issues, used man pages
 Ryan: used man pages
 Tanner: did not use anything
 
-proj 2: 
+proj 2:
     Ryan: man pages + quick googles on @uses
     Micah: did not use anything
     Tanner:did not use anything
 
 
 Ryan: https://www.geeksforgeeks.org/c/snprintf-c-library/
-
+Tanner: https://conservatory.scheme.org/schemers/Documents/Standards/R5RS/r5rs.pdf (used for finding proper behavior for load etc.)
 
 
 
@@ -47,8 +47,8 @@ Ryan: https://www.geeksforgeeks.org/c/snprintf-c-library/
 
 
 
-see number 
-    scan one at a time till no number  
+see number
+    scan one at a time till no number
         if "." scan until no number (if encounter another . :(  )
             return <float>
         else return <int>

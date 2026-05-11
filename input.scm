@@ -1,4 +1,4 @@
+(apply + '(1 2 3))
 
-(define y 9)
-(load "loadtest.scm")
-x
+(caar (list '(1 2) 3 4))
+(cadr '((1 2) (3 4) (5 6) (7 8))) 

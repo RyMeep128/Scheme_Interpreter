@@ -10,6 +10,8 @@ Value *makeBool(bool b);
 
 Value *makeInt(int i);
 
+Value *makeString(char *s);
+
 /*
  * Allocates and returns an empty list node represented as a Value with type
  * NULL_TYPE.

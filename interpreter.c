@@ -10,6 +10,8 @@
 #include <stdio.h>
 #include <string.h>
 
+Value *evalLoad(Value *arg, Frame *frame);
+
 void bind(char *name, Value *(*function)(Value *), Frame *frame) {
     Value *value = makeNull();
     value->type = PRIMITIVE_TYPE;
@@ -39,16 +41,18 @@ void bindPrimitiveFunctions(Frame *frame) {
     bind("pair?", primIsPair, frame);
 
     bind("car", primCar, frame);
-    bind("caar", primCaar, frame);
     bind("cdr", primCdr, frame);
-    bind("cddr", primCddr, frame);
-    bind("cadr", primCadr, frame);
     bind("cons", primCons, frame);
     bind("display", primDisplay, frame);
     bind("newline", primNewline, frame);
     bind("list", primList, frame);
     bind("eq?", primTrueEq, frame);
     bind("zero?", primZero, frame);
+    bind("apply", primApply, frame);
+
+    Value *default_file = makeNull();
+    default_file = cons(makeString("lists.scm"), default_file);
+    evalLoad(default_file, frame);
 }
 
 Frame *interpret(Value *tree, Frame *topframe) {

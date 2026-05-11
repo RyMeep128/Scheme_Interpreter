@@ -570,3 +570,9 @@ Value *primZero(Value *args) {
 
     return result;
 }
+
+Value *primApply(Value *args) {
+    checkMinArity(args, 2, "apply");
+
+        return makeBool(false);
+}

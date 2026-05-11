@@ -27,6 +27,13 @@ Value *makeInt(int i) {
     return v;
 }
 
+Value *makeString(char *s) {
+    Value *v = talloc(sizeof(Value));
+    v->type = STR_TYPE;
+    v->s = s;
+    return v;
+}
+
 /*
  * Allocates and returns an empty list node represented as a Value with type
  * NULL_TYPE.

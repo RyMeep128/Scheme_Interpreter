@@ -589,3 +589,17 @@ Value *primApply(Value *args) {
 
     return apply(car(args), car(cdr(args)));
 }
+
+Value *primProcedure(Value *args) {
+    checkArity(args, 1, "procedure?");
+
+    Value *result = makeNull();
+    result->type = BOOL_TYPE;
+    if (car(args)->type == CLOSURE_TYPE || car(args)->type == PRIMITIVE_TYPE) {
+        result->b = true;
+    } else {
+        result->b = false;
+    }
+
+    return result;
+}

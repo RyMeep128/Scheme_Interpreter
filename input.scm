@@ -7,5 +7,3 @@
 (apply + '())
 (apply * '())
 (apply list '())
-
-(apply + '(cons 1 2))

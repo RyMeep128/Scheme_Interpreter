@@ -49,6 +49,7 @@ void bindPrimitiveFunctions(Frame *frame) {
     bind("eq?", primTrueEq, frame);
     bind("zero?", primZero, frame);
     bind("apply", primApply, frame);
+    bind("procedure?", primProcedure, frame);
 
     Value *default_file = makeNull();
     default_file = cons(makeString("lists.scm"), default_file);

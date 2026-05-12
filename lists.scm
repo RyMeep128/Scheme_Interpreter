@@ -22,6 +22,8 @@
 (define not
 (lambda (bool) (if bool #f #t)))
 
+
+;;;Taken from Dybvig
 (define list?
   (lambda (x)
     (letrec ((race

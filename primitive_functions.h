@@ -35,5 +35,6 @@ Value *primTrueEq(Value *args);
 Value *primZero(Value *args);
 Value *primApply(Value *args);
 Value *primProcedure(Value *args);
+Value *primNumber(Value *args);
 
 #endif

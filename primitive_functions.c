@@ -603,3 +603,17 @@ Value *primProcedure(Value *args) {
 
     return result;
 }
+
+Value *primNumber(Value *args) {
+    checkArity(args, 1, "number?");
+
+    Value *result = makeNull();
+    result->type = BOOL_TYPE;
+    if (car(args)->type == INT_TYPE || car(args)->type == DOUBLE_TYPE) {
+        result->b = true;
+    } else {
+        result->b = false;
+    }
+
+    return result;
+}

@@ -10,8 +10,5 @@
 
 (if (and 3 "f") #t #f)
 
-(and #t 3)
+(number? (and #t 3))
 
-
-(or)
-(and)

@@ -412,13 +412,14 @@ Value *primIsNull(Value *arg) {
     return result;
 }
 
-Value *primIsPair(Value *arg) {
-    checkArity(arg, 1, "pair?");
+Value *primIsPair(Value *args) {
+    checkArity(args, 1, "pair?");
+
     Value *result = makeNull();
     result->type = BOOL_TYPE;
-    result->b = true;
-
-    if (cdr(arg)->type == CONS_TYPE || car(arg)->type == NULL_TYPE) {
+    if (car(args)->type == CONS_TYPE) {
+        result->b = true;
+    } else {
         result->b = false;
     }
 
@@ -574,5 +575,5 @@ Value *primZero(Value *args) {
 Value *primApply(Value *args) {
     checkMinArity(args, 2, "apply");
 
-        return makeBool(false);
+    return makeBool(false);
 }

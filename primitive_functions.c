@@ -581,7 +581,7 @@ bool isList(Value *value) {
 }
 
 Value *primApply(Value *args) {
-    checkMinArity(args, 2, "apply");
+    checkArity(args, 2, "apply");
 
     if (isList(car(cdr(args))) == false) {
         evaluationError("apply", args, "argument is not a list");

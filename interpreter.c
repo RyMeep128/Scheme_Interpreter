@@ -174,7 +174,7 @@ Value *evalLoad(Value *arg, Frame *frame) {
         filepath = filearg->s;
     } else if (filearg->type == SYMBOL_TYPE) {
         Value *rval = lookUpSymbol(filearg, frame);
-        if (filearg->type == STR_TYPE) {
+        if (rval->type == STR_TYPE) {
             filepath = filearg->s;
         } else {
             evaluationError("load", rval,
@@ -594,8 +594,9 @@ Value *evalAnd(Value *args, Frame *frame) {
     Value *curArg;
     while (!isNull(args)) {
         curArg = car(args);
-        if (eval(curArg, frame)->b == false) {
-            return makeBool(false);
+        Value *evaluatedArg = eval(curArg, frame);
+        if (evaluatedArg->type != BOOL_TYPE || evaluatedArg->b == false) {
+            return evaluatedArg;
         }
         args = cdr(args);
     }
@@ -611,13 +612,15 @@ Value *evalOr(Value *args, Frame *frame) {
     Value *curArg;
     while (!isNull(args)) {
         curArg = car(args);
-        if (eval(curArg, frame)->b == true) {
-            return makeBool(true);
+        Value *evaluatedArg = eval(curArg, frame);
+        if (evaluatedArg->type != BOOL_TYPE || evaluatedArg->b == true) {
+            return evaluatedArg;
         }
         args = cdr(args);
+        curArg = evaluatedArg; // In case this is the last loop
     }
 
-    return makeBool(false);
+    return curArg;
 }
 
 Value *eval(Value *expr, Frame *frame) {
@@ -644,7 +647,8 @@ Value *eval(Value *expr, Frame *frame) {
         // Sanity and error checking on first...
         if (first->type == SYMBOL_TYPE && !strcmp(first->s, "if")) {
             if (exprLength < 3 || exprLength > 4) {
-                printf("\nIF requires at least 2 args `if test cons` or 3 args "
+                printf("\nIF requires at least 2 args `if test cons` or 3 "
+                       "args "
                        "`if test cons alt`, but %i args were found.\n",
                        exprLength - 1);
                 evaluationError("if", expr, NULL);
@@ -698,10 +702,10 @@ Value *eval(Value *expr, Frame *frame) {
         break;
     }
     case NULL_TYPE:
-        evaluationError(
-            "eval", expr,
-            "missing procedure expression\n probably originally (), which is "
-            "an illegal empty application in: (#<procedure>)");
+        evaluationError("eval", expr,
+                        "missing procedure expression\n probably "
+                        "originally (), which is "
+                        "an illegal empty application in: (#<procedure>)");
         return NULL;
         break;
     case VOID_TYPE:

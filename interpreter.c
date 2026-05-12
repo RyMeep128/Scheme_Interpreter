@@ -170,7 +170,7 @@ Value *lookUpSymbol(Value *symb, Frame *frame) {
 Value *evalLoad(Value *arg, Frame *frame) {
 
     Value *filearg = car(arg);
-    char *filepath;
+    char *filepath = NULL;
     if (filearg->type == STR_TYPE) {
         filepath = filearg->s;
     } else if (filearg->type == SYMBOL_TYPE) {

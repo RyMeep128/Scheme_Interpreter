@@ -169,6 +169,9 @@ void printSingle(Value *arg) {
         break;
     case VOID_TYPE:
         break;
+    case PRIMITIVE_TYPE:
+        printf("#<primitive>");
+        break;
     default:
         assert(0 && "Unsupported type for print single");
         break;

@@ -1,14 +1,11 @@
-(apply + '(1 2 3))
+(apply list '(1 2 3))
 
-(caar (list '(1 2) 3 4))
-(cadr '((1 2) (3 4) (5 6) (7 8))) 
+(apply cons '(1 (2 3)))
 
-(caar (list '(1 2) 3 4))
+(apply - '(10 3 2))
+(apply / '(100 5 2))
+(apply + '())
+(apply * '())
+(apply list '())
 
-(reverse (list 1 2 3 4))
-(define lst (list 1 2 3 4))
-(append lst 1)
-
-(list? '(a b c))           
-(list? '())      
-(list? (cons 1 2)) 
+(apply + '(cons 1 2))

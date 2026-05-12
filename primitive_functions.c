@@ -572,8 +572,20 @@ Value *primZero(Value *args) {
     return result;
 }
 
+bool isList(Value *value) {
+    while (value->type == CONS_TYPE) {
+        value = cdr(value);
+    }
+
+    return value->type == NULL_TYPE;
+}
+
 Value *primApply(Value *args) {
     checkMinArity(args, 2, "apply");
 
-    return makeBool(false);
+    if (isList(car(cdr(args))) == false) {
+        evaluationError("apply", args, "argument is not a list");
+    }
+
+    return apply(car(args), car(cdr(args)));
 }

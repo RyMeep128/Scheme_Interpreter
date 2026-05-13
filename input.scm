@@ -1,14 +1,69 @@
-(apply list '(1 2 3))
+(equal? 'a 3)
 
-(apply cons '(1 (2 3)))
+(equal? #t 't)
 
-(apply - '(10 3 2))
-(apply / '(100 5 2))
-(apply + '())
-(apply * '())
-(apply list '())
+(equal? "abc" 'abc)
 
-(if (and 3 "f") #t #f)
+(equal? "hi" '(hi))
 
-(number? (and #t 3))
+(equal? #f '())
 
+(equal? 3.4 53344)
+
+(equal? 3 3.0)
+
+(equal? 3.4 (+ 3.0 .4))
+
+(let ((x (* 12345678987654321 2)))
+  (equal? x x))
+
+(equal? #t #t)
+
+(equal? #f #f)
+
+(equal? #t #f)
+
+(equal? (null? '()) #t)
+
+(equal? (null? '(a)) #f)
+
+(equal? (cdr '(a)) '())
+
+(equal? 'a 'a)
+
+(equal? 'a 'b)
+
+(equal? '(a) '(b))
+
+(equal? '(a) '(a))
+
+(let ((x (cons 'a, 'b))) (equal? x x))
+
+(let ((x (cons 'a 'b)))
+  (equal? x x))
+
+(equal? (cons 'a 'b) (cons 'a 'b))
+
+(equal? "abc" "cba")
+
+(equal? "abc" "abc")
+
+(let ((x "hi")) (equal? x x))
+
+(equal? car car)
+
+(equal? car cdr)
+
+(let ((f (lambda (x) x)))
+  (equal? f f))
+
+(let ((f (lambda () (lambda (x) x))))
+  (equal? (f) (f)))
+
+(equal? (lambda (x) x) (lambda (y) y))
+
+(let ((f (lambda (x)
+           (lambda ()
+             (set! x (+ x 1))
+             x))))
+  (equal? (f 0) (f 0)))

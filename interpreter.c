@@ -47,6 +47,7 @@ void bindPrimitiveFunctions(Frame *frame) {
     bind("newline", primNewline, frame);
     bind("list", primList, frame);
     bind("eq?", primTrueEq, frame);
+    bind("equal?", primRecEq, frame);
     bind("zero?", primZero, frame);
     bind("apply", primApply, frame);
     bind("procedure?", primProcedure, frame);
@@ -507,6 +508,7 @@ Value *evalSetBang(Value *args, Frame *frame) {
     *result = *val;
     return voidValue();
 }
+
 Value *applyBody(Value *body, Frame *newFrame) {
     Value *result = makeNull();
     Value *curBody;

@@ -517,40 +517,107 @@ Value *primTrueEq(Value *args) {
     }
 
     switch (car(args)->type) {
-    case INT_TYPE:
-        if (first->i != second->i) {
-            result->b = false;
-        }
-        break;
-    case DOUBLE_TYPE:
-        if (first->d != second->d) {
-            result->b = false;
-        }
-        break;
-    case BOOL_TYPE:
-        if (first->b != second->b) {
-            result->b = false;
-        }
-        break;
-    case SYMBOL_TYPE:
-        if (strcmp(first->s, second->s) != 0) {
-            result->b = false;
-        }
-        break;
-    case NULL_TYPE:
-        // Will they always be equal?
-        result->b = true;
-        break;
-    case CLOSURE_TYPE:
-        if (first != second) {
-            result->b = false;
-        }
-        break;
-    default:
-        if (first != second) {
-            result->b = false;
-        }
-        break;
+        case INT_TYPE:
+            if (first->i != second->i) {
+                result->b = false;
+            }
+            break;
+        case DOUBLE_TYPE:
+            if (first->d != second->d) {
+                result->b = false;
+            }
+            break;
+        case BOOL_TYPE:
+            if (first->b != second->b) {
+                result->b = false;
+            }
+            break;
+        case SYMBOL_TYPE:
+            if (strcmp(first->s, second->s) != 0) {
+                result->b = false;
+            }
+            break;
+        case NULL_TYPE:
+            result->b = true;
+            break;
+        case CLOSURE_TYPE:
+            if (first != second) {
+                result->b = false;
+            }
+            break;
+        default:
+            if (first != second) {
+                result->b = false;
+            }
+            break;
+    }
+
+    return result;
+}
+
+Value *primRecEq(Value *args) {
+    checkArity(args, 2, "equal?");
+    Value *result = makeNull();
+    result->type = BOOL_TYPE;
+    result->b = true;
+
+    Value *first = car(args);
+    Value *second = car(cdr(args));
+
+    if (first->type != second->type) {
+        result->b = false;
+        return result;
+    }
+
+    Value *consCell1; // compiler yells if these aren't defined up here
+    Value *consCell2;
+
+    switch (car(args)->type) {
+        case INT_TYPE:
+            if (first->i != second->i) {
+                result->b = false;
+            }
+            break;
+        case DOUBLE_TYPE:
+            if (first->d != second->d) {
+                result->b = false;
+            }
+            break;
+        case BOOL_TYPE:
+            if (first->b != second->b) {
+                result->b = false;
+            }
+            break;
+        case STR_TYPE:
+        case SYMBOL_TYPE:
+            if (strcmp(first->s, second->s) != 0) {
+                result->b = false;
+            }
+            break;
+        case NULL_TYPE:
+            result->b = true;
+            break;
+        case CLOSURE_TYPE:
+            if (first != second) {
+                result->b = false;
+            }
+            break;
+        case CONS_TYPE:
+            consCell1 = makeNull();
+            consCell1 = cons(car(second), consCell1);
+            consCell1 = cons(car(first), consCell1);
+
+            consCell2 = makeNull();
+            consCell2 = cons(cdr(second), consCell2);
+            consCell2 = cons(cdr(first), consCell2);
+
+            result->b = primRecEq(consCell1)->b && primRecEq(consCell2)->b;
+            break;
+        default:
+            if (first != second) {
+                result->b = false;
+            }
+            break;
     }
 
     return result;

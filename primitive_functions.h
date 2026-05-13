@@ -32,6 +32,7 @@ Value *primNewline(Value *args);
 Value *primList(Value *args);
 
 Value *primTrueEq(Value *args);
+Value *primRecEq(Value *args);
 Value *primZero(Value *args);
 Value *primApply(Value *args);
 Value *primProcedure(Value *args);

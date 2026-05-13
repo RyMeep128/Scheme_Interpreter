@@ -1,3 +1,11 @@
-(define x (list 1 2 3 4 5))
+(let* ((a 5) (b (+ a a)) (c (+ a b)))
+  (list a b c)
+  a
+  )
 
-(append2 '(1 2 3) x '(2 3 4)) 
+5
+
+(let* (
+    (a 5))
+    a
+)

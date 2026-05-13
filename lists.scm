@@ -4,19 +4,21 @@
 (define cadr (lambda (lst) 
         (car (cdr lst))))
 
-(define append
-  (lambda (lst1 lst2)
-    (if (null? lst1)
-        lst2
-        (cons (car lst1)
-              (append (cdr lst1) lst2)))))
+;(define append
+;  (lambda (lst1 lst2)
+;    (if (null? lst1)
+;        lst2
+;        (cons (car lst1)
+;              (append (cdr lst1) lst2)))))
 
-(define append2
+(define append
   (lambda lst
     (if (null? (car lst))
         (cdr lst)
         (cons (car (car lst))
               (append (cdr (car lst)) (cdr lst))))))
+
+
 
 (define reverse
   (lambda (lst)

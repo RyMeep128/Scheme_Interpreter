@@ -112,7 +112,8 @@ bool isReservedWord(Value *symb) {
            !strcmp(symb->s, "quote") || !strcmp(symb->s, "lambda") ||
            !strcmp(symb->s, "define") || !strcmp(symb->s, "set!") ||
            !strcmp(symb->s, "and") || !strcmp(symb->s, "or") ||
-           !strcmp(symb->s, "letrec") || !strcmp(symb->s, "load");
+           !strcmp(symb->s, "letrec") || !strcmp(symb->s, "load") ||
+           !strcmp(symb->s, "let*");
 }
 
 /*
@@ -628,6 +629,35 @@ Value *evalOr(Value *args, Frame *frame) {
     return curArg;
 }
 
+Value *evalLetStar(Value *args, Frame *frame) {
+
+    Value *params = car(args);
+    Value *body = cdr(args);
+
+    Frame *oldFrame = frame;
+    Value *returnVal;
+    while (!isNull(params)) {
+        Frame *newFrame = talloc(sizeof(Frame));
+        newFrame->parent = oldFrame;
+        Value *curBinding = car(params);
+
+        Value *symb = car(curBinding);
+        Value *val = cdr(curBinding);
+
+        Value *result = eval(car(val), oldFrame);
+
+        Value *consCell = cons(symb, result);
+        newFrame->bindings = cons(consCell, makeNull());
+
+        oldFrame = newFrame;
+        params = cdr(params);
+    }
+
+    returnVal = applyBody(body, oldFrame);
+
+    return returnVal;
+}
+
 Value *eval(Value *expr, Frame *frame) {
     assert(expr != NULL && "Error (eval): null pointer");
     Value *result = makeNull();
@@ -677,6 +707,8 @@ Value *eval(Value *expr, Frame *frame) {
             result = evalAnd(args, frame);
         } else if (first->type == SYMBOL_TYPE && !strcmp(first->s, "or")) {
             result = evalOr(args, frame);
+        } else if (first->type == SYMBOL_TYPE && !strcmp(first->s, "let*")) {
+            result = evalLetStar(args, frame);
         } else if (first->type == SYMBOL_TYPE && !strcmp(first->s, "define")) {
             if (exprLength != 3) {
                 evaluationError("define", expr,

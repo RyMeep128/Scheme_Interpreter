@@ -1,7 +1,7 @@
 .PHONY: clean memtest-linkedlist memtest-talloc memtest-tokenizer
 
 CC = clang
-CFLAGS = -g -Wall -Wextra -Wpedantic -std=c11 -ggdb
+CFLAGS = -g -Wall -Wextra -Wpedantic -std=c11 -ggdb -O2
 
 HDRS = linkedlist.h value.h talloc.h tokenizer.h vector.h interpreter.h primitive_functions.h
 

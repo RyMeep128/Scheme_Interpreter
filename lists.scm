@@ -11,6 +11,13 @@
         (cons (car lst1)
               (append (cdr lst1) lst2)))))
 
+(define append2
+  (lambda lst
+    (if (null? (car lst))
+        (cdr lst)
+        (cons (car (car lst))
+              (append (cdr (car lst)) (cdr lst))))))
+
 (define reverse
   (lambda (lst)
     (if (null? lst)

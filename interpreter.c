@@ -116,6 +116,18 @@ bool isReservedWord(Value *symb) {
            !strcmp(symb->s, "let*");
 }
 
+Value *applyBody(Value *body, Frame *newFrame) {
+    Value *result = makeNull();
+    Value *curBody;
+    while (!isNull(body)) {
+        curBody = car(body);
+        result = eval(curBody, newFrame);
+        body = cdr(body);
+    }
+
+    return result;
+}
+
 /*
  * Prints a formatted evaluation error message and terminates execution.
  * @param type   Pointer to a string describing the type or context of the
@@ -293,20 +305,60 @@ Value *evalLet(Value *args, Frame *frame) {
         newFrame->bindings = newBindings;
     }
 
-    Value *result = makeNull();
     Value *body = cdr(args);
-    while (!isNull(body)) {
-        Value *curBody = car(body);
 
-        body = cdr(body);
-        if (isNull(body)) {
-            result = eval(curBody, newFrame);
-        } else {
-            eval(curBody, newFrame);
-        }
+    return applyBody(body, newFrame);
+}
+
+Value *evalLetStar(Value *args, Frame *frame) {
+    if (length(args) < 2) {
+        evaluationError("let*", args, NULL);
+        return NULL;
     }
 
-    return result;
+    Value *params = car(args);
+    Value *body = cdr(args);
+    Frame *oldFrame = frame;
+
+    if (!(params->type == CONS_TYPE || params->type == NULL_TYPE)) {
+        evaluationError("let*", args, NULL);
+        return NULL;
+    }
+    
+    while (!isNull(params)) {
+        if (car(params)->type != CONS_TYPE || length(car(params)) != 2) {
+            evaluationError(
+                "let*", args,
+                "bad syntax (not an identifier and expression for a binding)");
+            return NULL;
+        }
+
+        Frame *newFrame = talloc(sizeof(Frame));
+        newFrame->parent = oldFrame;
+        Value *curBinding = car(params);
+
+        Value *symb = car(curBinding);
+        if (symb->type != SYMBOL_TYPE) {
+            evaluationError("let*", args, "binding name is not a symbol");
+            return NULL;
+        }
+
+        if (isReservedWord(symb)) {
+            evaluationError("let*", args,
+                            "binding name cannot be a reserved word");
+            return NULL;
+        }
+
+        Value *val = cdr(curBinding);
+        Value *result = eval(car(val), oldFrame);
+        Value *consCell = cons(symb, result);
+        newFrame->bindings = cons(consCell, makeNull());
+
+        oldFrame = newFrame;
+        params = cdr(params);
+    }
+
+    return applyBody(body, oldFrame);
 }
 
 Value *evalLetrec(Value *args, Frame *frame) {
@@ -512,18 +564,6 @@ Value *evalSetBang(Value *args, Frame *frame) {
     return voidValue();
 }
 
-Value *applyBody(Value *body, Frame *newFrame) {
-    Value *result = makeNull();
-    Value *curBody;
-    while (!isNull(body)) {
-        curBody = car(body);
-        result = eval(curBody, newFrame);
-        body = cdr(body);
-    }
-
-    return result;
-}
-
 Value *applyVariadic(Value *function, Value *args) {
     Frame *newFrame = talloc(sizeof(Frame));
     newFrame->parent = function->cl.parent;
@@ -627,35 +667,6 @@ Value *evalOr(Value *args, Frame *frame) {
     }
 
     return curArg;
-}
-
-Value *evalLetStar(Value *args, Frame *frame) {
-
-    Value *params = car(args);
-    Value *body = cdr(args);
-
-    Frame *oldFrame = frame;
-    Value *returnVal;
-    while (!isNull(params)) {
-        Frame *newFrame = talloc(sizeof(Frame));
-        newFrame->parent = oldFrame;
-        Value *curBinding = car(params);
-
-        Value *symb = car(curBinding);
-        Value *val = cdr(curBinding);
-
-        Value *result = eval(car(val), oldFrame);
-
-        Value *consCell = cons(symb, result);
-        newFrame->bindings = cons(consCell, makeNull());
-
-        oldFrame = newFrame;
-        params = cdr(params);
-    }
-
-    returnVal = applyBody(body, oldFrame);
-
-    return returnVal;
 }
 
 Value *eval(Value *expr, Frame *frame) {

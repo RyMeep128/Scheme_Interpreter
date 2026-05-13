@@ -194,9 +194,11 @@ Value *evalLoad(Value *arg, Frame *frame) {
             texit(-1);
         }
     }
-
+    bool oldreplmode = repl_mode;
+    repl_mode = false;
     Value *list = tokenize(NULL, fp);
     Value *tree = parse(list);
+    repl_mode = oldreplmode;
 
     Value *cur = reverse(tree);
     Value *value = NULL;

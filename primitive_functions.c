@@ -5,6 +5,7 @@
 #include <stdbool.h>
 #include <stdio.h>
 #include <string.h>
+#include <math.h>
 
 /*
  * Error Checking Functions and Utilitys
@@ -374,23 +375,38 @@ Value *primModulo(Value *args) {
     checkArity(args, 2, "modulo");
     Value *first = car(args);
     Value *second = car(cdr(args));
+    bool firstIsDouble = false;
+    bool secondIsDouble = false;
 
     errorOnNumberChecks(first, args, "modulo");
     errorOnNumberChecks(second, args, "modulo");
 
-    if (first->type == DOUBLE_TYPE || second->type == DOUBLE_TYPE) {
-        evaluationError("modulo: contract violation", args,
-                        "expected: number? for both arguments\nnote: modulo "
-                        "does not support floating point numbers");
+    if (first->type == DOUBLE_TYPE) {
+        firstIsDouble = true;
+    }
+    if (second->type == DOUBLE_TYPE) {
+        secondIsDouble = true;
     }
 
-    if (second->i == 0) {
+    if ((second->type == INT_TYPE && second->i == 0) || (second->type == DOUBLE_TYPE && second->d == 0.0)) {
         evaluationError("modulo: division by zero", args, NULL);
     }
 
     Value *result = makeNull();
-    result->type = INT_TYPE;
-    result->i = first->i % second->i;
+    if (firstIsDouble && secondIsDouble) {
+        result->type = DOUBLE_TYPE;
+        result->d = first->d - second->d * floor(first->d / second->d);
+    } else if (firstIsDouble && !secondIsDouble) {
+        result->type = DOUBLE_TYPE;
+        result->d = first->d - second->i * floor(first->d / second->i);
+    } else if (secondIsDouble && !firstIsDouble) {
+        result->type = DOUBLE_TYPE;
+        result->d = first->i - second->d * floor(first->i / second->d);
+    } else {
+        result->type = INT_TYPE;
+        result->i = first->i - second->i * (int)floor(first->i / second->i);
+    }
+    
     return result;
 }
 

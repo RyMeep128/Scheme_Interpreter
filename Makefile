@@ -14,7 +14,7 @@ parser: main_parse.o tokenizer.o $(COMMON_OBJS)
 	$(CC) $(CFLAGS) $^ -o $@
 
 interpreter: main.c tokenizer.o $(COMMON_OBJS)
-	$(CC) $(CFLAGS) -lc $^ -o $@
+	$(CC) $(CFLAGS) -lc -lm $^ -o $@
 
 memtest-tokenizer: tokenizer
 	valgrind --leak-check=full --show-leak-kinds=all ./tokenizer

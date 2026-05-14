@@ -113,7 +113,7 @@ bool isReservedWord(Value *symb) {
            !strcmp(symb->s, "define") || !strcmp(symb->s, "set!") ||
            !strcmp(symb->s, "and") || !strcmp(symb->s, "or") ||
            !strcmp(symb->s, "letrec") || !strcmp(symb->s, "load") ||
-           !strcmp(symb->s, "let*");
+           !strcmp(symb->s, "let*") || !strcmp(symb->s, "begin");
 }
 
 Value *applyBody(Value *body, Frame *newFrame) {
@@ -178,7 +178,7 @@ Value *lookUpSymbol(Value *symb, Frame *frame) {
     evaluationError(
         symb->s, cons(symb, makeNull()),
         "undefined;\n cannot reference an identifier before its definition\n");
-    return NULL; // Acutally Useful because of REPL mode
+    return NULL; // actually useful because of REPL mode
 }
 
 Value *evalLoad(Value *arg, Frame *frame) {
@@ -669,6 +669,16 @@ Value *evalOr(Value *args, Frame *frame) {
     return curArg;
 }
 
+Value *evalBegin(Value *args, Frame *frame) {
+    Value *result;
+    while(!isNull(args)) {
+        Value *cur = car(args);
+        result = eval(cur, frame);
+        args = cdr(args);
+    }
+    return result;
+}
+
 Value *eval(Value *expr, Frame *frame) {
     assert(expr != NULL && "Error (eval): null pointer");
     Value *result = makeNull();
@@ -720,6 +730,8 @@ Value *eval(Value *expr, Frame *frame) {
             result = evalOr(args, frame);
         } else if (first->type == SYMBOL_TYPE && !strcmp(first->s, "let*")) {
             result = evalLetStar(args, frame);
+        } else if (first->type == SYMBOL_TYPE && !strcmp(first->s, "begin")) {
+            result = evalBegin(args, frame);
         } else if (first->type == SYMBOL_TYPE && !strcmp(first->s, "define")) {
             if (exprLength != 3) {
                 evaluationError("define", expr,

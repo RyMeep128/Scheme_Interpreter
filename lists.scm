@@ -4,7 +4,7 @@
 (define cadr (lambda (lst) 
         (car (cdr lst))))
 
-; syntax transformation of Dybvig's implementation
+;;; syntax transformation of Dybvig's implementation
 (define append
   (lambda args
     (letrec ((f (lambda (ls args)
@@ -27,7 +27,6 @@
 
 (define not
 (lambda (bool) (if bool #f #t)))
-
 
 ;;;Taken from Dybvig
 (define list?

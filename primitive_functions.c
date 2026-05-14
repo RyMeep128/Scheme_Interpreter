@@ -199,12 +199,12 @@ Value *primDivide(Value *args) {
 
         if (num->type == INT_TYPE) {
             if (num->i == 0) {
-                evaluationError("/: division by zero", args, NULL);
+                evaluationError("/", args, "division by zero");
             }
             quotient /= num->i;
         } else {
             if (num->d == 0.0) {
-                evaluationError("/: division by zero", args, NULL);
+                evaluationError("/", args, "division by zero");
             }
             quotient /= num->d;
         }

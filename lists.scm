@@ -4,22 +4,19 @@
 (define cadr (lambda (lst) 
         (car (cdr lst))))
 
-;(define append
-;  (lambda (lst1 lst2)
-;    (if (null? lst1)
-;        lst2
-;        (cons (car lst1)
-;              (append (cdr lst1) lst2)))))
-
+; syntax transformation of Dybvig's implementation
 (define append
-  (lambda lst
-    (if (null? (car lst))
-        (cdr lst)
-        (cons (car (car lst))
-              (append (cdr (car lst)) (cdr lst))))))
-
-
-
+  (lambda args
+    (letrec ((f (lambda (ls args)
+                  (if (null? args)
+                    ls
+                    (letrec ((g (lambda (ls)
+                                  (if (null? ls)
+                                      (f (car args) (cdr args))
+                                      (cons (car ls) (g (cdr ls)))))))
+                      (g ls))))))
+      (f '() args))))
+      
 (define reverse
   (lambda (lst)
     (if (null? lst)

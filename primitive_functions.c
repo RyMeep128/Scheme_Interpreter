@@ -227,7 +227,7 @@ void equalError(char *expected, Value *args, char *op) {
 }
 
 Value *primEqual(Value *args) {
-    checkMinArity(args, 1, "=");
+    checkMinArity(args, 2, "=");
     Value *first = car(args);
     Value *result = makeNull();
     result->type = BOOL_TYPE;

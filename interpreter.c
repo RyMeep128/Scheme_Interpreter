@@ -113,7 +113,8 @@ bool isReservedWord(Value *symb) {
            !strcmp(symb->s, "define") || !strcmp(symb->s, "set!") ||
            !strcmp(symb->s, "and") || !strcmp(symb->s, "or") ||
            !strcmp(symb->s, "letrec") || !strcmp(symb->s, "load") ||
-           !strcmp(symb->s, "let*") || !strcmp(symb->s, "begin");
+           !strcmp(symb->s, "let*") || !strcmp(symb->s, "begin") ||
+           !strcmp(symb->s, "cond");
 }
 
 Value *applyBody(Value *body, Frame *newFrame) {
@@ -249,7 +250,7 @@ Value *evalIf(Value *args, Frame *frame) {
     } else {
         Value *result = talloc(sizeof(Value));
         result->type = VOID_TYPE;
-        return eval(result, frame);
+        return result;
     }
 }
 
@@ -671,11 +672,38 @@ Value *evalOr(Value *args, Frame *frame) {
 
 Value *evalBegin(Value *args, Frame *frame) {
     Value *result;
-    while(!isNull(args)) {
+    while (!isNull(args)) {
         Value *cur = car(args);
         result = eval(cur, frame);
         args = cdr(args);
     }
+    return result;
+}
+
+Value *evalCond(Value *args, Frame *frame) {
+    while (!isNull(args)) {
+        Value *cur = car(args);
+        if (cur->type != CONS_TYPE) {
+            evaluationError("cond", args, NULL);
+            return NULL;
+        }
+        if (car(cur)->type == SYMBOL_TYPE && !strcmp(car(cur)->s, "else")) {
+            if (!isNull(cdr(args))) {
+                evaluationError("cond", args, "bad syntax (\'else\' clause must be last)");
+                return NULL;
+            }
+            return eval(car(cdr(cur)), frame);
+        }
+        Value *test = eval(car(cur), frame);
+        if (test->type == BOOL_TYPE && test->b == false) {
+            args = cdr(args);
+        } else {
+            return eval(car(cdr(cur)), frame);
+        }
+    }
+    
+    Value *result = makeNull();
+    result->type = VOID_TYPE;
     return result;
 }
 
@@ -732,6 +760,8 @@ Value *eval(Value *expr, Frame *frame) {
             result = evalLetStar(args, frame);
         } else if (first->type == SYMBOL_TYPE && !strcmp(first->s, "begin")) {
             result = evalBegin(args, frame);
+        } else if (first->type == SYMBOL_TYPE && !strcmp(first->s, "cond")) {
+            result = evalCond(args, frame);
         } else if (first->type == SYMBOL_TYPE && !strcmp(first->s, "define")) {
             if (exprLength != 3) {
                 evaluationError("define", expr,

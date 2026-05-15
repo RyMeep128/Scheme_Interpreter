@@ -13,7 +13,6 @@
 Value *evalLoad(Value *arg, Frame *frame);
 
 #define MAX_EVAL_DEPTH 10000
-
 static int eval_depth = 0;
 
 Value *bindValue(Value *binding, Frame *frame) {
@@ -203,7 +202,7 @@ void arityError(char *who, int expected, int received, Value *expr) {
 
 /*
  * Reports malformed binding syntax for let-like forms.
- * @param who   Pointer to a string naming the form where the error occurred.
+ * @param who   Pointer to a string naming where the error occurred.
  * @param expr  Pointer to the Value expression containing malformed bindings.
  * @returns No return value.
  * @exception Delegates to evaluationError.
@@ -219,7 +218,7 @@ void bindingSyntaxError(char *who, Value *expr) {
  * Verifies that an argument list has exactly the required number of elements.
  * @param args      Pointer to the argument list to inspect.
  * @param expected  Required number of arguments.
- * @param op        Pointer to a string naming the form or function being
+ * @param op        Pointer to a string naming the function being
  * checked.
  * @returns No return value.
  * @exception Reports an arity error when the argument count is not exact.
@@ -235,7 +234,7 @@ void checkArity(Value *args, int expected, char *op) {
  * Verifies that an argument list has at least the required number of elements.
  * @param args  Pointer to the argument list to inspect.
  * @param min   Minimum number of arguments required.
- * @param op    Pointer to a string naming the form or function being checked.
+ * @param op    Pointer to a string naming the function being checked.
  * @returns No return value.
  * @exception Reports an evaluation error when too few arguments are supplied.
  */
@@ -711,16 +710,18 @@ Value *evalAnd(Value *args, Frame *frame) {
     }
 
     Value *curArg;
+    Value *evaluatedArg = makeNull();
     while (!isNull(args)) {
         curArg = car(args);
-        Value *evaluatedArg = eval(curArg, frame);
-        if (evaluatedArg->type != BOOL_TYPE || evaluatedArg->b == false) {
-            return evaluatedArg;
+        evaluatedArg = eval(curArg, frame);
+        if (evaluatedArg->type == BOOL_TYPE && evaluatedArg->b == false) {
+            return makeBool(false);
         }
+
         args = cdr(args);
     }
 
-    return makeBool(true);
+    return evaluatedArg;
 }
 
 Value *evalOr(Value *args, Frame *frame) {

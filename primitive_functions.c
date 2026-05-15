@@ -470,6 +470,7 @@ Value *primCons(Value *args) {
 
 Value *primDisplay(Value *args) {
     // Error checking
+    checkArity(args, 1, "display");
     Value *result = makeNull();
     result->type = VOID_TYPE;
 

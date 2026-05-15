@@ -276,6 +276,12 @@ Value *lookUpSymbol(Value *symb, Frame *frame) {
 }
 
 Value *evalLoad(Value *arg, Frame *frame) {
+    checkArity(arg, 1, "load");
+    if (car(arg)->type != STR_TYPE && car(arg)->type != SYMBOL_TYPE) {
+        evaluationError("load", "contract violation, expected path-string",
+                        arg);
+        return NULL;
+    }
 
     Value *filearg = car(arg);
     char *filepath = NULL;
@@ -284,7 +290,7 @@ Value *evalLoad(Value *arg, Frame *frame) {
     } else if (filearg->type == SYMBOL_TYPE) {
         Value *rval = lookUpSymbol(filearg, frame);
         if (rval->type == STR_TYPE) {
-            filepath = filearg->s;
+            filepath = rval->s;
         } else {
             evaluationError("load", "contract violation, expected path-string",
                             filearg);
@@ -449,37 +455,47 @@ Value *evalLetrec(Value *args, Frame *frame) {
 
     Value *newBindings = makeNull();
     Value *curArg = car(args);
+    if (!(curArg->type == CONS_TYPE || curArg->type == NULL_TYPE)) {
+        syntaxError("letrec", args);
+        return NULL;
+    }
     newFrame->bindings = makeNull();
 
     while (!isNull(curArg)) {
+        if (car(curArg)->type != CONS_TYPE || length(car(curArg)) != 2) {
+            bindingSyntaxError("letrec", args);
+            return NULL;
+        }
+
         Value *symb = car(car(curArg));
+
+        if (symb->type != SYMBOL_TYPE) {
+            evaluationError("letrec", "binding name is not a symbol", args);
+            return NULL;
+        }
+
+        if (isReservedWord(symb)) {
+            evaluationError("letrec", "binding name cannot be a reserved word",
+                            args);
+            return NULL;
+        }
+
+        if (doesSymbolExistInFrame(symb, newFrame)) {
+            evaluationError("letrec", "Duplicate Identifier", args);
+            return NULL;
+        }
+
         newBindings = cons(cons(symb, makeNull()),
                            newBindings);  // Reserve a spot for recusion
         newFrame->bindings = newBindings; // set up new frame to eval on
         curArg = cdr(curArg);
     }
 
-    if (!(curArg->type == CONS_TYPE || curArg->type == NULL_TYPE)) {
-        syntaxError("letrec", args);
-        return NULL;
-    }
-
     curArg = car(args);
     while (!isNull(curArg)) {
-        if (car(curArg)->type != CONS_TYPE || length(car(curArg)) != 2) {
-            bindingSyntaxError("letrec", args);
-            return NULL;
-        }
+
         Value *symb = car(car(curArg));
-        if (symb->type != SYMBOL_TYPE) {
-            evaluationError("letrec", "binding name is not a symbol", args);
-            return NULL;
-        }
-        if (isReservedWord(symb)) {
-            evaluationError("letrec", "binding name cannot be a reserved word",
-                            args);
-            return NULL;
-        }
+
         Value *expr = car(cdr(car(curArg)));
         Value *result = eval(expr, newFrame);
         Value *curBindings = newFrame->bindings;
@@ -727,7 +743,7 @@ Value *evalOr(Value *args, Frame *frame) {
 }
 
 Value *evalBegin(Value *args, Frame *frame) {
-    Value *result;
+    Value *result = voidValue();
     while (!isNull(args)) {
         Value *cur = car(args);
         result = eval(cur, frame);
@@ -749,12 +765,25 @@ Value *evalCond(Value *args, Frame *frame) {
                     "cond", "bad syntax (\'else\' clause must be last)", args);
                 return NULL;
             }
+            if (length(cur) < 2) {
+                evaluationError(
+                    "cond", "each clause must contain a test and expression",
+                    args);
+                return NULL;
+            }
+
             return eval(car(cdr(cur)), frame);
         }
         Value *test = eval(car(cur), frame);
         if (test->type == BOOL_TYPE && test->b == false) {
             args = cdr(args);
         } else {
+            if (length(cur) < 2) {
+                evaluationError(
+                    "cond", "each clause must contain a test and expression",
+                    args);
+                return NULL;
+            }
             return eval(car(cdr(cur)), frame);
         }
     }

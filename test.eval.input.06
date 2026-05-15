@@ -3,9 +3,9 @@
     (if bool #f #t)))
     
 (define tofu
-  (lambda (cond conseq alt)
+  (lambda (condt conseq alt)
     (let ((nconseq (not conseq))
           (nalt (not alt)))
-      (if cond nconseq nalt))))
+      (if condt nconseq nalt))))
     
 (tofu 23 #f #t)

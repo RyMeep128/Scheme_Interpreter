@@ -7,7 +7,7 @@ tofu
 --------evaluation error--------
 
 
-  in: LookupSymbol
+  in: lookup
   reason: undefined;
  cannot reference an identifier before its definition
 

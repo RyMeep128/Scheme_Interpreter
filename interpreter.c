@@ -754,35 +754,42 @@ Value *evalBegin(Value *args, Frame *frame) {
 }
 
 Value *evalCond(Value *args, Frame *frame) {
-    while (!isNull(args)) {
-        Value *cur = car(args);
+    Value *curArgs = args;
+    while (!isNull(curArgs)) {
+        Value *cur = car(curArgs);
         if (cur->type != CONS_TYPE) {
-            syntaxError("cond", args);
+            syntaxError("cond", curArgs);
             return NULL;
         }
         if (car(cur)->type == SYMBOL_TYPE && !strcmp(car(cur)->s, "else")) {
-            if (!isNull(cdr(args))) {
+            if (!isNull(cdr(curArgs))) {
                 evaluationError(
-                    "cond", "bad syntax (\'else\' clause must be last)", args);
+                    "cond", "bad syntax (\'else\' clause must be last)", curArgs);
                 return NULL;
             }
             if (length(cur) < 2) {
                 evaluationError(
                     "cond", "each clause must contain a test and expression",
-                    args);
+                    curArgs);
                 return NULL;
             }
-
+        }
+        curArgs = cdr(curArgs);
+    }
+    curArgs = args;
+    while(!isNull(curArgs)) {
+        Value *cur = car(curArgs);
+        if (car(cur)->type == SYMBOL_TYPE && !strcmp(car(cur)->s, "else")) {
             return eval(car(cdr(cur)), frame);
         }
         Value *test = eval(car(cur), frame);
         if (test->type == BOOL_TYPE && test->b == false) {
-            args = cdr(args);
+            curArgs = cdr(curArgs);
         } else {
             if (length(cur) < 2) {
                 evaluationError(
                     "cond", "each clause must contain a test and expression",
-                    args);
+                    curArgs);
                 return NULL;
             }
             return eval(car(cdr(cur)), frame);

@@ -151,6 +151,7 @@ Value *primDivide(Value *args) {
 
     Value *cur = args;
     double quotient = 1;
+    bool hasDouble = false;
 
     checkMinArity(args, 1, "/");
 
@@ -161,6 +162,7 @@ Value *primDivide(Value *args) {
         if (car(cur)->type == INT_TYPE) {
             quotient = car(cur)->i;
         } else {
+            hasDouble = true;
             quotient = car(cur)->d;
         }
 
@@ -176,11 +178,15 @@ Value *primDivide(Value *args) {
             if (num->i == 0) {
                 evaluationError("/", "division by zero", args);
             }
+            if (((int)quotient % (int)num->i) != 0) {
+                hasDouble = true;
+            }
             quotient /= num->i;
         } else {
             if (num->d == 0.0) {
                 evaluationError("/", "division by zero", args);
             }
+            hasDouble = true;
             quotient /= num->d;
         }
 
@@ -188,9 +194,13 @@ Value *primDivide(Value *args) {
     }
 
     Value *result = makeNull();
-
-    result->type = DOUBLE_TYPE;
-    result->d = quotient;
+    if (hasDouble) {
+        result->type = DOUBLE_TYPE;
+        result->d = quotient;
+    } else {
+        result->type = INT_TYPE;
+        result->i = (int)quotient;
+    } 
 
     return result;
 }

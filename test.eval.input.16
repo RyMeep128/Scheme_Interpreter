@@ -1,0 +1,62 @@
+(let ((x 0))
+  (cond
+    ((< x 0) (list 'minus (abs x)))
+    ((> x 0) (list 'plus x))
+    (else (list 'zero x))))
+
+(cond
+    ((> 3 1) "first")
+    ((> 3 1) "second")
+    (else "third"))
+
+(cond
+    ((< 3 1) "first")
+    ((> 3 1) "second")
+    (else "third"))
+
+(cond
+    ((< 3 1) "first")
+    ((< 3 1) "second")
+    (else "third"))
+
+;(cond
+;    ((> 3 1) "first")
+;    (else "third")
+;    ((> 3 1) "second"))
+
+;(cond
+;    ((< 3 1) "first")
+;    (else "third")
+;    ((> 3 1) "second"))
+
+(cond)
+
+;(cond 
+;    ('() ))
+
+(cond
+    ((list 1 2) 3))
+
+(define flip-flop
+  (let ((state #f))
+    (lambda ()
+      (set! state (not state))
+      state)))
+
+(flip-flop)
+(flip-flop)
+(flip-flop)
+
+;(set! x 13)
+;(set! "tofu" 13)
+
+(let ((x 3))
+    (set! x x)
+    x)
+
+(define x 3)
+(begin
+  (set! x (+ x 1))
+  (+ x x))
+
+(begin (+ 10 10) (- 100 77) (* 3 12) (/ 46 2))

@@ -31,6 +31,10 @@ memtest-talloc: talloc_test
 memtest-linkedlist: linkedlist_test
 	valgrind --leak-check=full --show-leak-kinds=all ./linkedlist_test
 
+memtest-interpreter: interpreter
+	valgrind --leak-check=full --show-leak-kinds=all ./interpreter < input.scm
+
+
 %.o: %.c $(HDRS)
 	$(CC) $(CFLAGS) -c $< -o $@
 

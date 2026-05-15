@@ -4,9 +4,11 @@
 "yay"
 tofu
 5
----------------------
-evaluation error: more info to follow
+--------evaluation error--------
 
-x: undefined;
+
+  in: LookupSymbol
+  reason: undefined;
  cannot reference an identifier before its definition
- in: x
+
+  expression: x

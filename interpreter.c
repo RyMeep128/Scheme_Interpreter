@@ -12,6 +12,19 @@
 
 Value *evalLoad(Value *arg, Frame *frame);
 
+#define MAX_EVAL_DEPTH 10000
+
+static int eval_depth = 0;
+
+Value *bindValue(Value *binding, Frame *frame) {
+    Value *symb = car(binding);
+    Value *val = car(cdr(binding));
+    Value *result = eval(val, frame);
+
+    Value *consCell = cons(symb, result);
+    return consCell;
+}
+
 void bind(char *name, Value *(*function)(Value *), Frame *frame) {
     Value *value = makeNull();
     value->type = PRIMITIVE_TYPE;
@@ -130,31 +143,110 @@ Value *applyBody(Value *body, Frame *newFrame) {
 }
 
 /*
- * Prints a formatted evaluation error message and terminates execution.
- * @param type   Pointer to a string describing the type or context of the
- * error.
- * @param expr   Pointer to the Value expression where the error occurred.
- * @param error  Pointer to a string containing additional error details, or
- * NULL if the error should be reported as bad syntax.
- * @returns Nothing.
- * @exception Terminates the program by calling texit(-1).
+ * Prints a formatted evaluation error message and stops the current
+ * evaluation.
+ * @param whoDunIt  Pointer to a string naming the form or function where the
+ * error occurred.
+ * @param message   Pointer to a string describing why evaluation failed.
+ * @param expr      Pointer to the Value expression associated with the error.
+ * @returns No return value.
+ * @exception Sets the REPL error flag when in REPL mode; otherwise terminates
+ * the program by calling texit(-1).
  */
-void evaluationError(char *type, Value *expr, char *error) {
-    printf("---------------------\nevaluation error: more info to follow\n\n");
+void evaluationError(char *whoDunIt, char *message, Value *expr) {
+    printf("--------evaluation error--------\n\n\n");
+    printf("  in: %s\n", whoDunIt);
+    printf("  reason: %s\n", message);
+    printf("  expression: ");
+    display(expr);
+    printf("\n");
 
-    if (error != NULL) {
-        printf("%s: %s in: ", type, error);
-        display(expr);
-        printf("\n");
-    } else {
-        printf("%s: bad syntax in: ", type);
-        display(expr);
-        printf("\n");
-    }
     if (repl_mode) {
         error_occured = true;
     } else {
         texit(-1);
+    }
+}
+
+/*
+ * Reports a bad-syntax evaluation error for the given form.
+ * @param whoDunIt  Pointer to a string naming the form where the error
+ * occurred.
+ * @param expr      Pointer to the Value expression with invalid syntax.
+ * @returns No return value.
+ * @exception Delegates to evaluationError.
+ */
+void syntaxError(char *whoDunIt, Value *expr) {
+    evaluationError(whoDunIt, "bad syntax", expr);
+}
+
+/*
+ * Reports an exact-arity evaluation error with expected and received counts.
+ * @param who       Pointer to a string naming the form or function where the
+ * error occurred.
+ * @param expected  Required number of arguments.
+ * @param received  Actual number of arguments supplied.
+ * @param expr      Pointer to the Value expression associated with the error.
+ * @returns No return value.
+ * @exception Delegates to evaluationError.
+ */
+void arityError(char *who, int expected, int received, Value *expr) {
+    char message[128];
+    snprintf(message, sizeof(message),
+             "arity mismatch; expected %d argument%s, received %d", expected,
+             expected == 1 ? "" : "s", received);
+
+    // I hope Dr. Yang appreciates my good grammar - Ryan
+
+    evaluationError(who, message, expr);
+}
+
+/*
+ * Reports malformed binding syntax for let-like forms.
+ * @param who   Pointer to a string naming the form where the error occurred.
+ * @param expr  Pointer to the Value expression containing malformed bindings.
+ * @returns No return value.
+ * @exception Delegates to evaluationError.
+ */
+void bindingSyntaxError(char *who, Value *expr) {
+    evaluationError(
+        who,
+        "bad syntax (expected an identifier and expression for each binding)",
+        expr);
+}
+
+/*
+ * Verifies that an argument list has exactly the required number of elements.
+ * @param args      Pointer to the argument list to inspect.
+ * @param expected  Required number of arguments.
+ * @param op        Pointer to a string naming the form or function being
+ * checked.
+ * @returns No return value.
+ * @exception Reports an arity error when the argument count is not exact.
+ */
+void checkArity(Value *args, int expected, char *op) {
+    int received = length(args);
+    if (received != expected) {
+        arityError(op, expected, received, args);
+    }
+}
+
+/*
+ * Verifies that an argument list has at least the required number of elements.
+ * @param args  Pointer to the argument list to inspect.
+ * @param min   Minimum number of arguments required.
+ * @param op    Pointer to a string naming the form or function being checked.
+ * @returns No return value.
+ * @exception Reports an evaluation error when too few arguments are supplied.
+ */
+void checkMinArity(Value *args, int min, char *op) {
+    int received = length(args);
+    if (received < min) {
+        char message[128];
+        snprintf(message, sizeof(message),
+                 "arity mismatch: expected at least %d argument%s, received %d",
+                 min, min == 1 ? "" : "s", received);
+        evaluationError(op, message, args);
     }
 }
 
@@ -177,8 +269,9 @@ Value *lookUpSymbol(Value *symb, Frame *frame) {
     }
 
     evaluationError(
-        symb->s, cons(symb, makeNull()),
-        "undefined;\n cannot reference an identifier before its definition\n");
+        "lookup",
+        "undefined;\n cannot reference an identifier before its definition\n",
+        symb);
     return NULL; // actually useful because of REPL mode
 }
 
@@ -193,8 +286,8 @@ Value *evalLoad(Value *arg, Frame *frame) {
         if (rval->type == STR_TYPE) {
             filepath = filearg->s;
         } else {
-            evaluationError("load", rval,
-                            "contract violation, expected path-string");
+            evaluationError("load", "contract violation, expected path-string",
+                            filearg);
             return NULL;
         }
     }
@@ -212,6 +305,7 @@ Value *evalLoad(Value *arg, Frame *frame) {
     repl_mode = false;
     Value *list = tokenize(NULL, fp);
     Value *tree = parse(list);
+    fclose(fp);
     repl_mode = oldreplmode;
 
     Value *cur = reverse(tree);
@@ -255,10 +349,7 @@ Value *evalIf(Value *args, Frame *frame) {
 }
 
 Value *evalLet(Value *args, Frame *frame) {
-    if (length(args) < 2) {
-        evaluationError("let", args, NULL);
-        return NULL;
-    }
+    checkMinArity(args, 2, "let");
 
     Frame *newFrame = talloc(sizeof(Frame));
     newFrame->parent = frame;
@@ -268,38 +359,33 @@ Value *evalLet(Value *args, Frame *frame) {
     newFrame->bindings = makeNull();
 
     if (!(curArg->type == CONS_TYPE || curArg->type == NULL_TYPE)) {
-        evaluationError("let", args, NULL);
+        syntaxError("let", args);
         return NULL;
     }
 
     while (!isNull(curArg)) {
         if (car(curArg)->type != CONS_TYPE || length(car(curArg)) != 2) {
-            evaluationError(
-                "let", args,
-                "bad syntax (not an identifier and expression for a binding)");
+            bindingSyntaxError("let", args);
             return NULL;
         }
         Value *symb = car(car(curArg));
         if (symb->type != SYMBOL_TYPE) {
-            evaluationError("let", args, "binding name is not a symbol");
+            evaluationError("let", "binding name is not a symbol", args);
             return NULL;
         }
 
         if (doesSymbolExistInFrame(symb, newFrame)) {
-            evaluationError("let", args, "Duplicate Identifer");
+            evaluationError("let", "Duplicate Identifier", args);
             return NULL;
         }
 
         if (isReservedWord(symb)) {
-            evaluationError("let", args,
-                            "binding name cannot be a reserved word");
+            evaluationError("let", "binding name cannot be a reserved word",
+                            args);
             return NULL;
         }
 
-        Value *expr = car(cdr(car(curArg)));
-        Value *result = eval(expr, frame);
-        Value *consCell = cons(symb, result);
-
+        Value *consCell = bindValue(car(curArg), frame);
         newBindings = cons(consCell, newBindings);
 
         curArg = cdr(curArg);
@@ -312,25 +398,20 @@ Value *evalLet(Value *args, Frame *frame) {
 }
 
 Value *evalLetStar(Value *args, Frame *frame) {
-    if (length(args) < 2) {
-        evaluationError("let*", args, NULL);
-        return NULL;
-    }
+    checkMinArity(args, 2, "let*");
 
     Value *params = car(args);
     Value *body = cdr(args);
     Frame *oldFrame = frame;
 
     if (!(params->type == CONS_TYPE || params->type == NULL_TYPE)) {
-        evaluationError("let*", args, NULL);
+        syntaxError("let*", args);
         return NULL;
     }
-    
+
     while (!isNull(params)) {
         if (car(params)->type != CONS_TYPE || length(car(params)) != 2) {
-            evaluationError(
-                "let*", args,
-                "bad syntax (not an identifier and expression for a binding)");
+            bindingSyntaxError("let*", args);
             return NULL;
         }
 
@@ -340,19 +421,17 @@ Value *evalLetStar(Value *args, Frame *frame) {
 
         Value *symb = car(curBinding);
         if (symb->type != SYMBOL_TYPE) {
-            evaluationError("let*", args, "binding name is not a symbol");
+            evaluationError("let*", "binding name is not a symbol", args);
             return NULL;
         }
 
         if (isReservedWord(symb)) {
-            evaluationError("let*", args,
-                            "binding name cannot be a reserved word");
+            evaluationError("let*", "binding name cannot be a reserved word",
+                            args);
             return NULL;
         }
 
-        Value *val = cdr(curBinding);
-        Value *result = eval(car(val), oldFrame);
-        Value *consCell = cons(symb, result);
+        Value *consCell = bindValue(curBinding, oldFrame);
         newFrame->bindings = cons(consCell, makeNull());
 
         oldFrame = newFrame;
@@ -363,10 +442,7 @@ Value *evalLetStar(Value *args, Frame *frame) {
 }
 
 Value *evalLetrec(Value *args, Frame *frame) {
-    if (length(args) < 2) {
-        evaluationError("letrec", args, NULL);
-        return NULL;
-    }
+    checkMinArity(args, 2, "letrec");
 
     Frame *newFrame = talloc(sizeof(Frame));
     newFrame->parent = frame;
@@ -384,26 +460,24 @@ Value *evalLetrec(Value *args, Frame *frame) {
     }
 
     if (!(curArg->type == CONS_TYPE || curArg->type == NULL_TYPE)) {
-        evaluationError("letrec", args, NULL);
+        syntaxError("letrec", args);
         return NULL;
     }
 
     curArg = car(args);
     while (!isNull(curArg)) {
         if (car(curArg)->type != CONS_TYPE || length(car(curArg)) != 2) {
-            evaluationError(
-                "letrec", args,
-                "bad syntax (not an identifier and expression for a binding)");
+            bindingSyntaxError("letrec", args);
             return NULL;
         }
         Value *symb = car(car(curArg));
         if (symb->type != SYMBOL_TYPE) {
-            evaluationError("letrec", args, "binding name is not a symbol");
+            evaluationError("letrec", "binding name is not a symbol", args);
             return NULL;
         }
         if (isReservedWord(symb)) {
-            evaluationError("letrec", args,
-                            "binding name cannot be a reserved word");
+            evaluationError("letrec", "binding name cannot be a reserved word",
+                            args);
             return NULL;
         }
         Value *expr = car(cdr(car(curArg)));
@@ -439,26 +513,24 @@ Value *evalLetrec(Value *args, Frame *frame) {
 }
 
 Value *evalLambda(Value *args, Frame *parent) {
-    if (length(args) < 2) {
-        evaluationError("lambda", args, "expected parameters and body");
-        return NULL;
-    }
+    checkMinArity(args, 2, "lambda");
     Value *closure = talloc(sizeof(Value));
     Value *params = car(args);
     Value *body = cdr(args);
 
     if (isNull(car(body))) {
         evaluationError(
-            "lambda", args,
+            "lambda",
             "missing procedure expression\n probably originally (), which is "
-            "an illegal empty application in: (#<procedure>)");
+            "an illegal empty application in: (#<procedure>)",
+            args);
         return NULL;
     }
 
     if (params->type != CONS_TYPE && params->type != SYMBOL_TYPE &&
         params->type != NULL_TYPE) {
-        evaluationError("lambda", args,
-                        "formal parameter list is not a proper list");
+        evaluationError("lambda", "formal parameter list is not a proper list",
+                        args);
         return NULL;
     }
 
@@ -469,8 +541,8 @@ Value *evalLambda(Value *args, Frame *parent) {
 
     if (params->type == SYMBOL_TYPE) {
         if (isReservedWord(params)) {
-            evaluationError("lambda", args,
-                            "formal parameter cannot be a reserved word");
+            evaluationError("lambda",
+                            "formal parameter cannot be a reserved word", args);
             return NULL;
         }
 
@@ -486,20 +558,20 @@ Value *evalLambda(Value *args, Frame *parent) {
             curParam = car(params);
         }
         if (curParam->type != SYMBOL_TYPE) {
-            evaluationError("lambda", args, "formal parameter is not a symbol");
+            evaluationError("lambda", "formal parameter is not a symbol", args);
             return NULL;
         }
 
         if (isReservedWord(curParam)) {
-            evaluationError("lambda", args,
-                            "formal parameter cannot be a reserved word");
+            evaluationError("lambda",
+                            "formal parameter cannot be a reserved word", args);
             return NULL;
         }
 
         Value *seen = paramNames;
         while (!isNull(seen)) {
             if (!strcmp(car(seen)->s, curParam->s)) {
-                evaluationError("lambda", args, "Duplicate Identifier");
+                evaluationError("lambda", "Duplicate Identifier", args);
                 return NULL;
             }
             seen = cdr(seen);
@@ -516,47 +588,36 @@ Value *evalLambda(Value *args, Frame *parent) {
 
 Value *evalDefine(Value *args, Frame *frame) {
     if (frame->parent != NULL) {
-        evaluationError("define", args,
-                        "\'define\' is not being used at the top level");
+        evaluationError("define",
+                        "\'define\' is not being used at the top level", args);
         return NULL;
     } else {
         Value *symb = car(args);
 
         if (symb->type != SYMBOL_TYPE) {
-            evaluationError("define", args, "binding name is not a symbol");
+            evaluationError("define", "binding name is not a symbol", args);
             return NULL;
         }
 
         if (isReservedWord(symb)) {
-            evaluationError("define", args,
-                            "binding name cannot be a reserved word");
+            evaluationError("define", "binding name cannot be a reserved word",
+                            args);
             return NULL;
         }
 
-        Value *result = eval(car(cdr(args)), frame);
-        if (doesSymbolExistInFrame(symb, frame)) {
-            // switch this to set! once we have it!!!!!
-            // (set! symb result)
-            Value *consCell = cons(symb, result);
-            frame->bindings = cons(consCell, frame->bindings);
-        } else {
-            Value *consCell = cons(symb, result);
-            frame->bindings = cons(consCell, frame->bindings);
-        }
+        Value *consCell = bindValue(args, frame);
+        frame->bindings = cons(consCell, frame->bindings);
     }
 
     return voidValue();
 }
 
 Value *evalSetBang(Value *args, Frame *frame) {
-    if (length(args) != 2) {
-        evaluationError("set!", args, "expected 2 arguments");
-        return NULL;
-    }
+    checkArity(args, 2, "set!");
     Value *symb = car(args);
     Value *val = eval(car(cdr(args)), frame);
     if (symb->type != SYMBOL_TYPE) {
-        evaluationError("set!", args, "first argument is not a symbol");
+        evaluationError("set!", "first argument is not a symbol", args);
         return NULL;
     }
 
@@ -572,8 +633,8 @@ Value *applyVariadic(Value *function, Value *args) {
     Value *body = function->cl.body;
 
     if (formalParams->type != SYMBOL_TYPE) {
-        evaluationError("apply", formalParams,
-                        "variadic lambda parameter must be a symbol");
+        evaluationError("apply", "variadic lambda parameter must be a symbol",
+                        formalParams);
         return NULL;
     }
 
@@ -593,8 +654,8 @@ Value *apply(Value *function, Value *args) {
 
     if (function->type != CLOSURE_TYPE &&
         function->type != VARIADIC_LAMBDA_TYPE) {
-        evaluationError("apply", cons(function, args),
-                        "first element is not a function");
+        evaluationError("apply", "first element is not a function",
+                        cons(function, args));
         return NULL;
     }
 
@@ -607,12 +668,7 @@ Value *apply(Value *function, Value *args) {
     Value *formalParams = function->cl.params;
     Value *body = function->cl.body;
 
-    if (length(formalParams) != length(args)) {
-        evaluationError(
-            "Arity Mismatch", formalParams,
-            "Number of arguments given do not match the formal parameter list");
-        return NULL;
-    }
+    checkArity(args, length(formalParams), "apply");
 
     Value *bindings = makeNull();
     Value *curArg;
@@ -684,12 +740,13 @@ Value *evalCond(Value *args, Frame *frame) {
     while (!isNull(args)) {
         Value *cur = car(args);
         if (cur->type != CONS_TYPE) {
-            evaluationError("cond", args, NULL);
+            syntaxError("cond", args);
             return NULL;
         }
         if (car(cur)->type == SYMBOL_TYPE && !strcmp(car(cur)->s, "else")) {
             if (!isNull(cdr(args))) {
-                evaluationError("cond", args, "bad syntax (\'else\' clause must be last)");
+                evaluationError(
+                    "cond", "bad syntax (\'else\' clause must be last)", args);
                 return NULL;
             }
             return eval(car(cdr(cur)), frame);
@@ -701,7 +758,7 @@ Value *evalCond(Value *args, Frame *frame) {
             return eval(car(cdr(cur)), frame);
         }
     }
-    
+
     Value *result = makeNull();
     result->type = VOID_TYPE;
     return result;
@@ -709,6 +766,14 @@ Value *evalCond(Value *args, Frame *frame) {
 
 Value *eval(Value *expr, Frame *frame) {
     assert(expr != NULL && "Error (eval): null pointer");
+    eval_depth++;
+    if (eval_depth > MAX_EVAL_DEPTH) {
+        evaluationError("eval",
+                        "maximum recursion depth exceeded (possible infinite "
+                        "recursion)",
+                        expr);
+        return NULL;
+    }
     Value *result = makeNull();
 
     switch (expr->type) {
@@ -717,9 +782,11 @@ Value *eval(Value *expr, Frame *frame) {
     case BOOL_TYPE:
     case DOUBLE_TYPE:
     case STR_TYPE:
+        eval_depth--;
         return expr;
         break;
     case SYMBOL_TYPE:
+        eval_depth--;
         return lookUpSymbol(expr, frame);
         break;
     // Special Forms
@@ -731,20 +798,20 @@ Value *eval(Value *expr, Frame *frame) {
         // Sanity and error checking on first...
         if (first->type == SYMBOL_TYPE && !strcmp(first->s, "if")) {
             if (exprLength < 3 || exprLength > 4) {
-                printf("\nIF requires at least 2 args `if test cons` or 3 "
-                       "args "
-                       "`if test cons alt`, but %i args were found.\n",
-                       exprLength - 1);
-                evaluationError("if", expr, NULL);
+                char message[128];
+                snprintf(
+                    message, sizeof(message),
+                    "requires 2 arguments `(if test consequent)` or 3 "
+                    "arguments "
+                    "`(if test consequent alternate)`, but %d were received",
+                    exprLength - 1);
+                evaluationError("if", message, expr);
                 return NULL;
             } else {
                 result = evalIf(args, frame);
             }
         } else if (first->type == SYMBOL_TYPE && !strcmp(first->s, "quote")) {
-            if (exprLength != 2) {
-                evaluationError("quote", expr, NULL);
-                return NULL;
-            }
+            checkArity(expr, 2, "quote");
             result = car(args);
         } else if (first->type == SYMBOL_TYPE && !strcmp(first->s, "let")) {
             result = evalLet(args, frame);
@@ -764,9 +831,10 @@ Value *eval(Value *expr, Frame *frame) {
             result = evalCond(args, frame);
         } else if (first->type == SYMBOL_TYPE && !strcmp(first->s, "define")) {
             if (exprLength != 3) {
-                evaluationError("define", expr,
+                evaluationError("define",
                                 "use of \'define\' does not match \'(define "
-                                "var expr)\' syntax");
+                                "var expr)\' syntax",
+                                expr);
                 return NULL;
             }
             result = evalDefine(args, frame);
@@ -792,10 +860,11 @@ Value *eval(Value *expr, Frame *frame) {
         break;
     }
     case NULL_TYPE:
-        evaluationError("eval", expr,
+        evaluationError("eval",
                         "missing procedure expression\n probably "
                         "originally (), which is "
-                        "an illegal empty application in: (#<procedure>)");
+                        "an illegal empty application in: (#<procedure>)",
+                        expr);
         return NULL;
         break;
     case VOID_TYPE:
@@ -806,5 +875,6 @@ Value *eval(Value *expr, Frame *frame) {
     }
     }
 
+    eval_depth--;
     return result;
 }

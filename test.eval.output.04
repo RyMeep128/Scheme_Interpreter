@@ -1,4 +1,6 @@
----------------------
-evaluation error: more info to follow
+--------evaluation error--------
 
-let: (binding name is not a symbol) in: ((34 23)) 34
+
+  in: let
+  reason: binding name is not a symbol
+  expression: (((34 23)) 34)

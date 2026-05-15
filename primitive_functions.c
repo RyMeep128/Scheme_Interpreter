@@ -2,10 +2,10 @@
 #include "interpreter.h"
 #include "linkedlist.h"
 #include "value.h"
+#include <math.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <string.h>
-#include <math.h>
 
 /*
  * Error Checking Functions and Utilitys
@@ -15,41 +15,15 @@ bool isNumber(Value *arg) {
     return (arg->type == INT_TYPE || arg->type == DOUBLE_TYPE);
 }
 
-void checkArity(Value *args, int expected, char *op) {
-    if (length(args) != expected) {
-        char message[128];
-        snprintf(message, sizeof(message), "%s: arity mismatch", op);
-        evaluationError(
-            message, args,
-            "the expected number of arguments does not match the given number");
-    }
-}
-
-void checkMinArity(Value *args, int min, char *op) {
-    if (length(args) < min) {
-        char message[128];
-        snprintf(message, sizeof(message), "%s: arity mismatch", op);
-        evaluationError(message, args, "not enough arguments");
-    }
-}
-
 void errorOnNumberChecks(Value *num, Value *args, char *op) {
     if (!isNumber(num)) {
-        char message[128];
-
-        snprintf(message, sizeof(message), "%s: contract violation", op);
-
-        evaluationError(message, args, "expected: number?");
+        evaluationError(op, "expected: number?", args);
     }
 }
 
 void consCellErrorChecks(char *op, Value *arg) {
     if (isNull(arg) || arg->type != CONS_TYPE) {
-        char message[128];
-
-        snprintf(message, sizeof(message), "%s: contract violation", op);
-
-        evaluationError(message, arg, "expected: conscell?");
+        evaluationError(op, "expected: conscell?", arg);
     }
 }
 
@@ -200,12 +174,12 @@ Value *primDivide(Value *args) {
 
         if (num->type == INT_TYPE) {
             if (num->i == 0) {
-                evaluationError("/", args, "division by zero");
+                evaluationError("/", "division by zero", args);
             }
             quotient /= num->i;
         } else {
             if (num->d == 0.0) {
-                evaluationError("/", args, "division by zero");
+                evaluationError("/", "division by zero", args);
             }
             quotient /= num->d;
         }
@@ -222,9 +196,7 @@ Value *primDivide(Value *args) {
 }
 
 void equalError(char *expected, Value *args, char *op) {
-    char message[128];
-    snprintf(message, sizeof(message), "%s: contract violation", op);
-    evaluationError(message, args, expected);
+    evaluationError(op, expected, args);
 }
 
 Value *primEqual(Value *args) {
@@ -388,8 +360,9 @@ Value *primModulo(Value *args) {
         secondIsDouble = true;
     }
 
-    if ((second->type == INT_TYPE && second->i == 0) || (second->type == DOUBLE_TYPE && second->d == 0.0)) {
-        evaluationError("modulo: division by zero", args, NULL);
+    if ((second->type == INT_TYPE && second->i == 0) ||
+        (second->type == DOUBLE_TYPE && second->d == 0.0)) {
+        evaluationError("modulo", "division by zero", args);
     }
 
     Value *result = makeNull();
@@ -406,7 +379,7 @@ Value *primModulo(Value *args) {
         result->type = INT_TYPE;
         result->i = first->i - second->i * (int)floor(first->i / second->i);
     }
-    
+
     return result;
 }
 
@@ -533,39 +506,39 @@ Value *primTrueEq(Value *args) {
     }
 
     switch (car(args)->type) {
-        case INT_TYPE:
-            if (first->i != second->i) {
-                result->b = false;
-            }
-            break;
-        case DOUBLE_TYPE:
-            if (first->d != second->d) {
-                result->b = false;
-            }
-            break;
-        case BOOL_TYPE:
-            if (first->b != second->b) {
-                result->b = false;
-            }
-            break;
-        case SYMBOL_TYPE:
-            if (strcmp(first->s, second->s) != 0) {
-                result->b = false;
-            }
-            break;
-        case NULL_TYPE:
-            result->b = true;
-            break;
-        case CLOSURE_TYPE:
-            if (first != second) {
-                result->b = false;
-            }
-            break;
-        default:
-            if (first != second) {
-                result->b = false;
-            }
-            break;
+    case INT_TYPE:
+        if (first->i != second->i) {
+            result->b = false;
+        }
+        break;
+    case DOUBLE_TYPE:
+        if (first->d != second->d) {
+            result->b = false;
+        }
+        break;
+    case BOOL_TYPE:
+        if (first->b != second->b) {
+            result->b = false;
+        }
+        break;
+    case SYMBOL_TYPE:
+        if (strcmp(first->s, second->s) != 0) {
+            result->b = false;
+        }
+        break;
+    case NULL_TYPE:
+        result->b = true;
+        break;
+    case CLOSURE_TYPE:
+        if (first != second) {
+            result->b = false;
+        }
+        break;
+    default:
+        if (first != second) {
+            result->b = false;
+        }
+        break;
     }
 
     return result;
@@ -589,51 +562,51 @@ Value *primRecEq(Value *args) {
     Value *consCell2;
 
     switch (car(args)->type) {
-        case INT_TYPE:
-            if (first->i != second->i) {
-                result->b = false;
-            }
-            break;
-        case DOUBLE_TYPE:
-            if (first->d != second->d) {
-                result->b = false;
-            }
-            break;
-        case BOOL_TYPE:
-            if (first->b != second->b) {
-                result->b = false;
-            }
-            break;
-        case STR_TYPE:
-        case SYMBOL_TYPE:
-            if (strcmp(first->s, second->s) != 0) {
-                result->b = false;
-            }
-            break;
-        case NULL_TYPE:
-            result->b = true;
-            break;
-        case CLOSURE_TYPE:
-            if (first != second) {
-                result->b = false;
-            }
-            break;
-        case CONS_TYPE:
-            consCell1 = makeNull();
-            consCell1 = cons(car(second), consCell1);
-            consCell1 = cons(car(first), consCell1);
+    case INT_TYPE:
+        if (first->i != second->i) {
+            result->b = false;
+        }
+        break;
+    case DOUBLE_TYPE:
+        if (first->d != second->d) {
+            result->b = false;
+        }
+        break;
+    case BOOL_TYPE:
+        if (first->b != second->b) {
+            result->b = false;
+        }
+        break;
+    case STR_TYPE:
+    case SYMBOL_TYPE:
+        if (strcmp(first->s, second->s) != 0) {
+            result->b = false;
+        }
+        break;
+    case NULL_TYPE:
+        result->b = true;
+        break;
+    case CLOSURE_TYPE:
+        if (first != second) {
+            result->b = false;
+        }
+        break;
+    case CONS_TYPE:
+        consCell1 = makeNull();
+        consCell1 = cons(car(second), consCell1);
+        consCell1 = cons(car(first), consCell1);
 
-            consCell2 = makeNull();
-            consCell2 = cons(cdr(second), consCell2);
-            consCell2 = cons(cdr(first), consCell2);
+        consCell2 = makeNull();
+        consCell2 = cons(cdr(second), consCell2);
+        consCell2 = cons(cdr(first), consCell2);
 
-            result->b = primRecEq(consCell1)->b && primRecEq(consCell2)->b;
-            break;
-        default:
-            if (first != second) {
-                result->b = false;
-            }
-            break;
+        result->b = primRecEq(consCell1)->b && primRecEq(consCell2)->b;
+        break;
+    default:
+        if (first != second) {
+            result->b = false;
+        }
+        break;
     }
 
     return result;
@@ -667,7 +640,7 @@ Value *primApply(Value *args) {
     checkArity(args, 2, "apply");
 
     if (isList(car(cdr(args))) == false) {
-        evaluationError("apply", args, "argument is not a list");
+        evaluationError("apply", "argument is not a list", args);
     }
 
     return apply(car(args), car(cdr(args)));

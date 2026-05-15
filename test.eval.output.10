@@ -7,7 +7,9 @@
 0
 3
 3.000000
----------------------
-evaluation error: more info to follow
+--------evaluation error--------
 
-+: contract violation: expected: number? in: ("string")
+
+  in: +
+  reason: expected: number?
+  expression: ("string")

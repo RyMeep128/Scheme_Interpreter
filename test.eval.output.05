@@ -1,4 +1,6 @@
----------------------
-evaluation error: more info to follow
+--------evaluation error--------
 
-let: Duplicate Identifer in: ((x 13) (x 23)) x
+
+  in: let
+  reason: Duplicate Identifier
+  expression: (((x 13) (x 23)) x)

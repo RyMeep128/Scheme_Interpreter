@@ -16,7 +16,9 @@ Frame *interpret(Value *tree, Frame *topframe);
 
 Value *eval(Value *expr, Frame *frame);
 
-void evaluationError(char *type, Value *expr, char *error);
+void evaluationError(char *whoDunIt, char *message, Value *expr);
+void checkArity(Value *args, int expected, char *op);
+void checkMinArity(Value *args, int min, char *op);
 
 Value *apply(Value *function, Value *args);
 

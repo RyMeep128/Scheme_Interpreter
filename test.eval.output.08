@@ -1,4 +1,6 @@
----------------------
-evaluation error: more info to follow
+--------evaluation error--------
 
-define: binding name is not a symbol in: (define tofu 23) 42
+
+  in: define
+  reason: binding name is not a symbol
+  expression: ((define tofu 23) 42)

@@ -1,3 +1,4 @@
+#include "interpreter.h"
 #include <stdlib.h>
 
 #ifndef TALLOC_H
@@ -12,12 +13,16 @@
  */
 void *talloc(size_t size);
 
+void mark(Frame *top);
+void sweep();
+
 /*
  * Frees all memory blocks allocated by talloc, along with all nodes used
  * to maintain the active list.
  * @param None.
  * @returns No return value.
- * @exception Safe to call after initialization; behavior depends on the integrity of the active list.
+ * @exception Safe to call after initialization; behavior depends on the
+ * integrity of the active list.
  */
 void tfree(void);
 

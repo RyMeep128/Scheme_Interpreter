@@ -76,7 +76,6 @@ Frame *interpret(Value *tree, Frame *topframe) {
     if (topframe == NULL) {
         // Make parent frame
         // Go through our entire parse tree
-
         top = talloc(sizeof(Frame));
         top->parent = NULL;
         top->bindings = makeNull();
@@ -89,6 +88,8 @@ Frame *interpret(Value *tree, Frame *topframe) {
 
     Value *cur = reverse(tree);
     while (!isNull(cur)) {
+        mark(top);
+        sweep();
         Value *result = eval(car(cur), top);
         if (error_occured) {
             return topframe;

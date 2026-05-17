@@ -29,13 +29,11 @@ int main(void) {
         texit(0);
     } else {
         printf("REPL MODE (PRESS CTRL+D OR CTRL+C TO EXIT)\n");
-        bool *end_repl = talloc(sizeof(bool));
-        Frame *topframe;
-        topframe = NULL;
-        *end_repl = false;
+        bool end_repl = false;
+        Frame *topframe = NULL;
         do {
             printf("> ");
-            Value *list = tokenize(end_repl, stdin);
+            Value *list = tokenize(&end_repl, stdin);
             Value *tree;
             if (!error_occured) {
                 tree = parse(list);
@@ -44,7 +42,7 @@ int main(void) {
                 topframe = interpret(tree, topframe);
             }
             error_occured = false;
-        } while (!*end_repl);
+        } while (!end_repl);
         printf("\n");
         texit(0);
     }

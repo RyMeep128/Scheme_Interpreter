@@ -6,6 +6,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+void markFrame(Frame *val);
+
 struct ActiveNode {
     bool marker;
     void *memory;
@@ -20,63 +22,89 @@ static ActiveNode *headNode;
 ActiveNode *cdr_activenode(ActiveNode *node);
 ActiveNode *cons_activenode(ActiveNode *first, ActiveNode *second);
 
-void markVal(Value *val) {
-    bool *valueMarker = (bool *)val - 1;
-    *valueMarker = true;
+ActiveNode *findNode(void *ptr) {
+    ActiveNode *cur = headNode;
+    while (cur != NULL) {
+        if (cur->memory == ptr)
+            return cur;
+        cur = cur->next;
+    }
+    return NULL;
 }
 
-void markFrame(Frame *val) {
-    bool *valueMarker = (bool *)val - 1;
-    *valueMarker = true;
+bool markPointer(void *ptr) {
+    ActiveNode *node = findNode(ptr);
+    if (node == NULL)
+        return false;
+    if (node->marker)
+        return false;
+    node->marker = true;
+    return true;
 }
 
 void markChildren(Value *val) {
-    markVal(val);
-    if (val->type == CONS_TYPE) {
+    // If we have marked it already return :)
+    if (val == NULL || !markPointer(val))
+        return;
+
+    switch (val->type) {
+    case CONS_TYPE:
         markChildren(car(val));
         markChildren(cdr(val));
-    }
+        break;
 
-    if (val->type == CLOSURE_TYPE) {
-        mark(val->cl.parent);
+    case CLOSURE_TYPE:
+    case VARIADIC_LAMBDA_TYPE:
+        markFrame(val->cl.parent);
         markChildren(val->cl.body);
         markChildren(val->cl.params);
+        break;
+
+        // Is there anywhere else we store into ->s?
+    case STR_TYPE:
+    case SYMBOL_TYPE:
+    case OPEN_TYPE:
+    case CLOSE_TYPE:
+    case QUOTE_TYPE:
+        markPointer(val->s);
+        break;
+    default:
+        break;
     }
 }
 
-void mark(Frame *top) {
-    markFrame(top);
+void markFrame(Frame *val) {
+    if (val == NULL || !markPointer(val))
+        return;
 
-    Value *bindings = top->bindings;
-    markChildren(bindings);
+    markChildren(val->bindings);
+    markFrame(val->parent);
 }
 
-void sweep() {
+void mark(Frame *top) { markFrame(top); }
+
+void sweep(void) {
     ActiveNode *curNode = headNode;
-    ActiveNode *lastNode;
+    ActiveNode *lastNode = NULL;
 
-    if (curNode->next != NULL) {
-        curNode = curNode->next;
-    } else {
-        return; // bad, you don't have anythingy yet
-    }
+    while (curNode != NULL) {
+        ActiveNode *next = curNode->next;
 
-    lastNode = headNode;
-    curNode = curNode->next;
-
-    while (curNode->next != NULL) {
-
-        if (curNode->marker == false) {
-            lastNode->next = curNode->next;
+        if (!curNode->marker) {
+            if (lastNode == NULL) {
+                headNode = next;
+            } else {
+                lastNode->next = next;
+            }
             free(curNode->memory);
             free(curNode);
             printf(".");
         } else {
             curNode->marker = false;
+            lastNode = curNode;
         }
 
-        lastNode = curNode;
-        curNode = curNode->next;
+        curNode = next;
     }
 }
 

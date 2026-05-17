@@ -89,6 +89,7 @@ Frame *interpret(Value *tree, Frame *topframe) {
     Value *cur = reverse(tree);
     while (!isNull(cur)) {
         mark(top);
+        markChildren(cur);
         sweep();
         Value *result = eval(car(cur), top);
         if (error_occured) {
@@ -764,8 +765,9 @@ Value *evalCond(Value *args, Frame *frame) {
         }
         if (car(cur)->type == SYMBOL_TYPE && !strcmp(car(cur)->s, "else")) {
             if (!isNull(cdr(curArgs))) {
-                evaluationError(
-                    "cond", "bad syntax (\'else\' clause must be last)", curArgs);
+                evaluationError("cond",
+                                "bad syntax (\'else\' clause must be last)",
+                                curArgs);
                 return NULL;
             }
             if (length(cur) < 2) {
@@ -778,7 +780,7 @@ Value *evalCond(Value *args, Frame *frame) {
         curArgs = cdr(curArgs);
     }
     curArgs = args;
-    while(!isNull(curArgs)) {
+    while (!isNull(curArgs)) {
         Value *cur = car(curArgs);
         if (car(cur)->type == SYMBOL_TYPE && !strcmp(car(cur)->s, "else")) {
             return eval(car(cdr(cur)), frame);

@@ -14,7 +14,8 @@
 void *talloc(size_t size);
 
 void mark(Frame *top);
-void sweep();
+void sweep(void);
+void markChildren(Value *val);
 
 /*
  * Frees all memory blocks allocated by talloc, along with all nodes used

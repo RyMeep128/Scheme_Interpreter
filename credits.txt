@@ -13,6 +13,7 @@ Ryan: https://www.geeksforgeeks.org/c/snprintf-c-library/
 Tanner: https://conservatory.scheme.org/schemers/Documents/Standards/R5RS/r5rs.pdf (used for finding proper behavior for load etc.)
 
 
+Ryan: For fixing GC https://www.cs.odu.edu/~zeil/cs330/f13/Public/garbageCollection/garbageCollection-htmlsu5.html
 
 
 

@@ -98,7 +98,9 @@ void sweep(void) {
             }
             free(curNode->memory);
             free(curNode);
+            /* for debug to see . when mem is freed
             printf(".");
+            // */
         } else {
             curNode->marker = false;
             lastNode = curNode;
